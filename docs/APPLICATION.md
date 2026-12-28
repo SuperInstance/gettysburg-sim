@@ -1179,6 +1179,126 @@ tile that arrives too heavy for its station is a design bug, not
 the station's fault.* The fix for a heavy tile is a higher tile,
 built on the Thor; it is never a demand that the station grow
 stronger.
+### 10.10 The cinematic pipeline — cutscenes crystallised ahead of the visitor
+
+*Casey's direction of 23:08 AKST, 2026-12-27, promotes the
+cinematic pipeline to a first-class system now, with background
+generation. This supersedes the ranking in the Eden-skin design
+note filed earlier the same night
+(`2026-12-27-eden-skin-gettysburg.md`), which held the skin as a
+later-phase luxury behind Phase 1's bars, triggered only by
+Phase 1 passing, tutor-loop demand, and a deliberate weights
+decision. That ranking is superseded: the pipeline is designed,
+queued, and measured as part of the application from here on.
+What is **not** superseded is the note's guardrail (§4 of the
+note) or its cost accounting (§3) — both enter force below,
+unchanged in substance.*
+
+**Cutscenes are crystallised assets.** The model is the
+ElevenLabs voice pack: expensive generation happens once, on the
+Thor, and what gameplay touches is a finished, addressed
+artefact. A cutscene begins as a **recorded tape** — camera path
+plus world state at engine fidelity, the sim's own record of the
+moments (§7, §10.6). Offline, that tape is **skinned** into
+finished film: period light, smoke, weather, flesh — the surface
+the engine does not attempt in real time. The finished film is
+stored **addressed in the tile tree** (§10.3), beside the tiles
+it was skinned from, carrying its provenance like any other
+crystallised tile (§10.9). Gameplay itself runs in the engine,
+between cutscenes — the rhythm is **intermittent play: scene →
+cutscene → scene**. The cutscene is not a break from the record;
+it is a tile the record grew, fetched at grab cost when play
+reaches it.
+
+**Background generation — the queue works ahead of the
+visitor.** A render queue on the Thor works *ahead* of the
+visitor's position in the afternoon. The visitor's **canon**
+(§10.4 — what this visitor has come to know, witnessed, and
+cared about) plus the **afternoon score** (§2.2 — the timeline
+as score: what the battle does next, and when) predict which
+set-pieces this visitor will reach next. The Thor renders those
+skins **during play**, while the visitor is still in the
+preceding scene, so on arrival the cutscene is already waiting —
+paid for in advance, taken at grab cost. This is §10.9's
+placement rule applied to film, and Put-Away placement in its
+purest form: heavy math on the Thor, ahead of need; the station
+receives a finished tile, never a render job.
+
+**Honest clause — outrunning the queue.** Prediction can miss
+and a visitor can move faster than film renders. A visitor who
+outruns the queue gets **the engine render** of the same
+moments — the record, at game fidelity, with nothing hidden and
+nothing faked — and the skin, when it finishes, arrives **for
+the replay**: the moment is re-bookable with its film, and the
+canon notes which rendering the visitor actually saw. The queue
+is an optimisation of arrival, never a gate on play; no visitor
+ever waits on a render to continue.
+
+**The Eden guardrail — in force.** Diffusion skins drift: a
+generative pass will happily move a fence, invent a regiment's
+facings, put the wrong hill behind the right moment. In a sim
+whose claim is accuracy to the dataset, an unlabelled skin is
+the most dangerous artefact the pipeline could produce. So, in
+the note's substance, verbatim in force:
+
+- **The tape is truth; the skin is a VIEW with a declared δ.**
+  Every skinned artefact carries its **source tape address**,
+  the **model + weights hash**, the **style pack**, and its
+  **declared loss** — geometry, identity, and detail in the
+  film are illustrative; positions and timings are the tape's.
+- The skin is **always presented and bookable beside the record
+  render of the same moments** — record and skin as two plates
+  of the same photograph, one tap apart; the film is never
+  presented alone.
+- In the player's canon (§10.4) a skinned moment is entered as
+  a **RENDERING, never a memory**: the canon entry points at
+  the tape — that is the memory — and lists the film as one of
+  its renderings, the same way a tile lists its views.
+- The skin **may illustrate a narrator answer; it may never
+  testify to one**. If a visitor asks what a place looked like
+  when they were there, the Narrator's answer comes from the
+  record (§4, §10.1); the film may accompany the answer, never
+  stand as its evidence — not in the canon, not in a docent
+  answer, not anywhere the sim speaks as true.
+
+**Cost accounting — the October Eden figure, until replaced.**
+The only measured rate on our metal is the October 2026 Eden
+trial: **221 s of compute per 1 s of film** (the 5B few-step
+profile, 832×480, on the Thor). At that rate:
+
+| Film length | Compute at the October Eden rate | Queue class |
+|---|---|---|
+| 10 s | ≈ 37 min | Short — in-session background |
+| 30 s | ≈ 1 h 51 min | Short — in-session background |
+| **60 s** | **≈ 3 h 41 min** | **Long — one overnight slot** |
+| 90 s | ≈ 5 h 32 min | Long — overnight |
+
+The scheduling law follows from the table: the queue schedules
+**long skins overnight** — the 60 s film is the design unit of
+an overnight slot — and **short skins (10–30 s) as in-session
+background work**, rendered ahead of the visitor as above.
+**Every queue estimate is written on the tape** it skins, so
+the cost of a film is part of its record, auditable beside its
+provenance. Every figure in this table is the **October Eden
+figure** unless and until the prototype measurement below
+replaces it; nothing above 832×480 is asserted, because nothing
+above it has been measured on our metal.
+
+**The in-session engine, named honestly.** The fleet's working
+route today is **Wan2.2 in the Thor's ComfyUI** — that is the
+engine the in-session queue actually runs. The **Eden weights
+are pruned**: the ~37 GB staged for the October trial is gone
+from the Thor, and its re-acquisition is a **separate deliberate
+governor job** (one file at a time, hash-gated), not a discovery
+and not a background accident. A prototype measurement of the
+Wan route is being taken in parallel with this section; when it
+lands, it updates the cost table above, and any figure it has
+not yet replaced remains marked as the October Eden figure. A
+renderer is a measurement, not a brochure — the pipeline books
+Wan's numbers when Wan has been run and timed, and not before.
+
+**The pipeline's law: the Thor dreams ahead of the visitor, the tape stays truth, and play never waits on a render.**
+
 ---
 
 *Filed with the build it designs for. Companion notes: the engine
