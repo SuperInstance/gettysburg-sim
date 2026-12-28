@@ -77,6 +77,8 @@ cleared rocks stay on the chart, marked cleared-with-conditions.
 | 2026-12-27-02 | Qwen3-VL-30B (:8002) | 0.467 | 0.733 | 24 actions: context exhausted; finding f1 stuck |
 | 2026-12-27-03 | random | — (no opinion) | — | 60 actions, no crash |
 | 2026-12-27-03 | Qwen3-VL-30B (:8002) | 0.68 | 0.33 | 19 actions: context exhausted; no stuck finding; no named control used |
+| 2026-12-28-04 | random | — (no opinion) | — | 60 actions, no crash |
+| 2026-12-28-04 | Qwen3-VL-30B (:8002) | 0.70 | 0.40 | 22 actions: context exhausted; no named control fired (the game's own log); Little Round Top non-arrival evidenced in the log |
 
 ### R-2 status after run 02 — reshaped, not cleared
 The build now carries nine blocked movements and the player's screen showed Law, Robertson and Ward stepping off — the content R-2 demanded exists. The player never reached any of it (see R-10). R-2's remaining form: *the battle is there and nothing routes a cold player to it.* Cleared only when a cold player, agent or human, actually arrives at a second movement unaided.
@@ -104,3 +106,53 @@ actions; the dominant load is now the harness's per-step picture +
 full-UI dump (~18k tokens/turn). Safe water, updated: the board
 collapses to a one-line summary after its first serve — deadband
 discipline applied to the board itself.
+
+### R-10 status after run 04 — dented, not struck (comprehension without actuation)
+The charted condition was a repeat run. Run 04 (RUN-2026-12-28-04.md)
+ran the same instrument against the board-fold build: enjoyment
+0.68 → 0.70, confusion 0.33 → 0.40 (inside the noise the tool warns
+about), waits 0, longest no-novelty streak 1. The strike standard —
+a cold player firing a named control unaided — was not met for the
+second consecutive run, and this time the evidence is the game's
+own log, not click coordinates: the new hidden state hook recorded
+`controls_fired` empty at every one of the 22 steps, the camera's
+position identical at every step (`gb/q21231`, 668.4 m from the
+Little Round Top crest). The player's own words name the shape of
+it: "clear instructions on how to control the view" — comprehension
+without actuation. It read the board, recited the verbs, and only
+ever clicked terrain and looked. R-10's remaining form: *the visit
+teaches its verbs and a cold seeing player still does not fire
+one.* The GO TO door itself is proven working — the lane's
+real-renderer supplement clicked it and arrived (run record, R-12
+below) — but a cold player has still never used it.
+
+### R-11 status after run 04 — the board component fixed; the rock stands, reshaped
+The charted fix shipped (`2cb6943`): the board folds to a one-line
+summary at the handover and stays one click / key H away. Measured
+in run 04's own serves: step 0 (full board) 1,752 chars, steps ≥2
+mean **826 chars/step** against run 03's 1,552 — the board no
+longer re-serves. The rock stands on what remains: 826 is still
+above run 02's 622 (the rest of the UI tree plus the fuller
+build's text), the seat's confusion peak is still a text-volume
+complaint in its own words ("the sheer amount of text is making
+it difficult to focus on the main objective"), and the session
+still ends in memory exhaustion at ~22 actions — the dominant
+load is the harness's per-step picture + remaining text against a
+32k-context seat. Safe water, updated: apply the same deadband to
+the remaining per-step text (the clock panel's static labels are
+the next re-serve), and/or seat the seeing player on a
+longer-context model so a run can reach the back half of its
+budget.
+
+### R-12 status after run 04 — the harness's pictures only; the build's look is now on record
+The harness's frames remain llvmpipe by construction (the driver
+spawns its own Xvfb + software GL) — behaviour and confusion only,
+as charted. But run 04 filed the supplement D1's setup condition
+asked for: the same build driven on the real renderer (launch log:
+"NVIDIA Thor | API 1.4.329"; in-frame HUD "FPS 29–32 — NVIDIA
+Thor"), with captures of the post-handover one-line board and of
+the GO TO Little Round Top arrival (run04-real-*.png beside
+RUN-2026-12-28-04.md's record in ~/workspace/gettysburg-firstlook/).
+The shipped look is evidenced; the seeing seat still never sees
+it. That gap is the harness's, and it is now measured from both
+sides.
