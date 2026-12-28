@@ -72,3 +72,9 @@ Not yet: voice (§6 — Radio Room routes plug in at the same interface),
 Qwen-VL "eyes" casting, Qwen4 set-piece casting (the casting table is
 the interface's, and this lane fills every role with the coder seat or
 the scripted fallback), and Godot-side wiring.
+
+## Voice station (/talk, /listen) — APPLICATION.md 10.11
+
+-  — fullscreen, installable (PWA) voice page: hold the button, speak, hear the Narrator answer. Served by talk_page.py with /manifest.webmanifest, /sw.js, /icon.svg.
+-  — raw audio body (webm/mp4/wav/ogg; query: visitor, register, persona). Server-side STT (stt.py + stt_worker.py: persistent faster-whisper worker, voxlock venv, local base model, CPU int8) -> narrator.ask -> voice.speak; the JSON reply carries transcript, answer, voice receipt, and per-leg timings.
+- Browser mic requires a secure context: over plain LAN http the page loads but cannot record. The iPad needs the TLS/tunnel route (see APPLICATION.md 10.11.6).

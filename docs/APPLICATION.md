@@ -1359,6 +1359,304 @@ Wan's numbers when Wan has been run and timed, and not before.
 
 **The pipeline's law: the Thor dreams ahead of the visitor, the tape stays truth, and play never waits on a render.**
 
+### 10.11 The Holodeck — the iPad station, voice-to-voice, and the inside loop
+
+*Casey's sixth direction of the night (23:16 AKST) sets the
+station and closes the loop: "make this optimized to work from
+the iPad with a voice-to-voice agent using our systems — link in
+a few APIs beyond just what the Thor can do, mcode or MiniMax
+subscription code directly and DeepInfra, to help with assets of
+different types. Ideally we could be in the program talking about
+how we want it to be improving itself, and it would then be
+looping improvements as we nudge it from within. And we should be
+able to operate it out of a browser, but go full screen, from
+anywhere really." His framing of the whole, added at 23:32, names
+what is being built:*
+
+**This is the Holodeck pattern.** The studio and the game are one
+and the same. There is no editor on one side of a wall and a
+player on the other: the visitor stands *inside* the world,
+changes things as they go, and the computer acts as narrator —
+speaking the world, refereeing what can be known, and carrying
+the visitor's changes into what the world generates next. Every
+section above is a piece of this one pattern seen from a
+different side: the tile substrate (§10.3) is the deck's floor,
+the Narrator (§4) is the computer's voice, the build loop
+(§10.8) is the deck's crew, and this section is the door — how a
+person gets in, from anywhere, and what happens to the world
+once they start talking to it. Four decisions follow: the
+station, the voice path, the asset seats, and the inside loop.
+
+#### 10.11.1 The station — the browser is the visitor's headquarters
+
+**The primary visitor station is a browser client**: an
+installable PWA that goes fullscreen, served by the fleet, opened
+from anywhere. The reasons are measured, not aesthetic:
+
+- **The web is where splats run best today.** The splat research
+  (fleet research notes, 2026-12-27) found the web runtimes —
+  PlayCanvas on WebGPU, Spark on three.js — the most mature splat
+  clients anywhere, iPad Safari included. A station that must
+  show mesh + splat dressing (§10.9) belongs on the runtime that
+  already does it well.
+- **The station composes tiles; it runs no inference.** Per the
+  placement rule (§10.9), the iPad receives addressed tiles —
+  terrain mesh, splat dressing, crystallised voice lines (§4.4),
+  crystallised cutscenes (§10.10), the Narrator's spoken replies —
+  and its whole job is composition and playback. Heavy math stays
+  on the Thor, done once, ahead of need.
+- **Godot stays the authoritative render.** The Thor-side Godot
+  scene remains the record's renderer and the tape's source. The
+  browser station is a headquarters the visitor carries; it is a
+  *view into* the same record, not a second engine — one truth,
+  many stations (§8.1's multiplayer shape, arrived early and
+  singly).
+
+**From anywhere.** The client is only HTTPS calls to the service,
+so reach is a routing question, not a porting question. The home
+LAN is the proven case. Away from home it is the *same client*
+with one of the fleet's tunnel patterns in front of the service —
+the Oracle reverse tunnel, Tailscale, a Cloudflare tunnel — plus
+an auth token on the service. **Never an open port on the Thor.**
+One browser rule shapes that route and is stated plainly because
+it decides the iPad's readiness: *microphone access and service
+workers require a secure context.* The tunnel must therefore
+terminate TLS the iPad trusts. Plain-LAN-http can render the
+station but cannot listen to it — see the prototype status
+(§10.11.6) for exactly where that line falls tonight.
+
+#### 10.11.2 Voice-to-voice — the legs, the routes, the budget
+
+The shape is §6.1's: push-to-talk, half-duplex, a field telephone.
+The station page holds one button; a turn is five legs:
+
+1. **Capture** — the browser records the held turn
+   (MediaRecorder; webm/opus on Chromium, mp4/aac on Safari — the
+   service accepts either and converts).
+2. **Speech-to-text** — two routes, per §6.2: the *local route*
+   (faster-whisper or Parakeet on whichever fleet box is idle) is
+   the default; the *mana route* (ElevenLabs STT) is reached the
+   way voice.py already reaches ElevenLabs TTS — through the
+   VM-side bridge, because the key lives in the vault and the
+   Thor never holds it.
+3. **The Narrator** — the live service (:8101): transcript in,
+   the record's answer out, canon read and written (§10.4).
+4. **Speech** — the reply is spoken by voice.py's existing
+   resolution order: the crystallised asset pack first, the
+   ElevenLabs bridge second, local Piper last. Voice is a
+   register, not a gate; a failed leg degrades to text.
+5. **Playback** — the station plays the reply and *shows the
+   per-leg timings on the page*. A voice station that cannot say
+   which leg is slow is not done.
+
+**Latency budget** (targets from Radio Room v1's measured
+numbers, uncontended): STT ≤ 0.5 s for a push-to-talk clip
+(faster-whisper base ran 0.13 s warm for 5 s of speech on the
+ProArt GPU); LAN network 0.12–0.14 s; the Narrator seat ≤ 3 s
+for a docent answer at the Coder-30B's measured 18–22 tok/s;
+Piper at RTF 0.19 (Thor, steady) starts a long answer speaking
+in about a second when rendered sentence-wise; the ElevenLabs
+bridge measured 6–7 s for a full answer tonight (network +
+synthesis). **First audio back in ≤ 5 s on an uncontended box**
+is the budget the station is judged against.
+
+**Tonight's prototype measurements, stated plainly** (see
+§10.11.6). First call, with the Thor at load average ~27 —
+several build lanes and a Wan render sharing the box — and the
+STT worker cold: STT 149 s, Narrator seat 88 s, voice 6.3 s, a
+243 s round trip. Second call, worker warm, thread count fixed,
+load fallen to ~9: **STT 1.6 s, seat 23 s, voice 7.4 s, total
+32 s.** The spread *is* the finding: these are contention
+numbers, not capability numbers — Radio Room's law, verbatim:
+topology is a wash, contention decides. Two honest consequences.
+First, **STT and the seat are placed per call on the idle box**
+(§6.2's rule, now load-bearing): the ProArt's GPU whisper is the
+fleet's fastest measured STT, and a spoken turn should not queue
+behind a film render. Second, the seat is now the long leg for
+spoken turns — a voice turn wants a faster seat, a shorter
+context pack, or sentence-streamed replies, and the timings
+display is what will prove whichever fix is chosen. (Two live
+findings ride along: the voxlock venv's ctranslate2 has no CUDA
+build, and its PyAV cannot decode audio from a file path — the
+worker therefore runs CPU int8 with pinned threads and decodes
+WAVs itself. Both are recorded in the code, not just here.)
+
+#### 10.11.3 Pluggable minds for assets — every kind of asset has a seat
+
+§5's interface was specified for answers. This addendum extends
+it to *assets*: an asset job is the same call — role, context
+pack drawn from the record, declared budget, receipt on the
+tape — routed to the cheapest seat competent at that kind of
+thing:
+
+| Asset kind | First seat | Cast upgrade / overflow |
+|---|---|---|
+| Design judgement, critique, spec deltas | DeepInfra — Seed-2.0-pro | the Duet, for Claude-worthy problems only |
+| Bulk text — drafts, descriptions, variants | DeepInfra — DeepSeek seat; Thor-local Coder-30B | mcode M3.1 Flash |
+| Code assets — scene logic, blocking compilers, tile tools | mcode — M3.1 Flash (workhorse) | mcode M4 (quality), for the pieces that must be right |
+| Image and texture | ComfyUI on the Thor (SDXL/FLUX, hash-verified) | cloud generation, Casey's call per §10.10 |
+| 3D assets | Foundry/Blender on the Thor | cloud 3D (Tripo/Meshy class), provenance rule applies |
+| Voice lines | ElevenLabs asset pack (crystallised, §4.4) | Piper, local, always available |
+| Film | §10.10's pipeline — Wan route in-session | Eden-class overnight renders |
+
+Three rules ride on the table. **Provenance is part of the
+asset**: every asset is booked in its tile's record with the
+seat, the model, the prompt or context pack, the cost, and the
+hash of what came back (§10.6 — the tile's history holds both
+what was made and what made it). **The offline rule (§5.3)
+stands**: no outside seat is load-bearing; with every API dark,
+Thor-local seats still build every kind of asset, slower and
+plainer. APIs are cast upgrades, and every one of their calls is
+a receipted mana spend. **Placement (§10.9) decides where a job
+runs**; this table only decides *who* runs it.
+
+#### 10.11.4 The inside loop — a cascade of perception
+
+The heart of the Holodeck: a visitor *inside* the simulation
+talks about how they want it improved — *"this hill should feel
+steeper"*, *"the Narrator talks too much during charges"* — and
+the application loops that wish into a built improvement while
+they stand there. Written as what it mechanically is, the loop
+is a **cascade of perception** inside the procedural generation:
+
+> A nudge changes what the world generates next. What the world
+> generates changes what the visitor perceives. What the visitor
+> perceives prompts the next nudge. Perception and generation
+> chase each other, turn by turn, and the Narrator is the
+> computer's voice inside the chase — naming what changed,
+> refereeing what can be known, and offering the edges of the
+> visitor's canon (§10.4) as the next places to look.
+
+That is why the studio and the game are one: there is no build
+step outside the fiction for the improvement to pass through.
+The generation the visitor is standing in *is* the thing being
+rebuilt, and their perception of it is the loop's sensor. The
+loop, step by step:
+
+1. **The nudge is spoken (or typed) in-world** and becomes a
+   first-class object: the words as spoken, the transcript, the
+   visitor, the battle-clock, the tile and stance they stood in.
+2. **It is booked as a director action before anything is
+   built** (§11's discipline, applied to taste). Nothing in the
+   world changes silently; an unbooked improvement is a bug, and
+   the booking is what the visitor later reverts *from*.
+3. **The §10.8 build loop dispatches the fitting seat**
+   (§10.11.3) to build the nudge at one-tile / one-room /
+   one-spell grain — a steeper *feel* is a rendering, lighting,
+   and approach change to one tile; a chattier Narrator is one
+   pack's register rule. A nudge that cannot be stated at that
+   grain is not built; it is queued as a design question, and
+   the visitor is told so, in-world, by the Narrator.
+4. **The improved piece ships back into the same session** as a
+   *new version* of its tile, and the cascade turns: the visitor
+   perceives the changed generation — the hill under its later
+   light, the charge in its new quiet — and that perception is
+   the next nudge's raw material. The old version is kept,
+   addressed, and one action away: **revert is a booking too**,
+   restoring the prior version from the same record, itself
+   entered in the books.
+5. **The system may propose; only the visitor books.** The loop
+   reads engagement from the double-entry record (§10.8) and the
+   Narrator may *offer* a nudge ("you have re-fought this crest
+   four times — shall the light go later and longer?"). An offer
+   is not a booking until the visitor speaks it.
+
+**Guardrails, restated for this loop** — they do not soften
+because the hand on them is now the visitor's own:
+
+- **The historical record is never nudged.** "Steeper" changes
+  how the hill is rendered, lit, sounded, and approached — never
+  its surveyed elevation, a unit's position, or an outcome in
+  the dataset. Facts are not an engagement surface (§10.8),
+  *including the surface of one's own taste*.
+- **Every nudge is double-entry**: the booking holds the words,
+  the evidence (which seat built what, at what cost), the
+  version it produced, and its reversal — the world's side and
+  the visitor's canon side (§10.4, §10.6) agree, or the nudge
+  did not happen.
+- **§10.8's capture definition applies to self-improvement.** A
+  nudge — the visitor's, or one the Narrator proposed — whose
+  engagement rises while the canon stalls is capture, booked as
+  capture, and reverted. The cascade exists so the visitor knows
+  the battle better and feels it more truly; a cascade that only
+  holds them longer is the failure this whole design is written
+  against.
+
+#### 10.11.5 Behaviour portability — what persists between games is skills and canon, not the world
+
+A production ends. What walks out of it? **Not the world** — the
+world is culled back to its record, tiles and all, and a later
+production regenerates what it needs from the books. What
+persists is two things, and they are the company's real capital:
+
+- **The cast's skills.** Everything a seat learned to *do* —
+  spells (the MUD workshop's IO-wrappers), cast behaviours and
+  personas, Narrator packs, jig rooms, blocking styles — is kept
+  as **behaviour packs**: plain, inspectable, versioned files
+  that any seat can load into any production. The reference shape
+  is the sprite-forge Casey pointed at (0x0funky/agent-sprite-
+  forge): a pack of agent *skills* — guides plus tools, carried
+  in git — that installs into whichever host agent is at hand
+  (Claude Code, Codex, Grok, Antigravity there; a Thor seat, an
+  mcode seat, a DeepInfra seat here) and turns the same request
+  into the same kind of work, production after production. The
+  skill is the behaviour; the seat is interchangeable; the
+  production is where it happens to be standing. Our packs carry
+  what sprite-forge's do not need to: provenance and scars — a
+  behaviour that failed in a prior production arrives with its
+  failure booked on it (§12's scar discipline), so the next
+  production inherits the lesson, not just the trick.
+- **The visitor's canon.** What a person came to know (§10.4) is
+  *theirs*, addressed and portable: it walks into the next
+  production — a different battle, a different fiction — and the
+  tutor (§10.7) opens there at the canon's edge, not at zero.
+  Two visitors' canons of the same battle are different
+  artefacts, both true; a returning visitor is never a stranger
+  to the deck, whatever world it is wearing.
+
+The consequence for building: **invest in packs and canons;
+let worlds be perishable.** A production is a place the company
+visits. The company is the skills it carries and the people who
+carry canons out of it.
+
+#### 10.11.6 Prototype status — what is live tonight, and the one blocker
+
+**Live, on the narrator service (:8101):** a `/talk` page — the
+station in miniature: fullscreen-capable, installable (manifest,
+service worker, icon), one hold-to-talk button — and a `/listen`
+endpoint behind it: clip in → local faster-whisper (the voxlock
+install and its local base model; a persistent worker, so the
+model load is paid once) → the Narrator → the spoken reply by
+the asset → bridge → Piper resolution, with per-leg timings
+returned and shown on the page.
+
+**Verified end-to-end at the HTTP layer** with a recorded spoken
+question ("What am I looking at from Little Round Top, and why
+does this ground matter?"), twice: the cold, contended first
+call and the warm second call whose numbers are recorded in
+§10.11.2 — transcript correct, a docent answer drawn from the
+record, and the ElevenLabs bridge's voice returned and served.
+The full voice-to-voice round trip works; its speed tonight is
+a contention story, and the design says so where the numbers
+live.
+
+**Not yet verified, and the iPad's one remaining blocker:** the
+in-browser capture leg has not yet been exercised by a human
+hand on a real device, and on the iPad it cannot be until the
+station is served over a TLS route the iPad trusts — over plain
+LAN http, Safari will load the page and refuse the microphone,
+because mic access requires a secure context. The page says so
+on its face when it finds itself in one. Everything else about
+the iPad station is routing (§10.11.1); this one certificate is
+the difference between a page the iPad can read and a station it
+can talk to.
+
+**The Holodeck's law: the visitor stands inside, the computer
+narrates, and perception and generation chase each other —
+booked, versioned, and reversible, like everything else on the
+record.**
+
+---
 ---
 
 *Filed with the build it designs for. Companion notes: the engine
