@@ -1,0 +1,570 @@
+{
+ "authority": "Warren survey 1868-69 and Bachelder troop-position map 1876, as described in the research report (gettysburg-simulation-research S1). NO feature in this file is a digitisation of the period sheets: lines and polygons are placed from the report's geography and the modern road/stream traces, and every feature carries its own provenance and confidence so a later digitisation pass can move it on the record.",
+ "confidence_scale": "high = period layer and modern trace agree; medium = period layer named/described, line placed from modern trace; low = inferred placement, first cut",
+ "features": [
+  {
+   "confidence": "medium",
+   "id": "emmitsburg-road",
+   "kind": "road",
+   "name": "Emmitsburg Road",
+   "points": [
+    [
+     39.816,
+     -77.2368
+    ],
+    [
+     39.808,
+     -77.2408
+    ],
+    [
+     39.802,
+     -77.243
+    ],
+    [
+     39.7993,
+     -77.2452
+    ],
+    [
+     39.793,
+     -77.2485
+    ],
+    [
+     39.7855,
+     -77.2518
+    ]
+   ],
+   "provenance": "Research report S1: the road runs S-SW between the armies along the Peach Orchard ridge \u2014 Sickles' line July 2. Line follows the surviving modern road, which stands on the 1863 trace.",
+   "room": "gb/room/emmitsburg-road",
+   "tile": "gb/q03232"
+  },
+  {
+   "confidence": "medium",
+   "id": "taneytown-road",
+   "kind": "road",
+   "name": "Taneytown Road",
+   "points": [
+    [
+     39.822,
+     -77.2245
+    ],
+    [
+     39.812,
+     -77.2268
+    ],
+    [
+     39.8008,
+     -77.2298
+    ],
+    [
+     39.793,
+     -77.2318
+    ],
+    [
+     39.784,
+     -77.2335
+    ]
+   ],
+   "provenance": "Research report S1: immediately behind Cemetery Ridge \u2014 Meade's interior line. Vincent's ENTER beat stands on it (blocking/vincent_lrt.blocking). Line follows the modern trace.",
+   "room": "gb/room/taneytown-road",
+   "tile": "gb/q03320"
+  },
+  {
+   "confidence": "medium",
+   "id": "wheatfield-road",
+   "kind": "road",
+   "name": "Wheatfield Road",
+   "points": [
+    [
+     39.7993,
+     -77.2478
+    ],
+    [
+     39.7958,
+     -77.2448
+    ],
+    [
+     39.7969,
+     -77.239
+    ],
+    [
+     39.797,
+     -77.233
+    ],
+    [
+     39.8008,
+     -77.2298
+    ]
+   ],
+   "provenance": "Research report S1: Peach Orchard E-SE past the north foot of Little Round Top to Taneytown Road, 1.2 mi; crosses Plum Run at 39.7969,-77.2390 (sourced point, held fixed in this line); Peach Orchard to the crossing = 1,100 yd.",
+   "room": "gb/room/wheatfield-road",
+   "tile": "gb/q21022"
+  },
+  {
+   "confidence": "medium",
+   "id": "plum-run",
+   "kind": "water",
+   "name": "Plum Run",
+   "points": [
+    [
+     39.802,
+     -77.2362
+    ],
+    [
+     39.7969,
+     -77.239
+    ],
+    [
+     39.7948,
+     -77.2398
+    ],
+    [
+     39.789,
+     -77.2408
+    ],
+    [
+     39.783,
+     -77.2418
+    ]
+   ],
+   "provenance": "Research report S1: flows S between Little Round Top/Devil's Den and Cemetery Ridge; the valley below Little Round Top is the Valley of Death; fordable, swampy bottom, boulders. Line follows the modern stream trace.",
+   "room": "gb/room/plum-run",
+   "tile": "gb/q21032"
+  },
+  {
+   "confidence": "low",
+   "id": "emmitsburg-road-fence-east",
+   "kind": "fence",
+   "material": "post-and-rail",
+   "name": "Emmitsburg Road fences (east side)",
+   "points": [
+    [
+     39.8045,
+     -77.2415
+    ],
+    [
+     39.802,
+     -77.2427
+    ],
+    [
+     39.7993,
+     -77.2449
+    ],
+    [
+     39.7965,
+     -77.2465
+    ]
+   ],
+   "provenance": "Research report S1/S4: the road's post-and-rail fences are Pickett's crossing obstacle on July 3 and Barksdale's on July 2; fences break formations and cost 1-3 minutes to cross under fire. ~160 miles of fences/walls stood on the field (report S1). This line is the sector's east-side fence, placed along the road \u2014 first cut.",
+   "room": "gb/room/emmitsburg-road",
+   "tile": "gb/q21021"
+  },
+  {
+   "confidence": "low",
+   "id": "peach-orchard-angle-wall",
+   "kind": "fence",
+   "material": "stone",
+   "name": "Peach Orchard angle wall",
+   "points": [
+    [
+     39.8005,
+     -77.2485
+    ],
+    [
+     39.7993,
+     -77.2472
+    ],
+    [
+     39.7982,
+     -77.2458
+    ]
+   ],
+   "provenance": "The salient angle pointing west/southwest (research report S1, Peach Orchard elev 587 ft). Wall line at the angle is a first-cut placement from the report's geometry, not a surveyed line.",
+   "room": "gb/room/peach-orchard",
+   "tile": "gb/q20133"
+  },
+  {
+   "confidence": "low",
+   "id": "houcks-ridge-wall",
+   "kind": "fence",
+   "material": "stone",
+   "name": "Houck's Ridge wall",
+   "points": [
+    [
+     39.7935,
+     -77.2412
+    ],
+    [
+     39.7922,
+     -77.2418
+    ],
+    [
+     39.7913,
+     -77.2424
+    ]
+   ],
+   "provenance": "Stone wall along the ridge crest by Devil's Den (research report S1: Houck's Ridge / Devil's Den, boulders, elev 561 ft). Ward's line stood here (blocking/ward.blocking). First-cut placement.",
+   "room": "gb/room/houcks-ridge",
+   "tile": "gb/q21203"
+  },
+  {
+   "confidence": "low",
+   "id": "wheatfield-road-fences",
+   "kind": "fence",
+   "material": "post-and-rail",
+   "name": "Wheatfield Road fences",
+   "points": [
+    [
+     39.7972,
+     -77.2335
+    ],
+    [
+     39.7969,
+     -77.2388
+    ],
+    [
+     39.7958,
+     -77.2442
+    ]
+   ],
+   "provenance": "Fences lining the Wheatfield Road across the Plum Run crossing (crossing sourced, research report S1). Vincent's and Caldwell's columns both crossed this line. First-cut placement.",
+   "room": "gb/room/wheatfield-road",
+   "tile": "gb/q21210"
+  },
+  {
+   "confidence": "medium",
+   "id": "pitzers-woods",
+   "kind": "woodlot",
+   "name": "Pitzer's Woods",
+   "polygon": [
+    [
+     39.808,
+     -77.2545
+    ],
+    [
+     39.8085,
+     -77.2505
+    ],
+    [
+     39.8035,
+     -77.25
+    ],
+    [
+     39.8028,
+     -77.254
+    ]
+   ],
+   "provenance": "Research report S1: wooded stretch of Seminary Ridge \u2014 concealment for Longstreet's forming-up; S3: Barksdale's jump-off. Polygon placed from report geography \u2014 first cut.",
+   "room": "gb/room/pitzers-woods",
+   "tile": "gb/q20112"
+  },
+  {
+   "confidence": "medium",
+   "id": "rose-woods",
+   "kind": "woodlot",
+   "name": "Rose Woods",
+   "polygon": [
+    [
+     39.7968,
+     -77.2462
+    ],
+    [
+     39.7965,
+     -77.2428
+    ],
+    [
+     39.7928,
+     -77.243
+    ],
+    [
+     39.7925,
+     -77.246
+    ]
+   ],
+   "provenance": "Research report S1 named woodlot, Wheatfield sector; Kershaw/Semmes fought through it (blocking). First-cut polygon.",
+   "room": "gb/room/rose-woods",
+   "tile": "gb/q21200"
+  },
+  {
+   "confidence": "low",
+   "id": "trostle-woods",
+   "kind": "woodlot",
+   "name": "Trostle Woods",
+   "polygon": [
+    [
+     39.8018,
+     -77.2395
+    ],
+    [
+     39.8015,
+     -77.2368
+    ],
+    [
+     39.7988,
+     -77.2365
+    ],
+    [
+     39.7985,
+     -77.2392
+    ]
+   ],
+   "provenance": "Research report S1 named woodlot, Wheatfield sector. First-cut polygon.",
+   "room": "gb/room/trostle-farm",
+   "tile": "gb/q21023"
+  },
+  {
+   "confidence": "medium",
+   "id": "big-round-top-woods",
+   "kind": "woodlot",
+   "name": "Big Round Top woods (dense)",
+   "polygon": [
+    [
+     39.7895,
+     -77.2425
+    ],
+    [
+     39.7898,
+     -77.236
+    ],
+    [
+     39.7835,
+     -77.2358
+    ],
+    [
+     39.783,
+     -77.2422
+    ]
+   ],
+   "provenance": "Research report S1: Big Round Top woods (dense). First-cut polygon over the hill's slopes.",
+   "room": "gb/room/big-round-top",
+   "tile": "gb/q21221"
+  },
+  {
+   "confidence": "low",
+   "id": "little-round-top-woods",
+   "kind": "woodlot",
+   "name": "Little Round Top woods (NW slope)",
+   "polygon": [
+    [
+     39.7942,
+     -77.2388
+    ],
+    [
+     39.794,
+     -77.2352
+    ],
+    [
+     39.791,
+     -77.2348
+    ],
+    [
+     39.7908,
+     -77.2385
+    ]
+   ],
+   "provenance": "The hill's slopes were wooded; polygon held to the north-west slope band so the southern crest \u2014 Vincent's and the 20th Maine's ground \u2014 stays as the record describes the fight: on the open crest and spur. First-cut polygon.",
+   "room": "gb/room/little-round-top",
+   "tile": "gb/q21203"
+  },
+  {
+   "confidence": "low",
+   "id": "warfield-ridge-woods",
+   "kind": "woodlot",
+   "name": "Warfield Ridge woods",
+   "polygon": [
+    [
+     39.8,
+     -77.2528
+    ],
+    [
+     39.7998,
+     -77.2498
+    ],
+    [
+     39.7958,
+     -77.2498
+    ],
+    [
+     39.7955,
+     -77.2525
+    ]
+   ],
+   "provenance": "Research report S1: Warfield Ridge woods; Hood/McLaws jump-off line. First-cut polygon.",
+   "room": "gb/room/warfield-ridge",
+   "tile": "gb/q20133"
+  },
+  {
+   "confidence": "low",
+   "id": "stony-hill-woods",
+   "kind": "woodlot",
+   "name": "Stony Hill woods",
+   "polygon": [
+    [
+     39.7988,
+     -77.2452
+    ],
+    [
+     39.7985,
+     -77.243
+    ],
+    [
+     39.7962,
+     -77.2432
+    ],
+    [
+     39.796,
+     -77.245
+    ]
+   ],
+   "provenance": "Research report S1: Stony Hill woods (Wheatfield sector). First-cut polygon.",
+   "room": "gb/room/stony-hill",
+   "tile": "gb/q21022"
+  },
+  {
+   "confidence": "medium",
+   "id": "peach-orchard-trees",
+   "kind": "orchard",
+   "name": "Peach Orchard (Sherfy farm)",
+   "polygon": [
+    [
+     39.8002,
+     -77.2505
+    ],
+    [
+     39.8,
+     -77.2482
+    ],
+    [
+     39.7978,
+     -77.248
+    ],
+    [
+     39.7976,
+     -77.2502
+    ]
+   ],
+   "provenance": "Research report S1: Peach Orchard (Sherfy farm), elev 587 ft, ~40 ft higher than the south end of Cemetery Ridge \u2014 Sickles' stated reason for advancing. The modern NPS orchard is replanted on the historic footprint (report S1).",
+   "room": "gb/room/peach-orchard",
+   "tile": "gb/q20133"
+  },
+  {
+   "confidence": "low",
+   "id": "wentz-orchard",
+   "kind": "orchard",
+   "name": "Wentz orchard",
+   "polygon": [
+    [
+     39.799,
+     -77.2472
+    ],
+    [
+     39.7988,
+     -77.2458
+    ],
+    [
+     39.7978,
+     -77.2458
+    ],
+    [
+     39.7978,
+     -77.247
+    ]
+   ],
+   "provenance": "Wentz farm orchard at the Emmitsburg Road/Wheatfield Road junction ground, in Barksdale's path (blocking/barksdale.blocking). First-cut polygon.",
+   "room": "gb/room/peach-orchard",
+   "tile": "gb/q21022"
+  },
+  {
+   "confidence": "medium",
+   "id": "the-wheatfield",
+   "kind": "field",
+   "name": "The Wheatfield",
+   "polygon": [
+    [
+     39.7968,
+     -77.2425
+    ],
+    [
+     39.7965,
+     -77.2398
+    ],
+    [
+     39.7942,
+     -77.2398
+    ],
+    [
+     39.794,
+     -77.2422
+    ]
+   ],
+   "provenance": "Research report S1: ~20-acre wheat field (Rose farm), elev 527 ft, between Peach Orchard ridge and Houck's Ridge/Stony Hill; changed hands some six times July 2 (S3). Rendered as a wheat-coloured ground patch. First-cut polygon.",
+   "room": "gb/room/wheatfield",
+   "tile": "gb/q21201"
+  },
+  {
+   "at": [
+    39.801,
+    -77.2462
+   ],
+   "confidence": "low",
+   "id": "sherfy-farm",
+   "kind": "farm",
+   "name": "Sherfy farm",
+   "provenance": "Research report S1 farm list (Peach Orchard = Sherfy farm): stone/brick house + barn + orchard/fences micro-obstacle. Point placement first cut.",
+   "room": "gb/room/peach-orchard",
+   "tile": "gb/q21022"
+  },
+  {
+   "at": [
+    39.7988,
+    -77.2468
+   ],
+   "confidence": "low",
+   "id": "wentz-farm",
+   "kind": "farm",
+   "name": "Wentz farm",
+   "provenance": "Research report S1 farm list. Point placement first cut.",
+   "room": "gb/room/peach-orchard",
+   "tile": "gb/q21022"
+  },
+  {
+   "at": [
+    39.8002,
+    -77.2378
+   ],
+   "confidence": "medium",
+   "id": "trostle-farm",
+   "kind": "farm",
+   "name": "Trostle farm",
+   "provenance": "Research report S3: Sickles' leg shattered by a cannonball near the Trostle barn ~19:00-19:30. Bigelow's battery stood by this farm (guns in the figures increment). Point placement first cut.",
+   "room": "gb/room/trostle-farm",
+   "tile": "gb/q21023"
+  },
+  {
+   "at": [
+    39.7938,
+    -77.2452
+   ],
+   "confidence": "low",
+   "id": "rose-farm",
+   "kind": "farm",
+   "name": "Rose farm",
+   "provenance": "Research report S1: the Wheatfield was the Rose farm's field. Point placement first cut.",
+   "room": "gb/room/rose-woods",
+   "tile": "gb/q21202"
+  },
+  {
+   "at": [
+    39.7865,
+    -77.2435
+   ],
+   "confidence": "low",
+   "id": "slyder-farm",
+   "kind": "farm",
+   "name": "Slyder farm",
+   "provenance": "Research report S3 (July 3, Farnsworth's charge ground): Slyder farm SW of Big Round Top. Point placement first cut.",
+   "room": "gb/room/big-round-top",
+   "tile": "gb/q21222"
+  }
+ ],
+ "layer": "1863 landscape, first cut"
+}

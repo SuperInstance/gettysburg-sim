@@ -381,7 +381,7 @@ func _load_unit(path: String) -> Dictionary:
 		return {}
 	_build_unit_figures(u)
 	var pace := _implied_pace(u["keyframes"])
-	print("SCORE %s (%s, %d figures, %d beats, room %s) implied pace %.0f yd/min over %.0f m" % [u["short"], u["side"], int(u["figures"]), (u["keyframes"] as Array).size(), u["room"], pace[0], pace[1]])
+	print("SCORE %s (%s, %d figures, %d beats, room %s) avg advance %.0f yd/min over %.0f m (incl. halts)" % [u["short"], u["side"], int(u["figures"]), (u["keyframes"] as Array).size(), u["room"], pace[0], pace[1]])
 	return u
 
 
@@ -528,7 +528,306 @@ func _build_landscape() -> void:
 
 
 func _build_landscape_from_data() -> void:
-	pass  # landscape increment
+	var f := FileAccess.open("res://data/landscape_1863.json", FileAccess.READ)
+	var data: Dictionary = JSON.parse_string(f.get_as_text())
+	var feats: Array = data.get("features", [])
+	var rail_xforms: Array = []
+	var stone_xforms: Array = []
+	var tree_xforms: Array = []
+	var orchard_xforms: Array = []
+	var n_kind := {}
+	for feat in feats:
+		var kind := str(feat.get("kind", ""))
+		n_kind[kind] = int(n_kind.get(kind, 0)) + 1
+		match kind:
+			"road":
+				_add_ribbon(feat, 4.0, Color(0.52, 0.47, 0.38), 0.25)
+			"water":
+				_add_ribbon(feat, 3.0, Color(0.30, 0.38, 0.42), 0.2)
+			"fence":
+				_collect_fence(feat, rail_xforms if str(feat.get("material", "")) != "stone" else stone_xforms)
+			"woodlot":
+				_collect_trees(feat, tree_xforms, false)
+			"orchard":
+				_collect_trees(feat, orchard_xforms, true)
+			"field":
+				_add_field_patch(feat)
+			"farm":
+				_add_farm(feat)
+	_build_fence_multimesh(rail_xforms, false)
+	_build_fence_multimesh(stone_xforms, true)
+	_build_tree_multimesh(tree_xforms, 1.0)
+	_build_tree_multimesh(orchard_xforms, 0.62)
+	print("Landscape 1863 (first cut): %s features — %d fence sections, %d woodlot trees, %d orchard trees" % [str(n_kind), rail_xforms.size() + stone_xforms.size(), tree_xforms.size(), orchard_xforms.size()])
+
+
+func _feat_points(feat: Dictionary, key: String) -> Array:
+	var out: Array = []
+	for p in feat.get(key, []):
+		out.append(latlon_to_world(float(p[0]), float(p[1])))
+	return out
+
+
+func _add_ribbon(feat: Dictionary, width: float, color: Color, lift: float) -> void:
+	var pts := _feat_points(feat, "points")
+	if pts.size() < 2:
+		return
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
+	var indices := PackedInt32Array()
+	for i in pts.size():
+		var p: Vector3 = pts[i]
+		var p_prev: Vector3 = pts[maxi(i - 1, 0)]
+		var p_next: Vector3 = pts[mini(i + 1, pts.size() - 1)]
+		var d := Vector3(p_next.x - p_prev.x, 0, p_next.z - p_prev.z).normalized()
+		var perp := Vector3(-d.z, 0, d.x) * (width * 0.5)
+		for s in [-1.0, 1.0]:
+			var v: Vector3 = p + perp * float(s)
+			v.y = ground_height(v.x, v.z) + lift
+			verts.append(v)
+			normals.append(Vector3.UP)
+			colors.append(color)
+		if i > 0:
+			var a := (i - 1) * 2
+			indices.append_array([a, a + 1, a + 2, a + 1, a + 3, a + 2])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 1.0
+	mesh.surface_set_material(0, mat)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+
+func _add_field_patch(feat: Dictionary) -> void:
+	var pts := _feat_points(feat, "polygon")
+	if pts.size() < 3:
+		return
+	var poly := PackedVector2Array()
+	for p in pts:
+		poly.append(Vector2(p.x, p.z))
+	var tris := Geometry2D.triangulate_polygon(poly)
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
+	for idx in tris:
+		var p: Vector3 = pts[idx]
+		verts.append(Vector3(p.x, ground_height(p.x, p.z) + 0.18, p.z))
+		normals.append(Vector3.UP)
+		colors.append(Color(0.72, 0.60, 0.30))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colors
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 1.0
+	mesh.surface_set_material(0, mat)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+
+func _collect_fence(feat: Dictionary, out: Array) -> void:
+	var pts := _feat_points(feat, "points")
+	for i in range(pts.size() - 1):
+		var a: Vector3 = pts[i]
+		var b: Vector3 = pts[i + 1]
+		var flat := Vector2(b.x - a.x, b.z - a.z)
+		var len_m := flat.length()
+		var dir := flat / maxf(len_m, 0.001)
+		var steps := maxi(int(len_m / 3.0), 1)
+		for s in steps:
+			var mid := a.lerp(b, (float(s) + 0.5) / float(steps))
+			mid.y = ground_height(mid.x, mid.z)
+			out.append({"pos": mid, "yaw": atan2(-dir.y, dir.x), "len": len_m / float(steps)})
+
+
+func _st_box(st: SurfaceTool, centre: Vector3, size: Vector3, color: Color, yaw := 0.0) -> void:
+	# One box, 12 triangles, flat normals, vertex colours — the landscape
+	# layer's only construction verb (fences, trees, farm buildings).
+	var hx := size.x * 0.5
+	var hy := size.y * 0.5
+	var hz := size.z * 0.5
+	var basis := Basis(Vector3.UP, yaw)
+	var faces := [
+		[Vector3(0, 1, 0), [Vector3(-hx, hy, -hz), Vector3(-hx, hy, hz), Vector3(hx, hy, hz), Vector3(hx, hy, -hz)]],
+		[Vector3(0, -1, 0), [Vector3(-hx, -hy, hz), Vector3(-hx, -hy, -hz), Vector3(hx, -hy, -hz), Vector3(hx, -hy, hz)]],
+		[Vector3(1, 0, 0), [Vector3(hx, -hy, -hz), Vector3(hx, hy, -hz), Vector3(hx, hy, hz), Vector3(hx, -hy, hz)]],
+		[Vector3(-1, 0, 0), [Vector3(-hx, -hy, hz), Vector3(-hx, hy, hz), Vector3(-hx, hy, -hz), Vector3(-hx, -hy, -hz)]],
+		[Vector3(0, 0, 1), [Vector3(-hx, -hy, hz), Vector3(hx, -hy, hz), Vector3(hx, hy, hz), Vector3(-hx, hy, hz)]],
+		[Vector3(0, 0, -1), [Vector3(hx, -hy, -hz), Vector3(-hx, -hy, -hz), Vector3(-hx, hy, -hz), Vector3(hx, hy, -hz)]],
+	]
+	for face in faces:
+		var n: Vector3 = basis * (face[0] as Vector3)
+		var quad: Array = face[1]
+		var w: Array = []
+		for v in quad:
+			w.append(centre + basis * (v as Vector3))
+		st.set_normal(n)
+		st.set_color(color)
+		st.add_vertex(w[0]); st.add_vertex(w[1]); st.add_vertex(w[2])
+		st.add_vertex(w[0]); st.add_vertex(w[2]); st.add_vertex(w[3])
+
+
+func _fence_section_mesh(stone: bool) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if stone:
+		_st_box(st, Vector3(0, 0.28, 0), Vector3(3.0, 0.56, 0.42), Color(0.48, 0.46, 0.43))
+	else:
+		var wood := Color(0.42, 0.33, 0.22)
+		_st_box(st, Vector3(-1.42, 0.55, 0), Vector3(0.13, 1.1, 0.13), wood)
+		_st_box(st, Vector3(1.42, 0.55, 0), Vector3(0.13, 1.1, 0.13), wood)
+		for ry in [0.32, 0.62, 0.92]:
+			_st_box(st, Vector3(0, ry, 0), Vector3(3.0, 0.09, 0.05), wood)
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 0.95
+	var mesh := st.commit()
+	mesh.surface_set_material(0, mat)
+	return mesh
+
+
+func _build_fence_multimesh(xforms: Array, stone: bool) -> void:
+	if xforms.is_empty():
+		return
+	var node := MultiMeshInstance3D.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = _fence_section_mesh(stone)
+	mm.instance_count = xforms.size()
+	for i in xforms.size():
+		var xf: Dictionary = xforms[i]
+		var basis := Basis(Vector3.UP, float(xf["yaw"])) * Basis.from_scale(Vector3(float(xf["len"]) / 3.0, 1.0, 1.0))
+		mm.set_instance_transform(i, Transform3D(basis, xf["pos"]))
+	node.multimesh = mm
+	add_child(node)
+
+
+func _point_in_poly(p: Vector2, poly: Array) -> bool:
+	var inside := false
+	var j := poly.size() - 1
+	for i in poly.size():
+		var a: Vector3 = poly[i]
+		var b: Vector3 = poly[j]
+		if (a.z > p.y) != (b.z > p.y):
+			var x_at := (b.x - a.x) * (p.y - a.z) / (b.z - a.z) + a.x
+			if p.x < x_at:
+				inside = not inside
+		j = i
+	return inside
+
+
+func _collect_trees(feat: Dictionary, out: Array, orchard: bool) -> void:
+	var pts := _feat_points(feat, "polygon")
+	if pts.size() < 3:
+		return
+	var minx := 1e9; var maxx := -1e9; var minz := 1e9; var maxz := -1e9
+	var area2 := 0.0
+	for i in pts.size():
+		var p: Vector3 = pts[i]
+		var q: Vector3 = pts[(i + 1) % pts.size()]
+		minx = minf(minx, p.x); maxx = maxf(maxx, p.x)
+		minz = minf(minz, p.z); maxz = maxf(maxz, p.z)
+		area2 += p.x * q.z - q.x * p.z
+	var area := absf(area2) * 0.5
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 18630702 + pts.size() * 131 + int(absf(area))
+	if orchard:
+		var gx := minx + 4.0
+		while gx < maxx - 2.0:
+			var gz := minz + 4.0
+			while gz < maxz - 2.0:
+				if _point_in_poly(Vector2(gx, gz), pts):
+					out.append({"pos": Vector3(gx, ground_height(gx, gz), gz), "yaw": 0.0, "scale": 0.9 + rng.randf() * 0.2})
+				gz += 8.0
+			gx += 8.0
+	else:
+		var target := clampi(int(area / 2200.0), 30, 260)
+		var tries := 0
+		var placed := 0
+		while placed < target and tries < target * 30:
+			tries += 1
+			var px := rng.randf_range(minx, maxx)
+			var pz := rng.randf_range(minz, maxz)
+			if _point_in_poly(Vector2(px, pz), pts):
+				out.append({"pos": Vector3(px, ground_height(px, pz), pz), "yaw": rng.randf() * TAU, "scale": 0.8 + rng.randf() * 0.5})
+				placed += 1
+
+
+func _tree_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_st_box(st, Vector3(0, 0.7, 0), Vector3(0.28, 1.4, 0.28), Color(0.35, 0.26, 0.17))
+	_st_box(st, Vector3(0, 2.5, 0), Vector3(2.4, 2.0, 2.4), Color(0.20, 0.32, 0.14), 0.0)
+	_st_box(st, Vector3(0, 3.9, 0), Vector3(1.6, 1.5, 1.6), Color(0.24, 0.37, 0.16), 0.5)
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 0.95
+	var mesh := st.commit()
+	mesh.surface_set_material(0, mat)
+	return mesh
+
+
+func _build_tree_multimesh(xforms: Array, scale_mul: float) -> void:
+	if xforms.is_empty():
+		return
+	var node := MultiMeshInstance3D.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = _tree_mesh()
+	mm.instance_count = xforms.size()
+	for i in xforms.size():
+		var xf: Dictionary = xforms[i]
+		var s := float(xf["scale"]) * scale_mul
+		var basis := Basis(Vector3.UP, float(xf["yaw"])) * Basis.from_scale(Vector3(s, s, s))
+		mm.set_instance_transform(i, Transform3D(basis, xf["pos"]))
+	node.multimesh = mm
+	add_child(node)
+
+
+func _add_farm(feat: Dictionary) -> void:
+	var at: Array = feat.get("at", [])
+	if at.size() < 2:
+		return
+	var c := latlon_to_world(float(at[0]), float(at[1]))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_st_box(st, c + Vector3(0, 1.7, 0), Vector3(7.5, 3.4, 5.5), Color(0.78, 0.74, 0.66))
+	_st_box(st, c + Vector3(0, 3.55, 0), Vector3(8.1, 0.28, 6.1), Color(0.30, 0.24, 0.20), 0.0)
+	_st_box(st, c + Vector3(9.0, 1.4, 2.0), Vector3(6.0, 2.8, 4.5), Color(0.48, 0.28, 0.20))
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 0.95
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.mesh.surface_set_material(0, mat)
+	add_child(mi)
+	var lab := Label3D.new()
+	lab.text = str(feat.get("name", "farm"))
+	lab.font_size = 48
+	lab.pixel_size = 0.09
+	lab.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lab.modulate = Color(1.0, 0.97, 0.88)
+	lab.outline_size = 8
+	lab.outline_modulate = Color(0.08, 0.08, 0.06, 0.9)
+	lab.position = c + Vector3(0, 12, 0)
+	add_child(lab)
 
 
 # ------------------------------------------------------------------ stage
