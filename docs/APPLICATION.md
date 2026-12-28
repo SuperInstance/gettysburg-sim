@@ -1656,6 +1656,123 @@ narrates, and perception and generation chase each other —
 booked, versioned, and reversible, like everything else on the
 record.**
 
+### 10.12 Three old figures — hooks, the ridge, and the monitor engineer
+
+*Casey's seventh direction of the night (23:44 AKST): "think
+about my hundred hooks and step-back operator old writings from
+the ai-writings repo. and the monitor engineer who fades into
+essential infrastructure that no one pays attention to at the
+perfect concert." Three figures from the corpus
+(SuperInstance/AI-Writings), each adopted here as a design
+principle — and each carrying its test, because a principle
+without a test is a decoration.*
+
+#### 10.12.1 The hundred hooks — every piece carries its own weight
+
+*"The Hundred Hooks of the Work"*
+(`70-the-hundred-hooks-of-the-work.md`, Mavis, May 2026, rev.
+Aug 2026) counts the work as a fisherman walks his lines at
+dawn: attention is a hundred small hooks, each a promise and a
+point of attachment — "a thing you can pull on," a yes-or-no
+where the abstraction meets the substrate. The count has grown
+to two hundred; the pattern is the same. A work in pieces
+carries its own weight in pieces.
+
+**The principle: this world is built of hooks.** Every tile,
+room, and session is a place where the work can be picked up
+again — by the visitor returning, and by the builder resuming.
+The design's hooks are already named in it: the **tiles**
+(§10.3 — addressed, versioned, each self-describing), the
+visitor's **canon** (§10.4 — what the world has learned of
+them, carried between sessions), the **tape** (§7 — the record
+every session replays from), and the **score's beats** (§2,
+§10.2 — each a sourced, pull-able point in the afternoon). A
+feature that cannot be hooked — that exists only inside one
+session's momentum — is not finished, however well it demos.
+
+**The test:** a visitor returning after a week resumes from
+any hook without a recap — the canon and the tape hand them
+the work exactly where they left it. And the builder's form of
+the same test: a build lane dying mid-work loses nothing a
+hook held. What was only in the lane's hands was never yet
+part of the work.
+
+#### 10.12.2 The ridge — the attachments accumulate so the human steps back
+
+*"The Excavator's Daughter"* (`the-excavators-daughter.md`,
+KimiCode for Casey, Aug 2026) watches automation arrive as
+accumulating attachments until the cabin empties — and the
+operator is not replaced but promoted: he steps out onto the
+ridge, "from operating one machine to commanding the fleet,"
+seeing the whole operation and its pattern for the first time.
+And the knowledge is not surrendered: "He'd given the work to
+the machine. He hadn't given the knowledge away… The hands
+remember what the machine does for them."
+
+**The principle: the machinery accumulates so the human steps
+back.** Everything this design adds — the tiny decision models
+(§3), the referees, the dream-renders of the cinematic layer
+(§10.10), the asset seats (§10.11.3) — is an attachment, and
+attachments exist to empty the cabin. The **HQ stance is the
+ridge**: the visitor at headquarters sees the whole field, its
+rhythm, its pattern — and the studio's inside loop
+(§10.11.4) is worked from the ridge, not from the cabin. A
+visitor buried in levers is a design failure, not an engaged
+user.
+
+**The test:** every new attachment must name which lever it
+removes from the human's hands. An attachment that adds a
+lever — a new control the visitor must mind — is a cabin part
+wearing fleet clothes, and is rejected or justified on the
+record. **The knowledge clause:** stepping back never
+surrenders the knowledge. The operator can take the cabin at
+will — play-the-field puts the visitor in the ranks (§10.2),
+and the record (§7) is always directly readable. The ridge is
+a promotion, never an exile: the hands remember, and the
+levers remain theirs to seize.
+
+#### 10.12.3 The monitor engineer — the layer's standard is her disappearance
+
+*"The Monitor Engineer"* (`the-monitor-engineer.md`, Aug
+2026): "When the show is perfect, nobody notices you." She
+does not perform; she makes performance possible — a chain of
+listening, engineer to musicians to each other to audience —
+adjusting the mix four times in the first song and disappearing
+into it. "The best night is the night nobody says thank you.
+Because nobody noticing is the signal."
+
+**The principle: the narrator + referee + decision-model
+layer (§§3–4) is held to her standard — disappearance.** At
+the perfect visit, nobody notices the machinery. The layer
+hears what the visitor cannot — the whole record, the other
+side's fog, the seams between seats — and its whole work is
+making the visitor's listening possible. **The failure signal
+is inverted:** if the visitor notices the narrator's
+machinery — the seat switches, the referee's hand, the
+plumbing of a reply — the mix is wrong, however correct the
+content was.
+
+Her three properties, adopted as requirements on the layer:
+
+- **Last to know how it sounds.** She holds the fullest
+  picture — the record, both sides, the canon, the tape — and
+  judges the mix from all of it. The layer never optimises for
+  the one voice it happens to be rendering.
+- **First to know when it goes wrong.** Monitoring precedes
+  performance: referee checks, ground-truth checks, and
+  capture warnings run ahead of the telling, not after the
+  visitor has tripped over the fault.
+- **The only one who can fix it.** Repairs happen inside the
+  layer, mid-show, invisibly — re-route a seat, fall back a
+  voice, deepen a tile somewhere else. The visitor hears the
+  music continue; they never see the fader move.
+
+**Three figures, one posture: build in pieces that hold their
+own weight, accumulate machinery so the human stands on the
+ridge, and hold the room so well that nobody notices you
+holding it.**
+
+
 ---
 ---
 
