@@ -1,0 +1,25 @@
+# PUPPET-SCRIPT BLOCKING — Robertson's Brigade (Texas/Arkansas), Hood's Division
+# Battle of Gettysburg, 2 July 1863. One line = one beat of the play.
+#
+# UNIT: Robertson's Brigade (1st, 4th, 5th Texas; 3rd Arkansas) — Hood's Division, Longstreet's Corps
+# SIDE: CSA
+# FIGURES: 580
+# ROOM: gb/unit/csa/longstreet/hood/robertson
+#
+# Sourcing: research report S2 OOB and S3 timeline. Hood attacks ~16:00;
+# Robertson is Hood's right brigade and drives for Big Round Top and the
+# southern slopes, drifting east of the intended Emmitsburg Road axis
+# (S3). In the ~16:30-17:00 window Devil's Den falls to Robertson and
+# Benning (Benning is not separately blocked; his brigade fought on
+# Robertson's left) after Ward's brigade is overwhelmed and Smith's
+# battery is captured in part. Robertson's men then push toward the
+# Big Round Top slopes and hold the Den line into the evening.
+# Strength ~1,750; figures at 1 per 3 men. Times +-20-30 min by source.
+
+16:00 ENTER 39.7945 -77.2518 COLUMN FACE 95 @gb/q20313  # Warfield Ridge, Hood's right — stepping off
+16:12 MOVE  39.7935 -77.2468 @gb/q21202  # east across the Bushman farm ground
+16:28 MOVE  39.7918 -77.2438 @gb/q21202  # Houck's Ridge south end, closing on the Den
+16:45 MOVE  39.7908 -77.2418 FORM LINE @gb/q21203  # Devil's Den taken in this window, with Benning on the left
+17:20 MOVE  39.7885 -77.2402 @gb/q21221  # pushing on toward the Big Round Top slopes
+18:00 FACE  60 @gb/q21221  # front northeast, toward Little Round Top
+18:40 HALT  39.7892 -77.2410 FORM LINE @gb/q21221  # holding the Den / Houck's Ridge line

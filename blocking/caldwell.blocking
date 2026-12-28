@@ -1,0 +1,28 @@
+# PUPPET-SCRIPT BLOCKING — Caldwell's Division, II Corps (counterattack)
+# Battle of Gettysburg, 2 July 1863. One line = one beat of the play.
+#
+# UNIT: Caldwell's Division (Cross', Kelly's (Irish), Brooke's, Zook's Brigades) — II Corps
+# SIDE: USA
+# FIGURES: 700
+# ROOM: gb/unit/usa/ii-corps/caldwell
+#
+# Sourcing: research report S2 OOB and S3 timeline. Caldwell's four
+# brigades are blocked as ONE ACTOR — a simplification, recorded here:
+# the division counterattacked in brigade succession, not as a single
+# body. Sent from Cemetery Ridge to restore the Wheatfield, the
+# division sweeps the field driving Kershaw and Semmes back, loses
+# both Cross and Zook killed (report S3 command attrition), and is
+# then struck in flank by Wofford's fresh brigade (not separately
+# blocked) and driven back to the Wheatfield Road line.
+# TIMING NOTE: the report's timeline folds Caldwell into the
+# ~17:00-18:00 Wheatfield fighting; regimental accounts put the
+# division's advance nearer 18:30. The beats below use the later
+# reading (advance ~18:35, driven back by ~19:15) as the central one;
+# the disagreement is on the record, not smoothed over.
+# Strength engaged ~3,000; figures at 1 per 3 men, capped.
+
+18:22 ENTER 39.7988 -77.2382 COLUMN FACE 230 @gb/q21023  # coming south off the Cemetery Ridge shoulder to the Wheatfield Road
+18:35 MOVE  39.7962 -77.2408 FORM LINE @gb/q21201  # sweeping into the Wheatfield — Kershaw and Semmes driven back; Cross and Zook fall in this ground
+18:55 FACE  250 @gb/q21201  # front west-southwest, dressing on the field
+19:15 MOVE  39.7978 -77.2392 @gb/q21201  # Wofford in the flank — falling back northeast across the field
+19:35 HALT  39.7985 -77.2380 FORM LINE @gb/q21201  # back on the Wheatfield Road line, holding

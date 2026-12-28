@@ -1,0 +1,28 @@
+# PUPPET-SCRIPT BLOCKING — Barksdale's Brigade (Mississippi), McLaws' Division
+# Battle of Gettysburg, 2 July 1863. One line = one beat of the play.
+#
+# UNIT: Barksdale's Brigade (13th, 17th, 18th, 21st Mississippi) — McLaws' Division, Longstreet's Corps
+# SIDE: CSA
+# FIGURES: 530
+# ROOM: gb/unit/csa/longstreet/mclaws/barksdale
+#
+# Sourcing: research report S2 OOB and S3 timeline. Barksdale waits
+# chafing in Pitzer's Woods while the echelon works down the line,
+# then at ~18:30 makes the afternoon's most violent brigade attack:
+# he smashes Graham's brigade at the Peach Orchard angle, drives east
+# across the Trostle farm — Sickles' leg is shattered by a cannonball
+# near the Trostle barn in the ~19:00-19:30 window — and reaches the
+# Plum Run line before the advance spends itself against the Plum Run
+# artillery line and Willard's counterattack (neither separately
+# blocked). Barksdale is mortally wounded near Plum Run in the last
+# beats. This is also the AGENCY unit: the visitor may delay this
+# brigade by two minutes (see docs/AGENCY.md). Strength ~1,600;
+# figures at 1 per 3 men. Times +-20-30 min by source.
+
+18:28 ENTER 39.8048 -77.2528 COLUMN FACE 95 @gb/q20131  # Pitzer's Woods — the last of the echelon, finally released
+18:38 MOVE  39.8018 -77.2482 @gb/q20133  # over the Emmitsburg Road fences at the Sherfy/Wentz line
+18:48 MOVE  39.7993 -77.2462 FORM LINE @gb/q21022  # the Peach Orchard angle — Graham's line breaks
+19:00 MOVE  39.7998 -77.2418 @gb/q21023  # driving east across the Trostle farm lane
+19:12 MOVE  39.8002 -77.2388 @gb/q21023  # toward Plum Run — Bigelow's battery retiring by prolonge through this ground; Sickles falls at Trostle in this window
+19:28 FACE  60 @gb/q21023  # front northeast toward Cemetery Ridge — the advance spent; Barksdale down in this ground
+19:40 HALT  39.7998 -77.2395 FORM LINE @gb/q21023  # holding short of Plum Run as the light goes

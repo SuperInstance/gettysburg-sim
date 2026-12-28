@@ -1,15 +1,19 @@
 extends Node3D
-## Gettysburg Sim — blocking test.
-## Real DEM terrain + one regiment (~500 instanced figures) marching the
-## Vincent's-brigade movement to Little Round Top, 2 July 1863, blocked in
-## puppet-script lines (blocking/vincent_lrt.blocking). Pause / scrub /
-## replay. Sun is driven by the battle's clock.
-## Everything is built in code from data/ (heights.bin + meta.json) so the
+## Gettysburg Sim — the afternoon score, 2 July 1863.
+## Real DEM terrain + the full July-2 sector score: nine brigade/regiment
+## actors moving on puppet-script blocking (blocking/*.blocking, each beat
+## carrying its tile address per docs/TILES.md), the 1863 landscape layer
+## (data/landscape_1863.json), and the sun driven by the battle's clock.
+## Pause / scrub / replay. Everything is built in code from data/ so the
 ## sim core stays portable: scenes and data, no editor-only state.
 
-const WINDOW_START := 16.0 * 60.0        # 16:00, 2 July 1863
-const WINDOW_END := 16.0 * 60.0 + 45.0   # 16:45
-const REGIMENT_SIZE := 500
+const WINDOW_START := 15.0 * 60.0 + 55.0   # 15:55 — Ward already in line
+const WINDOW_END := 19.0 * 60.0 + 45.0     # 19:45 — the light going
+const SHORT_NAMES := {
+	"vincent_lrt": "Vincent", "maine20": "20th Maine", "ward": "Ward",
+	"caldwell": "Caldwell", "law": "Law", "robertson": "Robertson",
+	"kershaw": "Kershaw", "semmes": "Semmes", "barksdale": "Barksdale",
+}
 
 var meta: Dictionary = {}
 var heights: PackedFloat32Array = []
@@ -19,21 +23,19 @@ var size_x := 1.0
 var size_z := 1.0
 
 var sun: DirectionalLight3D
-var regiment: MultiMeshInstance3D
-var flag_pole: MeshInstance3D
-var flag_cloth: MeshInstance3D
 var camera: Camera3D
 var cam_yaw := -0.7
 var cam_pitch := -0.32
 var cam_speed := 120.0
 
-var keyframes: Array = []        # {t, pos:Vector3(latlon->world), facing, form_line, halted, text}
-var blocking_lines: Array = []   # raw display lines with times
+var units: Array = []            # unit dicts, see _load_unit
+var figure_mesh: Mesh = null     # built by _make_figure_mesh (figures increment swaps the capsule for the minted soldier)
+var figure_y := 0.87             # instance origin height above ground for figure_mesh
+var figure_tinted := true        # capsule takes side colours per instance; a minted mesh carries its own palette
+
 var sim_minutes := WINDOW_START
 var playing := true
 var speed_mult := 30.0
-var deploy_blend := 0.0
-var march_phase := 0.0
 
 var clock_label: Label
 var line_label: Label
@@ -53,20 +55,20 @@ func _ready() -> void:
 	benchmark = "--benchmark" in OS.get_cmdline_user_args()
 	screenshot_mode = "--screenshot" in OS.get_cmdline_user_args()
 	_load_data()
+	_load_tiles()
 	_build_terrain()
 	_build_labels()
 	_build_sky_and_sun()
-	_build_regiment()
-	_load_blocking()
+	_make_figure_mesh()
+	_load_score()
+	_build_landscape()
 	_build_camera()
 	_build_ui()
 	if benchmark:
 		_setup_benchmark()
-	var pace := _implied_pace()
-	print("BLOCKING implied pace: %.0f yd/min over %.0f m in %.1f min (period double-quick = 151 yd/min)" % [pace[0], pace[1], pace[2]])
 	print("RENDERER video adapter: ", RenderingServer.get_video_adapter_name(), " | API: ", RenderingServer.get_video_adapter_api_version())
-	sim_minutes = WINDOW_START + 16.0  # start at the ENTER beat, 16:16
-	_update_regiment(0.0)
+	sim_minutes = 16.0 * 60.0   # 16:00 — Hood stepping off
+	_update_units(0.0)
 	_update_sun()
 
 
@@ -78,6 +80,29 @@ func _load_data() -> void:
 	var bin := FileAccess.open("res://data/heights.bin", FileAccess.READ)
 	heights = bin.get_buffer(bin.get_length()).to_float32_array()
 	print("DEM loaded: %dx%d, %.0fx%.0f m, elev %.1f..%.1f m — %s" % [nx, nz, size_x, size_z, float(meta["elev_min_m"]), float(meta["elev_max_m"]), str(meta["source"])])
+
+
+func _load_tiles() -> void:
+	var f := FileAccess.open("res://data/tiles.json", FileAccess.READ)
+	if f == null:
+		print("TILES: data/tiles.json missing — run tools/build_tiles.py")
+		return
+	var tiles: Dictionary = JSON.parse_string(f.get_as_text())
+	var rooms: Array = tiles.get("rooms", [])
+	var urooms: Array = tiles.get("units", [])
+	print("Tiles loaded: %d rooms, %d unit rooms, leaf %.0f m (docs/TILES.md)" % [rooms.size(), urooms.size(), float(tiles["tile_scheme"]["leaf_size_m"])])
+	# Checkable discipline: every unit room named in a blocking header
+	# must exist in the registry.
+	var known := {}
+	for u in urooms:
+		known[str(u["address"])] = true
+	for path in _blocking_files():
+		for raw in FileAccess.open(path, FileAccess.READ).get_as_text().split("\n"):
+			var t := raw.strip_edges()
+			if t.begins_with("# ROOM:"):
+				var addr := t.trim_prefix("# ROOM:").strip_edges()
+				if not known.has(addr):
+					print("TILES WARNING: ", path, " names unregistered room ", addr)
 
 
 func latlon_to_world(lat: float, lon: float) -> Vector3:
@@ -239,11 +264,36 @@ func _update_sun() -> void:
 	sun.light_color = Color(1.0, lerpf(0.82, 0.96, clampf(sin_el, 0.0, 1.0)), lerpf(0.62, 0.88, clampf(sin_el, 0.0, 1.0)))
 
 
-func _build_regiment() -> void:
-	regiment = MultiMeshInstance3D.new()
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
+## Solar elevation in degrees at a battle-clock time — the same maths as
+## _update_sun, exposed for the agency A/B record (docs/AGENCY.md).
+func sun_elevation_deg(t_minutes: float) -> float:
+	var lat := deg_to_rad(39.815)
+	var decl := deg_to_rad(-23.44) * cos(deg_to_rad(360.0 / 365.0 * (183.0 + 10.0)))
+	var hour_angle := deg_to_rad(15.0 * (t_minutes / 60.0 - 12.0))
+	var sin_el := sin(lat) * sin(decl) + cos(lat) * cos(decl) * cos(hour_angle)
+	return rad_to_deg(asin(clampf(sin_el, -1.0, 1.0)))
+
+
+# ---------------------------------------------------------------- score
+
+func _blocking_files() -> Array:
+	var out: Array = []
+	var dir := DirAccess.open("res://blocking")
+	if dir:
+		dir.list_dir_begin()
+		var fn := dir.get_next()
+		while fn != "":
+			if fn.ends_with(".blocking"):
+				out.append("res://blocking/" + fn)
+			fn = dir.get_next()
+		dir.list_dir_end()
+	out.sort()
+	return out
+
+
+func _make_figure_mesh() -> void:
+	# Placeholder body until the figures increment mints the soldier:
+	# the original test's capsule, tinted per side by instance colour.
 	var cap := CapsuleMesh.new()
 	cap.radius = 0.17
 	cap.height = 1.72
@@ -253,57 +303,67 @@ func _build_regiment() -> void:
 	mat.vertex_color_use_as_albedo = true
 	mat.roughness = 0.9
 	cap.material = mat
-	mm.mesh = cap
-	mm.instance_count = REGIMENT_SIZE
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 18630702
-	for i in REGIMENT_SIZE:
-		var shade := 0.85 + rng.randf() * 0.3
-		mm.set_instance_color(i, Color(0.13 * shade, 0.17 * shade, 0.34 * shade))
-	regiment.multimesh = mm
-	add_child(regiment)
-	# Colour-bearer: pole + cloth at the formation's centre-front.
-	flag_pole = MeshInstance3D.new()
-	var pole := CylinderMesh.new()
-	pole.top_radius = 0.03; pole.bottom_radius = 0.03; pole.height = 2.7
-	flag_pole.mesh = pole
-	var pm := StandardMaterial3D.new()
-	pm.albedo_color = Color(0.3, 0.22, 0.14)
-	flag_pole.material_override = pm
-	add_child(flag_pole)
-	flag_cloth = MeshInstance3D.new()
-	var quad := QuadMesh.new()
-	quad.size = Vector2(1.5, 0.95)
-	flag_cloth.mesh = quad
-	var fm := StandardMaterial3D.new()
-	fm.albedo_color = Color(0.16, 0.22, 0.48)
-	fm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	flag_cloth.material_override = fm
-	add_child(flag_cloth)
+	figure_mesh = cap
+	figure_y = 0.87
+	figure_tinted = true
 
 
-func _load_blocking() -> void:
-	var file := FileAccess.open("res://blocking/vincent_lrt.blocking", FileAccess.READ)
+func _load_score() -> void:
+	var total := 0
+	for path in _blocking_files():
+		var u := _load_unit(path)
+		if not u.is_empty():
+			units.append(u)
+			total += int(u["figures"])
+	print("Score loaded: %d units, %d figures" % [units.size(), total])
+
+
+func _load_unit(path: String) -> Dictionary:
+	var slug := path.get_file().get_basename()
+	var text := FileAccess.open(path, FileAccess.READ).get_as_text()
+	var u := {
+		"slug": slug, "name": slug, "short": str(SHORT_NAMES.get(slug, slug)),
+		"side": "USA", "figures": 300, "room": "",
+		"keyframes": [], "lines": [], "deploy": 0.0, "march": 0.0,
+	}
 	var pos := Vector3.ZERO
 	var facing := 180.0
-	for raw in file.get_as_text().split("\n"):
-		var text := raw.strip_edges()
-		var comment := ""
-		if "#" in text:
-			var parts := text.split("#", true, 1)
-			text = parts[0].strip_edges()
-			comment = parts[1].strip_edges() if parts.size() > 1 else ""
-		if text.is_empty():
+	for raw in text.split("\n"):
+		var stripped := raw.strip_edges()
+		if stripped.begins_with("#"):
+			var body := stripped.trim_prefix("#").strip_edges()
+			if body.begins_with("UNIT:"):
+				u["name"] = body.trim_prefix("UNIT:").strip_edges()
+			elif body.begins_with("SIDE:"):
+				u["side"] = body.trim_prefix("SIDE:").strip_edges()
+			elif body.begins_with("FIGURES:"):
+				u["figures"] = int(body.trim_prefix("FIGURES:").strip_edges())
+			elif body.begins_with("ROOM:"):
+				u["room"] = body.trim_prefix("ROOM:").strip_edges()
 			continue
-		var tok := text.split(" ", false)
+		var code := stripped
+		var comment := ""
+		if "#" in code:
+			var parts := code.split("#", true, 1)
+			code = parts[0].strip_edges()
+			comment = parts[1].strip_edges() if parts.size() > 1 else ""
+		if code.is_empty():
+			continue
+		var tok := code.split(" ", false)
+		if tok.size() < 2:
+			continue
 		var tp := tok[0].split(":")
 		var t := float(tp[0]) * 60.0 + float(tp[1])
 		var verb := tok[1].to_upper()
-		var kf := {"t": t, "pos": pos, "facing": facing, "form_line": false, "halted": false, "text": raw.strip_edges()}
+		var tile := ""
+		for tk in tok:
+			if tk.begins_with("@"):
+				tile = tk.trim_prefix("@")
+		var kf := {"t": t, "pos": pos, "facing": facing, "form_line": false, "halted": false, "verb": verb, "comment": comment, "tile": tile}
 		if verb == "ENTER" or verb == "MOVE" or verb == "HALT":
 			pos = latlon_to_world(float(tok[2]), float(tok[3]))
 			kf["pos"] = pos
-			var rest := text.to_upper()
+			var rest := code.to_upper()
 			kf["form_line"] = "FORM LINE" in rest
 			if verb == "HALT":
 				kf["halted"] = true
@@ -314,33 +374,80 @@ func _load_blocking() -> void:
 		elif verb == "FACE":
 			facing = float(tok[2])
 		kf["facing"] = facing
-		keyframes.append(kf)
-		blocking_lines.append({"t": t, "text": raw.strip_edges()})
-	keyframes.sort_custom(func(a, b): return float(a["t"]) < float(b["t"]))
-	print("Blocking loaded: %d beats" % keyframes.size())
+		(u["keyframes"] as Array).append(kf)
+		(u["lines"] as Array).append({"t": t, "text": stripped, "comment": comment, "verb": verb})
+	(u["keyframes"] as Array).sort_custom(func(a, b): return float(a["t"]) < float(b["t"]))
+	if (u["keyframes"] as Array).is_empty():
+		return {}
+	_build_unit_figures(u)
+	var pace := _implied_pace(u["keyframes"])
+	print("SCORE %s (%s, %d figures, %d beats, room %s) implied pace %.0f yd/min over %.0f m" % [u["short"], u["side"], int(u["figures"]), (u["keyframes"] as Array).size(), u["room"], pace[0], pace[1]])
+	return u
 
 
-func _implied_pace() -> Array:
+func _build_unit_figures(u: Dictionary) -> void:
+	var count := int(u["figures"])
+	var node := MultiMeshInstance3D.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = figure_mesh
+	mm.instance_count = count
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 18630702 + count
+	var base := Color(0.13, 0.17, 0.34) if u["side"] == "USA" else Color(0.40, 0.35, 0.27)
+	for i in count:
+		var shade := 0.85 + rng.randf() * 0.3
+		if figure_tinted:
+			mm.set_instance_color(i, Color(base.r * shade, base.g * shade, base.b * shade))
+		else:
+			mm.set_instance_color(i, Color(shade, shade, shade))
+	node.multimesh = mm
+	add_child(node)
+	u["node"] = node
+	# Colour-bearer: pole + cloth at the formation's centre-front.
+	var pole := MeshInstance3D.new()
+	var pm_mesh := CylinderMesh.new()
+	pm_mesh.top_radius = 0.03; pm_mesh.bottom_radius = 0.03; pm_mesh.height = 2.7
+	pole.mesh = pm_mesh
+	var pm := StandardMaterial3D.new()
+	pm.albedo_color = Color(0.3, 0.22, 0.14)
+	pole.material_override = pm
+	add_child(pole)
+	u["pole"] = pole
+	var cloth := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1.5, 0.95)
+	cloth.mesh = quad
+	var fm := StandardMaterial3D.new()
+	fm.albedo_color = Color(0.16, 0.22, 0.48) if u["side"] == "USA" else Color(0.52, 0.15, 0.13)
+	fm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	cloth.material_override = fm
+	add_child(cloth)
+	u["cloth"] = cloth
+
+
+func _implied_pace(kfs: Array) -> Array:
 	var dist := 0.0
-	for i in range(1, keyframes.size()):
-		var a: Vector3 = keyframes[i - 1]["pos"]
-		var b: Vector3 = keyframes[i]["pos"]
+	for i in range(1, kfs.size()):
+		var a: Vector3 = kfs[i - 1]["pos"]
+		var b: Vector3 = kfs[i]["pos"]
 		dist += Vector2(a.x - b.x, a.z - b.z).length()
-	var dur := float(keyframes[keyframes.size() - 1]["t"]) - float(keyframes[0]["t"])
+	var dur := float(kfs[kfs.size() - 1]["t"]) - float(kfs[0]["t"])
 	return [dist / maxf(dur, 0.01) * 1.09361, dist, dur]
 
 
-func _formation_state(t: float) -> Dictionary:
+func _formation_state(kfs: Array, t: float) -> Dictionary:
 	# Piecewise between keyframes: position, facing, deploy target.
-	var prev: Dictionary = keyframes[0]
-	var next: Dictionary = keyframes[keyframes.size() - 1]
-	for i in range(1, keyframes.size()):
-		if t < float(keyframes[i]["t"]):
-			next = keyframes[i]
-			prev = keyframes[i - 1]
+	var prev: Dictionary = kfs[0]
+	var next: Dictionary = kfs[kfs.size() - 1]
+	for i in range(1, kfs.size()):
+		if t < float(kfs[i]["t"]):
+			next = kfs[i]
+			prev = kfs[i - 1]
 			break
-		prev = keyframes[i]
-		next = keyframes[i]
+		prev = kfs[i]
+		next = kfs[i]
 	var span := maxf(float(next["t"]) - float(prev["t"]), 0.001)
 	var f := clampf((t - float(prev["t"])) / span, 0.0, 1.0)
 	var pos: Vector3 = (prev["pos"] as Vector3).lerp(next["pos"], f)
@@ -349,29 +456,46 @@ func _formation_state(t: float) -> Dictionary:
 	var d := fmod(fb - fa + 540.0, 360.0) - 180.0
 	var facing := fa + d * f
 	var deploy_target := 1.0 if (next["form_line"] or prev["form_line"] and next["halted"]) else 0.0
-	var moving := (prev["pos"] as Vector3).distance_to(next["pos"]) > 1.0 and f < 1.0 and t >= float(keyframes[0]["t"])
+	var moving := (prev["pos"] as Vector3).distance_to(next["pos"]) > 1.0 and f < 1.0 and t >= float(kfs[0]["t"])
 	return {"pos": pos, "facing": facing, "deploy": deploy_target, "moving": moving}
 
 
-func _update_regiment(delta: float) -> void:
-	if keyframes.is_empty():
+func _update_units(delta: float) -> void:
+	for u in units:
+		_update_unit(u, delta)
+
+
+func _update_unit(u: Dictionary, delta: float) -> void:
+	var kfs: Array = u["keyframes"]
+	if kfs.is_empty():
 		return
-	var st := _formation_state(sim_minutes)
+	var node: MultiMeshInstance3D = u["node"]
+	var on_stage := sim_minutes >= float(kfs[0]["t"]) - 0.001
+	node.visible = on_stage
+	(u["pole"] as MeshInstance3D).visible = on_stage
+	(u["cloth"] as MeshInstance3D).visible = on_stage
+	if not on_stage:
+		return
+	var st := _formation_state(kfs, sim_minutes)
 	var centre: Vector3 = st["pos"]
-	deploy_blend = move_toward(deploy_blend, float(st["deploy"]), delta * 0.25)
+	u["deploy"] = move_toward(float(u["deploy"]), float(st["deploy"]), delta * 0.25)
+	var deploy_blend := float(u["deploy"])
 	var az := deg_to_rad(float(st["facing"]))
 	var dir := Vector3(sin(az), 0.0, -cos(az))
 	var right := Vector3(-dir.z, 0.0, dir.x)
 	if bool(st["moving"]):
-		march_phase += delta * 7.0
-	var mm := regiment.multimesh
-	for i in REGIMENT_SIZE:
+		u["march"] = float(u["march"]) + delta * 7.0
+	var march_phase := float(u["march"])
+	var count := int(u["figures"])
+	var mm := node.multimesh
+	var line_files := float((count + 1) / 2)
+	for i in count:
 		# Column of fours.
 		var c_file := float(i % 4) - 1.5
 		var c_rank := float(i / 4)
 		var col := Vector2(c_file * 0.75, -c_rank * 1.0)
 		# Two-rank line of battle.
-		var l_file := float(i / 2) - 124.5
+		var l_file := float(i / 2) - (line_files - 1.0) * 0.5
 		var l_rank := float(i % 2)
 		var line := Vector2(l_file * 0.62, -l_rank * 0.9)
 		var off2 := col.lerp(line, deploy_blend)
@@ -379,17 +503,35 @@ func _update_regiment(delta: float) -> void:
 		var bob := 0.0
 		if bool(st["moving"]):
 			bob = absf(sin(march_phase + float(i % 7) * 0.6)) * 0.05
-		p.y = ground_height(p.x, p.z) + 0.87 + bob
+		p.y = ground_height(p.x, p.z) + figure_y + bob
 		var basis := Basis(Vector3.UP, atan2(dir.x, dir.z))
 		mm.set_instance_transform(i, Transform3D(basis, p))
 	# Flag at centre, two paces behind the front rank.
-	var fp := centre - dir * (2.0 - deploy_blend) + Vector3(0, 0, 0)
+	var fp := centre - dir * (2.0 - deploy_blend)
 	fp.y = ground_height(fp.x, fp.z)
-	flag_pole.position = fp + Vector3(0, 1.35, 0)
-	flag_pole.rotation.y = atan2(dir.x, dir.z)
-	flag_cloth.position = fp + right * 0.78 + Vector3(0, 2.2, 0)
-	flag_cloth.rotation.y = atan2(dir.x, dir.z)
+	(u["pole"] as MeshInstance3D).position = fp + Vector3(0, 1.35, 0)
+	(u["pole"] as MeshInstance3D).rotation.y = atan2(dir.x, dir.z)
+	(u["cloth"] as MeshInstance3D).position = fp + right * 0.78 + Vector3(0, 2.2, 0)
+	(u["cloth"] as MeshInstance3D).rotation.y = atan2(dir.x, dir.z)
 
+
+# ------------------------------------------------------------- landscape
+
+func _build_landscape() -> void:
+	# The 1863 landscape layer is built in the landscape increment from
+	# data/landscape_1863.json (Warren/Bachelder layer, provenance and
+	# confidence per feature). Absent file = honestly absent layer.
+	if not FileAccess.file_exists("res://data/landscape_1863.json"):
+		print("Landscape: data/landscape_1863.json not present — 1863 layer not built")
+		return
+	_build_landscape_from_data()
+
+
+func _build_landscape_from_data() -> void:
+	pass  # landscape increment
+
+
+# ------------------------------------------------------------------ stage
 
 func _build_camera() -> void:
 	camera = Camera3D.new()
@@ -411,6 +553,7 @@ func _setup_benchmark() -> void:
 			bench_centre = Vector3(float(f["x_m"]) - size_x * 0.5, float(f["elev_m"]), float(f["z_m"]) - size_z * 0.5)
 	playing = true
 	speed_mult = 30.0
+	sim_minutes = 17.0 * 60.0 + 30.0   # 17:30 — the whole afternoon on stage
 
 
 func _build_ui() -> void:
@@ -435,8 +578,9 @@ func _build_ui() -> void:
 	var replay := Button.new()
 	replay.text = "Replay"
 	replay.pressed.connect(func() -> void:
-		sim_minutes = float(keyframes[0]["t"])
-		deploy_blend = 0.0
+		sim_minutes = WINDOW_START
+		for u in units:
+			u["deploy"] = 0.0
 		playing = true
 		play_button.text = "Pause")
 	row.add_child(replay)
@@ -458,7 +602,7 @@ func _build_ui() -> void:
 	line_label = Label.new()
 	line_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line_label.custom_minimum_size = Vector2(430, 0)
-	line_label.add_theme_font_size_override("font_size", 13)
+	line_label.add_theme_font_size_override("font_size", 11)
 	vbox.add_child(line_label)
 	fps_label = Label.new()
 	fps_label.add_theme_font_size_override("font_size", 12)
@@ -471,21 +615,28 @@ func _build_ui() -> void:
 		layer.visible = false
 
 
-func _current_line() -> String:
-	var s := ""
-	for bl in blocking_lines:
-		if sim_minutes >= float(bl["t"]):
-			s = str(bl["text"])
-	return s
+func _current_lines() -> String:
+	var out: Array = []
+	for u in units:
+		var kfs: Array = u["keyframes"]
+		if sim_minutes < float(kfs[0]["t"]):
+			continue
+		var s := ""
+		for bl in u["lines"]:
+			if sim_minutes >= float(bl["t"]):
+				s = "%s — %s" % [u["short"], str(bl["comment"]).substr(0, 72)]
+		if s != "":
+			out.append(s)
+	return "\n".join(out)
 
 
 func _process(delta: float) -> void:
 	if screenshot_mode:
-		sim_minutes = WINDOW_START + 26.0  # 16:26 — the regiment on the slope
-		_update_regiment(delta)
+		sim_minutes = 16.0 * 60.0 + 26.0  # 16:26 — Vincent on the slope
+		_update_units(delta)
 		_update_sun()
 		clock_label.text = "2 July 1863 — 16:26 (times ±20–30 min by source)"
-		line_label.text = _current_line()
+		line_label.text = _current_lines()
 		var lrt2 := latlon_to_world(39.7920, -77.2364)
 		camera.position = lrt2 + Vector3(165, 62, 235)
 		camera.look_at(lrt2 + Vector3(-40, 2, -30), Vector3.UP)
@@ -518,14 +669,14 @@ func _process(delta: float) -> void:
 		return
 	if playing:
 		sim_minutes = minf(sim_minutes + delta * speed_mult / 60.0, WINDOW_END)
-	_update_regiment(delta)
+	_update_units(delta)
 	_update_sun()
 	_update_camera(delta)
 	# UI
 	var hh := int(sim_minutes) / 60
 	var mm2 := int(sim_minutes) % 60
 	clock_label.text = "2 July 1863 — %02d:%02d (times ±20–30 min by source)" % [hh, mm2]
-	line_label.text = _current_line()
+	line_label.text = _current_lines()
 	fps_label.text = "FPS %d — %s" % [Engine.get_frames_per_second(), RenderingServer.get_video_adapter_name()]
 	if not scrub.has_focus():
 		scrub.set_value_no_signal(sim_minutes)

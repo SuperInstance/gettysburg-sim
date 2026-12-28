@@ -1,0 +1,22 @@
+# PUPPET-SCRIPT BLOCKING — Semmes' Brigade (Georgia), McLaws' Division
+# Battle of Gettysburg, 2 July 1863. One line = one beat of the play.
+#
+# UNIT: Semmes' Brigade (10th, 50th, 51st, 53rd Georgia) — McLaws' Division, Longstreet's Corps
+# SIDE: CSA
+# FIGURES: 450
+# ROOM: gb/unit/csa/longstreet/mclaws/semmes
+#
+# Sourcing: research report S2 OOB and S3 timeline. Semmes follows
+# Kershaw as McLaws' second line in the ~17:00-18:00 attack, comes up
+# through Rose Woods in support, and is driven into the Wheatfield
+# cauldron. Semmes is mortally wounded in this fighting (report S2
+# marks him (mw); S3 places his fall in the Wheatfield/Rose Woods
+# fight) — the fall is noted at the beat whose ground it happened on;
+# the brigade fights on under its colonels. Strength ~1,350; figures
+# at 1 per 3 men. Times +-20-30 min by source.
+
+17:15 ENTER 39.8035 -77.2520 COLUMN FACE 90 @gb/q20131  # Seminary Ridge — second line, stepping off behind Kershaw
+17:30 MOVE  39.8005 -77.2478 @gb/q21022  # crossing the Emmitsburg Road
+17:50 MOVE  39.7972 -77.2442 FORM LINE @gb/q21200  # into Rose Woods, on Kershaw's left-rear
+18:15 MOVE  39.7960 -77.2418 @gb/q21201  # the Wheatfield's southern edge — Semmes falls mortally wounded in this ground, in this window
+18:45 HALT  39.7965 -77.2428 FORM LINE @gb/q21200  # holding at the field's edge

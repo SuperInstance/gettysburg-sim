@@ -1,0 +1,34 @@
+# PUPPET-SCRIPT BLOCKING — 20th Maine Infantry, Vincent's Brigade
+# Battle of Gettysburg, 2 July 1863. One line = one beat of the play.
+#
+# UNIT: 20th Maine Infantry (Col. Joshua L. Chamberlain) — Vincent's Brigade, Barnes' Division, V Corps
+# SIDE: USA
+# FIGURES: 130
+# ROOM: gb/unit/usa/v-corps/barnes/vincent/20th-maine
+#
+# Sourcing: research report S3 timeline and S5 (Little Round Top
+# mythology — read it before quoting this file). The regiment arrives
+# with Vincent's brigade (the lead regiment's march is
+# blocking/vincent_lrt.blocking; this regiment follows in the same
+# column and files in on the brigade's LEFT, the army's left flank,
+# on Little Round Top's southern spur). Through the late afternoon
+# Oates' 15th Alabama works repeatedly around that flank and
+# Chamberlain refuses — bends back — his left companies. Ammunition
+# gone, the regiment charges downhill with the bayonet.
+#
+# THE CHARGE'S TIME IS DISPUTED BY ~AN HOUR ACROSS REPUTABLE SOURCES
+# (report S3: "accounts differ by an hour", ~18:00 to ~19:00; S5:
+# Chamberlain's and Oates' accounts differ on timing, numbers, and
+# whether the charge was ordered or spontaneous). The 18:35 beat below
+# is a CENTRAL READING of a disputed time, labelled as such — not a
+# settled fact. Report strength: ~386 men in, 136 casualties.
+# Figures: 130 at 1 per 3 men. Times +-20-30 min by source, and the
+# charge by ~an hour, as stated.
+
+16:20 ENTER 39.8008 -77.2298 COLUMN FACE 180 @gb/q21033  # Taneytown Road, in the brigade column behind the lead regiment
+16:31 MOVE  39.7928 -77.2352 @gb/q21212  # the saddle south of the hill
+16:38 MOVE  39.7892 -77.2368 FORM LINE @gb/q21230  # the southern spur — the left of the line, the left of the army
+16:45 FACE  215 @gb/q21230  # front southwest, down the spur toward the saddle
+17:30 FACE  190 @gb/q21230  # refusing the left — bending the line back as Oates works around it
+18:35 MOVE  39.7878 -77.2382 FORM LINE @gb/q21221  # THE CHARGE — downhill southwest into the saddle, bayonets, ammunition spent (time disputed ~18:00-19:00; central reading)
+18:50 HALT  39.7882 -77.2378 FORM LINE @gb/q21221  # at the foot, among the captured — holding

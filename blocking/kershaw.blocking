@@ -1,0 +1,24 @@
+# PUPPET-SCRIPT BLOCKING — Kershaw's Brigade (South Carolina), McLaws' Division
+# Battle of Gettysburg, 2 July 1863. One line = one beat of the play.
+#
+# UNIT: Kershaw's Brigade (2nd, 3rd, 7th, 8th, 15th South Carolina; 3rd SC Battalion) — McLaws' Division, Longstreet's Corps
+# SIDE: CSA
+# FIGURES: 700
+# ROOM: gb/unit/csa/longstreet/mclaws/kershaw
+#
+# Sourcing: research report S2 OOB and S3 timeline. McLaws attacks in
+# the ~17:00-18:00 window, Kershaw first, then Semmes: the echelon
+# steps off right-to-left (S4: implement echelon timing, not a
+# simultaneous wave). Kershaw crosses the Emmitsburg Road, fights
+# through Rose Woods and over Stony Hill, and into the Wheatfield —
+# the cauldron that changed hands some six times (S3). Wofford's
+# brigade, on Kershaw's left later in the fight, is not separately
+# blocked. Strength ~2,150; figures at 1 per 3 men, capped.
+# Times +-20-30 min by source.
+
+16:55 ENTER 39.8030 -77.2515 COLUMN FACE 90 @gb/q20131  # Seminary Ridge at Pitzer's Woods' south edge — McLaws' first line forms
+17:08 MOVE  39.8010 -77.2475 @gb/q21022  # crossing the Emmitsburg Road and its fences
+17:20 MOVE  39.7978 -77.2448 FORM LINE @gb/q21200  # Rose Woods and Stony Hill — the fight opens
+17:45 MOVE  39.7962 -77.2422 @gb/q21201  # into the Wheatfield's western edge
+18:20 FACE  70 @gb/q21201  # front east-northeast, across the field
+18:50 HALT  39.7968 -77.2432 FORM LINE @gb/q21200  # holding the Rose Woods line at the field's edge

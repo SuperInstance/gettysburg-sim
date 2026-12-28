@@ -1,0 +1,28 @@
+# PUPPET-SCRIPT BLOCKING — Law's Brigade (Alabama), Hood's Division
+# Battle of Gettysburg, 2 July 1863. One line = one beat of the play.
+#
+# UNIT: Law's Brigade (4th, 15th, 44th, 47th, 48th Alabama) — Hood's Division, Longstreet's Corps
+# SIDE: CSA
+# FIGURES: 630
+# ROOM: gb/unit/csa/longstreet/hood/law
+#
+# Sourcing: research report (gettysburg-simulation-research) S2 OOB and
+# S3 timeline. Hood attacks ~16:00 from Warfield Ridge; Hood is wounded
+# early and Law succeeds to division command — the brigade's own beats
+# continue unchanged (command succession is a note, not a movement).
+# Law's brigade is Hood's left brigade: it crosses to Houck's Ridge,
+# supports the taking of Devil's Den, and its regiments — the 15th and
+# 47th Alabama above all — make the repeated attempts on Little Round
+# Top against Vincent and the 20th Maine (S3: ~16:30-18:30). By evening
+# the attacks are spent and the brigade holds the Houck's Ridge /
+# Devil's Den line. Strength ~1,900; figures at 1 per 3 men.
+# Times carry the report's +-20-30 min source variance throughout.
+
+16:00 ENTER 39.7975 -77.2515 COLUMN FACE 90 @gb/q20311  # Warfield Ridge — stepping off with Hood
+16:12 MOVE  39.7952 -77.2462 @gb/q21200  # east, down toward the Plum Run headwaters
+16:25 MOVE  39.7932 -77.2425 @gb/q21203  # Houck's Ridge, above the Den
+16:40 MOVE  39.7918 -77.2392 FORM LINE @gb/q21203  # the saddle between the Den and Little Round Top — the assaults begin
+17:15 MOVE  39.7908 -77.2378 @gb/q21203  # pressing the hill's western slope; the 15th Alabama works toward the Big Round Top saddle
+17:45 FACE  45 @gb/q21203  # front northeast, up the slope
+18:15 MOVE  39.7920 -77.2398 @gb/q21203  # falling back as the attacks spend themselves
+18:45 HALT  39.7924 -77.2414 FORM LINE @gb/q21203  # holding the Houck's Ridge / Devil's Den line into the evening

@@ -1,0 +1,24 @@
+# PUPPET-SCRIPT BLOCKING — Ward's Brigade, Birney's Division, III Corps
+# Battle of Gettysburg, 2 July 1863. One line = one beat of the play.
+#
+# UNIT: Ward's Brigade (20th Indiana; 4th Maine; 86th, 124th New York; 99th Pennsylvania; Berdan's Sharpshooters) — Birney's Division, III Corps
+# SIDE: USA
+# FIGURES: 700
+# ROOM: gb/unit/usa/iii-corps/birney/ward
+#
+# Sourcing: research report S2 OOB and S3 timeline. Ward holds the left
+# of Sickles' advanced line — Houck's Ridge and Devil's Den — placed
+# during Sickles' ~14:00-15:30 advance, so the brigade is already in
+# position when the window opens (ENTER here means "on stage, in line",
+# not an arrival). Smith's 4th New York Battery stands in the Den
+# (guns: data/landscape_1863.json, placed in the figures increment).
+# Hood's attack overwhelms the position: in the ~16:30-17:00 window
+# Devil's Den falls to Robertson/Benning and Smith's battery is
+# captured in part; Ward's survivors fall back fighting to the Little
+# Round Top line. Strength ~2,100; figures at 1 per 3 men, capped.
+# Times +-20-30 min by source.
+
+15:55 ENTER 39.7922 -77.2418 FORM LINE FACE 250 @gb/q21203  # in line on Houck's Ridge, front west-southwest — Sickles' left
+16:30 FACE  235 @gb/q21203  # refusing the left toward the Den as Robertson and Benning press in
+17:05 MOVE  39.7918 -77.2395 @gb/q21203  # the Den gone — falling back fighting toward the Valley of Death
+17:35 HALT  39.7920 -77.2378 FORM LINE @gb/q21203  # on the Little Round Top line, at Vincent's right
