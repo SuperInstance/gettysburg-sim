@@ -78,3 +78,47 @@ the scripted fallback), and Godot-side wiring.
 -  — fullscreen, installable (PWA) voice page: hold the button, speak, hear the Narrator answer. Served by talk_page.py with /manifest.webmanifest, /sw.js, /icon.svg.
 -  — raw audio body (webm/mp4/wav/ogg; query: visitor, register, persona). Server-side STT (stt.py + stt_worker.py: persistent faster-whisper worker, voxlock venv, local base model, CPU int8) -> narrator.ask -> voice.speak; the JSON reply carries transcript, answer, voice receipt, and per-leg timings.
 - Browser mic requires a secure context: over plain LAN http the page loads but cannot record. The iPad needs the TLS/tunnel route (see APPLICATION.md 10.11.6).
+
+## Remote access — the HTTPS route (iPad station)
+
+The /talk page needs a secure context or the iPad browser refuses the
+microphone. The public route, built 2026-12-27:
+
+```
+iPad (any network) ──HTTPS──> Cloudflare ──Tunnel──> cloudflared (Thor)
+    ──> gate proxy 127.0.0.1:8102 ──> narrator 127.0.0.1:8101
+```
+
+- **Hostname:** `gettysburg.cocapn.ai` — cocapn.ai is the fleet's
+  game-hosting zone (scummvm-prototype.cocapn.ai is the precedent);
+  `https://gettysburg.cocapn.ai/talk` is the station address.
+- **The gate comes first.** cloudflared points at the gate proxy, not
+  the narrator. A visitor hits an HTTP Basic Auth prompt before any
+  narrator route answers — username `casey`; the password lives only
+  in `~/gettysburg-gate/auth.txt` on the Thor (mode 0600, never in this
+  repo). The gate is a plain stdlib reverse proxy
+  (`~/gettysburg-gate/gate_proxy.py`); /talk makes same-origin fetch
+  calls only (no websockets), so the browser's stored credentials ride
+  along automatically after the first prompt and nothing breaks.
+- **Services (all boot-enabled):**
+  - `gettysburg-narrator.service` (user) — the narrator on :8101.
+  - `gettysburg-gate.service` (user) — the gate on :8102.
+    Restart: `systemctl --user restart gettysburg-gate.service`
+  - `cloudflared-gettysburg.service` (system) — the tunnel.
+    Restart: `sudo systemctl restart cloudflared-gettysburg.service`
+    Status/log: `systemctl status cloudflared-gettysburg.service`,
+    tunnel name `gettysburg-narrator`, config
+    `~/.cloudflared/config.yml`, ingress
+    `gettysburg.cocapn.ai -> http://127.0.0.1:8102`.
+- **Status (2026-12-27 23:5x AKST): STAGED, one step from live.**
+  cloudflared 2026.12.2 is installed on the Thor, the gate is live and
+  verified locally (401 without/with wrong credentials, 200 with),
+  and `~/gettysburg-gate/finish-tunnel.sh` completes the tunnel the
+  moment an origin cert exists. The one remaining step is Casey's:
+  run `cloudflared tunnel login` on the Thor and authorize the
+  cocapn.ai zone in the browser (the fleet's API credentials are
+  zone:read-only and cannot write DNS — verified 2026-12-27, DNS list
+  returns Authentication error 10000 — so the cert authorization is
+  the only route to creating the tunnel's DNS record). After the
+  login, `~/gettysburg-gate/finish-tunnel.sh` creates the tunnel,
+  routes the DNS, installs the service, and starts it.
