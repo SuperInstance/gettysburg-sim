@@ -588,6 +588,254 @@ roles APIs had upgraded.
    from its first day; a step that cannot show its receipts is not
    done, however good it looks.
 
+## 10. Addendum — 2026-12-27, 21:49–21:50 AKST
+
+*Casey's direction on first reading of this document, folded in the
+same night. Three things the base document under-weighted: a mode
+for the visitor who only wants to watch and talk; a mode for the
+visitor who wants to stand in the ranks, at either of the battle's
+two paces; and — his emphasis, and the one that matters most — the
+substrate underneath both. A fourth arrived a minute later and
+turned out to be the mechanism that joins them: the visitor's own
+canon. Where this addendum and §§1–9 differ, this addendum governs.*
+
+### 10.1 Spectator mode — watch, and talk to the Narrator
+
+§1.1's Director conducts time. The **Spectator** does not: the
+battle unfolds at the score's pace, and the visitor's whole
+interface is presence and conversation — *sit with the Narrator and
+watch it happen.* A first-class stance, not the Director with the
+baton taken away: some visitors come to be told a true story well,
+and the application owes them the whole afternoon without once
+asking them to operate it.
+
+Spectating is where **procedural fill-in** lives. The battlefield is
+not held at full depth everywhere; depth follows attention:
+
+- Detail **fills in procedurally around the visitor's place, moment,
+  and expressed interest for that round.** A visitor lingering at the
+  Peach Orchard gets its fences, its regiments, its ground, and its
+  sources deepened; a sector nobody has looked at stays at score
+  resolution — correct, sourced, and cheap.
+- **Procedural is not a synonym for invented.** Every filled-in
+  detail resolves against the dataset: the research, the score, the
+  terrain, the period tables. A fence appears where the record puts
+  a fence, in the material the record names; a regiment's faces may
+  be generic, its position, strength, and state may not. Each filled
+  detail carries its provenance like any other record entry.
+- **Where the record is silent, the sim says so.** The research's
+  controversies discipline — show the range, name the disagreement,
+  never print a verdict the sources don't hold — is the fill-in
+  engine's standing rule. An unfilled gap the visitor can see is
+  worth more than a plausible invention they cannot.
+- Fill-in is **receipted and replayable** (§10.3): what was deepened,
+  when, and in answer to what interest goes on the record, so a
+  replay shows the telling the visitor actually saw — not a re-roll
+  that deepens somewhere else.
+
+Interest is read from behaviour, not forms: where the visitor
+lingers, what they ask, which regiment they follow. And it does not
+evaporate when the round ends — §10.4 is where it accumulates.
+
+### 10.2 Play-the-field — two paces, any rank
+
+The second mode puts the visitor *in* the battle, at whichever of
+its two paces their interest takes them.
+
+**(a) The officer's pace — deliberate, System-2.** From the officer
+ranks, the grand battle *is* logistics and strategy, and those are
+mechanics, not flavour: ammunition expenditure against the
+sixty-round standard and the wagons behind it; supply as a flow
+that can be cut; march tables at Hardee's rates deciding what "in
+time" means; courier latency as the price of every decision. The
+pace is the map table's pace — think, reckon, commit — and the sim
+slows to honour it. This generalises §1.1's Headquarters stance: not
+only issuing the order, but running the machine that makes orders
+possible.
+
+**(b) On the field — any rank.** Medic, private soldier, cannon
+operator, cavalry trooper: the visitor stands where that rank stood.
+A **rank is a scoped information state plus scoped verbs** — §4.2's
+headquarters information model generalised down the ranks. A private
+knows his file-closers, the colour, and what the noise tells him; a
+gunner knows his arc, his chest of ammunition, and his officer's
+last order; a medic knows the wounded in reach and the aid station's
+capacity. Nobody on the field holds the god view, and the rank's
+boundary *is* the experience.
+
+**The engineers — the worked example.** In the lead-up to the
+battle, the Army Corps of Engineers is a rank ladder of its own:
+apprentice to senior engineer manager — carrying the chain, running
+the survey, laying the road and the bridge, allocating crews across
+an army's approach. (The battle's most consequential map was a
+surveyor's work before it was a general's; this ladder is where a
+visitor learns why.) A player does not pick it from a menu of
+classes. **Rank offers follow interest:** when a visitor's attention
+procedurally moves toward that work — lingering on the roads, the
+crossings, the survey parties in the score — the sim offers the
+ladder's first rung as a **side quest**, and each rung widens the
+verbs and the information exactly as a promotion would. The same
+mechanic serves every rank: the battle notices what you keep looking
+at, and offers you its work.
+
+### 10.3 The substrate — a MUD of tiles that builds itself
+
+> *It doesn't matter as much as the MUD that builds itself on the
+> back end, that can render for the player on the front end and
+> connect assets and apps and everything else that is made prior.*
+> — Casey, 2026-12-27
+
+Everything above stands on this, and it is the estate's oldest idea
+in new ground:
+
+**The battlefield is a tree of tiles. Every tile is a room; every
+room is made of tiles, recursively down to the metal; and a tile's
+address is its references — so the more a tile is worked, the more
+referenced, the more compact, and the less it ever needs to be
+computed again.**
+
+- **Tiles and rooms are one thing at two zooms.** Zoom into a tile
+  and it opens as an entire room with its own tiles inside it. The
+  tree runs army → corps → division → brigade → regiment → company →
+  the gun, the fence, the man; and it runs sideways too — the fence
+  tile opens into rails and posts, the farm it bounded, the regiment
+  that tore it down, and the one that died climbing it.
+- **Each tile-room is sovereign.** The rooms survey's definition,
+  carried whole: *a bounded locality with a sovereign interior — its
+  own state, sequence, and time — and a negotiated boundary: nothing
+  crosses except by a protocol both sides can audit.* A regiment's
+  room keeps its own clock and its own receipts; the corps room sees
+  what the boundary protocol passes it — which is exactly what a
+  corps headquarters could see. §4.2's information model is not a
+  feature bolted on; it is what tile sovereignty means.
+- **The address is the references.** Put-Away Computing and the
+  tensor-address line, applied as the substrate's addressing law: a
+  tile is *put away* in a form whose address carries what is needed
+  to grab it — its provenance, its neighbours, its hooks into every
+  asset and app made prior. The grab computes; nothing is recomputed
+  that the address already answers. Fields for what changes by fiat,
+  coordinates for what must be checkable, per the tensor-address
+  note's split rule.
+- **Worked tiles crystallise; unworked tiles stay fluid.** A tile
+  that visitors enter, the Narrator references, and ranks stand in
+  accumulates references until its content resolves from the address
+  alone — crystallised, in the stage's sense: frozen behind its
+  receipts, costing nothing to serve again. A tile nobody has worked
+  stays at score resolution, generated on entry and cheap to hold.
+  The substrate therefore *builds itself* in the only honest sense:
+  the work accretes where the work happens, and the MUD is more
+  built after every visit than before it.
+- **Prior art, named, not reinvented:** the PLATO tile/room cluster
+  (the estate's tile substrate); quilt-rooms' sovereignty and
+  negotiated agreement; the MUD workshop's jig rooms (a solved
+  sub-problem given an address, a door, and provenance — a worked
+  tile *is* a jig room the battle built); the stage's
+  crystallisation gate; and Foundry's doctrine that the seed and
+  parameters are the asset and geometry is a cache — a tile is that
+  doctrine with an address.
+
+**What this means concretely for the sim:** one substrate serves all
+three faces of the application. Spectator fill-in (§10.1) is the
+front end walking the tree and crystallising where attention
+lingers. Play-the-field (§10.2) is a rank standing inside one
+tile-room, its scoped verbs the room's boundary made playable. The
+Narrator's context packs (§5.1) are assembled by grabbing tiles from
+the visitor's place and moment — the pack *is* a grab, provenance
+included, at put-away prices. A Foundry-minted gun, a blocking
+script, a regiment's tiny mind, a research claim — each is a tile,
+or lives at a tile's address, which is how assets and apps made
+prior connect without a new integration each time.
+
+### 10.4 The canon — what the player has come to know
+
+*(Casey's word was "cannon"; the pun is kept, lightly, because at
+Gettysburg a person could plausibly build either. The mechanic is
+canon.)*
+
+As a visitor moves through the battle — watching, asking the
+Narrator, standing at ranks, working tiles — they are **building
+their own canon: the body of knowledge that is theirs.** Not a
+score, not an achievement list: an epistemic artefact, theirs, kept
+with the same discipline as the record itself.
+
+- **Every canon entry carries its provenance:** where in the battle
+  they learned it, from whom (the Narrator in which register, a rank
+  they stood in, a tile they worked), and **at what confidence the
+  record gives it**. A canon holds ranges and disagreements as
+  faithfully as facts: a visitor who "knows" the 20th Maine charged
+  at six and a visitor who knows the sources spread that hour hold
+  different canons, and the second is the better built.
+- **The canon is a tile-tree of its own**, addressed and referenced
+  like the world's tiles (§10.3): compact, put-away. What a player
+  has already learned is never re-taught or re-computed — it is
+  *grabbed*. The canon is how the application remembers the visitor,
+  so the visitor doesn't have to.
+- **The canon drives the machinery:**
+  - *Fill-in deepens along the canon's edges* — interest (§10.1)
+    made durable: the ground adjacent to what a visitor knows is
+    where the next depth is cheapest to earn and likeliest to be
+    wanted.
+  - *The Narrator speaks to the canon* — the docent register adapts
+    to what this visitor knows and demonstrably doesn't; it does not
+    re-explain the grabbed, and it can aim a telling at the edge.
+  - *Dramatic irony is an honest mechanic only against a canon:* the
+    sim may let a visitor watch Hood's men step off in possession of
+    a fact their canon honestly lacks — and it may never pretend
+    they don't know what their canon holds. Irony by bookkeeping,
+    not by cheating.
+  - *Rank offers follow the canon's shape* (§10.2): the engineers'
+    ladder is offered to the visitor whose canon keeps growing
+    engineer-shaped edges.
+- **The canon is a record.** It replays — a second visit resumes
+  from the canon, not from zero; it exports in the stage's format
+  beside the visit's tape; and it is shareable: two visitors' canons
+  of the same afternoon are *different artefacts*, and comparing
+  them is a way of seeing the battle's teachable shape. A canon is
+  also, in the playground's sense, the visitor's real character
+  sheet: the chart of where they have actually sailed.
+
+**Phase 1 minimum:** a per-visitor canon file in the record (§7),
+written as entries are earned; the Narrator reads it before every
+telling; fill-in consults it before deepening. **Later forms:**
+canon comparison and sharing between visitors; canons as the
+fine-tuning programme's most honest dataset (§8.3 — what real
+visitors actually came to know, in order); and the canon as the
+identity a station brings to the multiplayer table (§8.1).
+
+### 10.5 Phase 1, restated against this addendum
+
+§9's scope stands, narrowed and deepened in four places:
+
+1. **Tile-tree addressing is Phase 1, not later.** Every unit,
+   place, and object in the July 2 sector carries a tile address in
+   the army → … → man tree from the first build step; the sector's
+   content hangs off those addresses. Nothing is built in a side
+   structure Phase 2 would have to re-home.
+2. **Spectator mode and Narrator chat are in scope.** Watching the
+   sector unfold while talking with the Narrator is a Phase-1
+   acceptance path alongside §9.2's — including procedural fill-in
+   at the sector's named places, provenance per detail, and the
+   record's silences stated as silences.
+3. **At least one play-the-field rank works end-to-end** inside the
+   sector — its scoped information state and verbs real mechanics,
+   its receipts on the record. One rank shipped whole outranks a
+   menu of ranks shipped thin. (The engineers' ladder, entered in
+   the lead-up beats, is the named candidate; a battery's gunner is
+   the other.)
+4. **The canon exists at its minimum** (§10.4): per-visitor canon
+   file, the Narrator reads it, fill-in consults it.
+
+Explicitly later, unchanged from §8 and extended by this addendum:
+the full rank catalogue and the engineers' ladder beyond its first
+rungs; concurrent stations reading one tree; the glasses; fill-in
+beyond the sector; canon sharing.
+
+**Phase 1 scope, restated in one line:** *"The Afternoon of July 2"
+as one sector of a tile-tree battlefield — watched with the Narrator
+beside you, or stepped into at one true rank — on a substrate the
+rest of the battle grows into without re-engineering, keeping the
+canon of everyone who visits.*
+
 ---
 
 *Filed with the build it designs for. Companion notes: the engine
