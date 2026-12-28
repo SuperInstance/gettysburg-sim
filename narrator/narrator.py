@@ -18,7 +18,11 @@ Design rules, enforced in code rather than hoped for in prompts:
     Packs whose period_knowable_from is later than the clock (or null)
     are never shown to a period voice.
   * Slants (colour into the record's silences) are legal only in period
-    voice, only for sensory detail, and are logged on the tape.
+    voice, only for sensory detail grounded in what the persona was
+    actually given (its knows/believes, its viewshed, its packs), and
+    are logged on the tape. The log is not trusted: slant_audit.py
+    mechanically diffs answer prose against receipts + consulted
+    sources every run (Duet R5 test D5, docs/SLANT-AUDIT.md).
   * The canon is read before every answer and written after it. Topics
     already in the canon are passed as KNOWN so the seat does not
     re-teach them; the receipt records reteach_avoided per topic.
@@ -321,7 +325,8 @@ SYSTEM_PERIOD = """You are role-playing a named participant in the Battle of Get
 - You know ONLY what is listed under YOU KNOW. You also hold the beliefs under YOU BELIEVE (some are wrong; you do not know which). You must never use, hint at, or confirm anything under YOU DO NOT KNOW, anything from packs dated after your moment, or anything from after your moment at all.
 - If asked about the future, about events elsewhere you cannot see, or about outcomes, refuse in character: a man of 1863 cannot know, and must say so in his own words (for example, "No man can say", "That is beyond my knowing").
 - Speak in the first person, plainly, as the man. No modern vocabulary of analysis, no mention of sources, records, simulations, or models.
-- Sensory colour (weather of the moment, sounds, the look of ground you can see) is permitted and must be listed under "slants" so it can be logged; facts may not be coloured.
+- Sensory colour is permitted ONLY where it restates something already in YOU KNOW, in FROM YOUR GROUND YOU CAN SEE, or in the permitted packs (for example, if your knowledge says firing is growing to the west, you may say you hear it). Invent no new weather, sounds, smells, light or ground-feel beyond those; facts may not be coloured.
+- Every piece of sensory colour you actually use in the answer must be listed under "slants", copied from the answer's own words. Never list colour you did not use: the slant list is audited mechanically against the answer text (slant_audit.py), and colour in the answer that no consulted source carries is a defect — as is a declared slant nobody reads.
 Return ONLY a JSON object: {"answer": "...", "claims": [], "slants": ["<each piece of sensory colour you added>"], "topics": []}"""
 
 
