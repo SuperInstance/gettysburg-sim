@@ -1,0 +1,96 @@
+{
+  "comment": "Observer vantages for the ground-control verb (docs/GROUND-CONTROL.md; Duet R5 delta ruling, docs/DUET-R5-DELTA.md). Each entry is a place a person could stand and observe on 2 July 1863. eye_m is the observer eye height above the ground at that point (crest rocks, fences, a knoll). A click on the ground flies the visitor's eye to the nearest vantage that SEES the clicked point, judged by the same DEM line-of-sight rule the Narrator's referee uses (narrator/narrator.py Terrain.los: eye 1.7 m, target 1.7 m, 20 m steps, 0.5 m tolerance) - here the eye height is the vantage's own eye_m.",
+  "vantages": [
+    {
+      "name": "Little Round Top crest",
+      "lat": 39.7915,
+      "lon": -77.2378,
+      "eye_m": 6.0,
+      "note": "The crest's western rocks - the observation edge Vincent's line held. Placed here, not at the mapped summit point, on measured evidence: from the summit point the DEM line-of-sight to the hill's own western slope is blocked by a shoulder at 85 m (docs/GROUND-CONTROL.md); from the western rocks both the slope and Plum Run are visible, which is what the delta ruling's sentence requires."
+    },
+    {
+      "name": "Big Round Top summit",
+      "lat": 39.7855,
+      "lon": -77.2395,
+      "eye_m": 6.0,
+      "note": "Wooded summit south of Little Round Top."
+    },
+    {
+      "name": "Devil's Den",
+      "lat": 39.7913,
+      "lon": -77.2423,
+      "eye_m": 4.0,
+      "note": "On the boulders above the Den."
+    },
+    {
+      "name": "Houck's Ridge",
+      "lat": 39.7938,
+      "lon": -77.2408,
+      "eye_m": 3.0,
+      "note": "The ridge Ward's line held, above Plum Run."
+    },
+    {
+      "name": "Plum Run valley",
+      "lat": 39.7958,
+      "lon": -77.2383,
+      "eye_m": 2.0,
+      "note": "The low ground between the Round Tops and the Wheatfield - the Valley of Death."
+    },
+    {
+      "name": "The Wheatfield",
+      "lat": 39.7972,
+      "lon": -77.2438,
+      "eye_m": 2.5,
+      "note": "The field's eastern edge, looking across the wheat."
+    },
+    {
+      "name": "Peach Orchard",
+      "lat": 39.8003,
+      "lon": -77.2503,
+      "eye_m": 3.0,
+      "note": "The orchard knoll at the Emmitsburg Road angle."
+    },
+    {
+      "name": "Trostle farm lane",
+      "lat": 39.8033,
+      "lon": -77.2412,
+      "eye_m": 3.0,
+      "note": "By the Trostle farm, looking south down Plum Run."
+    },
+    {
+      "name": "Emmitsburg Road ridge",
+      "lat": 39.8052,
+      "lon": -77.2468,
+      "eye_m": 2.5,
+      "note": "The road ridge midway along the sector."
+    },
+    {
+      "name": "Cemetery Ridge",
+      "lat": 39.8128,
+      "lon": -77.2358,
+      "eye_m": 3.0,
+      "note": "The ridge line north of the fighting, toward the Angle."
+    },
+    {
+      "name": "Cemetery Hill",
+      "lat": 39.8213,
+      "lon": -77.2294,
+      "eye_m": 5.0,
+      "note": "The hilltop by the gatehouse - the Union anchor."
+    },
+    {
+      "name": "Warfield Ridge",
+      "lat": 39.7983,
+      "lon": -77.2558,
+      "eye_m": 3.0,
+      "note": "The Confederate observation edge along Seminary Ridge's south end."
+    },
+    {
+      "name": "Seminary Ridge woods",
+      "lat": 39.7928,
+      "lon": -77.2538,
+      "eye_m": 3.0,
+      "note": "Where Hood's men stepped off, looking east to the Round Tops."
+    }
+  ]
+}

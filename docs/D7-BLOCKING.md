@@ -75,3 +75,19 @@ sector, north of this score's ground — and Ayres' Regulars /
 Crawford's Reserves, whose counterattack lands at and after the
 19:45 window edge. None of the eight D7 named is among them: D7's
 inventory is fully inside the score now.
+
+## Frame rate — the after-measurement (2026-12-28, ground-control lane)
+
+Measured on a calm box (the delta consequence, run after the
+ground-control build, one heavy job at a time): **141.8 avg / 141.0
+min fps at 1280x720, full-field benchmark orbit (the --benchmark route), 17 units /
+8,377 figures, dressed build, adapter NVIDIA Thor** — two runs,
+141.8 and 141.9 avg, on the real X display. The same route under a
+virtual (xvfb) display reads 75.8–87.7 avg: the presentation path,
+not the scene, is that difference, and the virtual-display numbers
+are not comparable to this line. Against the before number above
+(114.2 avg at 4,920 figures), the full score with dressing runs
+faster than the part score did — the earlier 172.9 dressed figure
+(docs/DRESSING.md) was taken under conditions this lane could not
+fully reproduce, and this measurement, not that one, is the
+8,377-figure after-number D7 owed.

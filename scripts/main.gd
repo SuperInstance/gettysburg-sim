@@ -72,6 +72,19 @@ var board_expanded := true       # R-11 (run 04): full board serves first, then 
 var controls_fired := {}         # named control -> times fired (the game's own log)
 var tile_rooms: Array = []       # data/tiles.json rooms (playtester state hook)
 
+# Ground control (Duet R5 delta ruling, docs/GROUND-CONTROL.md): a
+# click on the terrain is the first verb. The eye flies to the nearest
+# authored observer vantage that SEES the clicked point, judged by the
+# same DEM line-of-sight rule the Narrator's referee uses
+# (narrator/narrator.py Terrain.los). The named controls and the free
+# camera stay; this verb is additive.
+var vantages: Array = []         # {name, pos (ground), eye_m} from data/vantages.json
+var ground_fly := {}             # active ground flight {from, to, look, t, dur} or empty
+var ground_test := false         # --ground-test: driven click proof (docs/GROUND-CONTROL.md)
+var ground_test_stage := 0
+var ground_test_frames := 0
+var ground_test_point := Vector3.ZERO
+
 var benchmark := false
 var screenshot_mode := false
 var clean_capture := false
@@ -161,9 +174,11 @@ func _ready() -> void:
 			tape_mode = true
 			tape_name = str(uargs[ti + 1])
 	clean_capture = "--clean-capture" in OS.get_cmdline_user_args()
+	ground_test = "--ground-test" in OS.get_cmdline_user_args()
 	ab_mode = "--agency-ab" in OS.get_cmdline_user_args()
 	_load_data()
 	_load_tiles()
+	_load_vantages()
 	_build_terrain()
 	if not clean_capture:
 		_build_labels()
@@ -189,6 +204,8 @@ func _ready() -> void:
 		_setup_shot()
 	elif tape_mode:
 		_setup_tape()
+	elif ground_test:
+		_setup_ground_test()
 	elif not benchmark and not screenshot_mode and not clean_capture:
 		_open_tape()
 		_start_orientation()
@@ -2055,7 +2072,7 @@ func _build_orders_board(layer: CanvasLayer) -> void:
 	# R-11 (run 04): after its first serve the board folds to this one
 	# line; the full board stays one click (or key H) away.
 	board_line_btn = Button.new()
-	board_line_btn.text = "ORDERS — click field to fly · WASD/QE/wheel · clock panel: time + decision · full board: H / click"
+	board_line_btn.text = "ORDERS — click the ground: your eye flies to the nearest vantage that sees it · WASD/QE/wheel · full board: H / click"
 	board_line_btn.add_theme_font_size_override("font_size", 12)
 	board_line_btn.focus_mode = Control.FOCUS_NONE
 	board_line_btn.visible = false
@@ -2068,7 +2085,7 @@ func _build_orders_board(layer: CanvasLayer) -> void:
 	title.add_theme_font_size_override("font_size", 16)
 	v.add_child(title)
 	var fly := Label.new()
-	fly.text = "FLY — click the field to take the reins: mouse looks, W A S D move, Q down, E up, Shift fast, wheel sets speed, Esc lets go."
+	fly.text = "GROUND — click any ground and your eye flies to the nearest observer vantage that sees that spot. FLY — click the sky to take the reins: mouse looks, W A S D move, Q down, E up, Shift fast, wheel sets speed, Esc lets go."
 	fly.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fly.custom_minimum_size = Vector2(424, 0)
 	fly.add_theme_font_size_override("font_size", 12)
@@ -2321,6 +2338,9 @@ func _current_lines() -> String:
 
 
 func _process(delta: float) -> void:
+	if ground_test:
+		_ground_test_step(delta)
+		return
 	if shot_mode:
 		shot_frames += 1
 		if shot_frames >= 40:
@@ -2393,7 +2413,9 @@ func _process(delta: float) -> void:
 		_combat_step(clampf(sim_minutes - prev_sim, 0.0, 0.25))
 	_update_smoke(clampf(sim_minutes - prev_sim, 0.0, 0.25) if prev_sim >= 0.0 else 0.0, delta)
 	prev_sim = sim_minutes
-	if orient_active:
+	if not ground_fly.is_empty():
+		_ground_fly_step(delta)
+	elif orient_active:
 		_orientation_step(delta)
 	elif tape_mode:
 		pass  # the tape step above owns the camera
@@ -2437,7 +2459,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if orient_active and not benchmark and ((event is InputEventMouseButton and event.pressed) or (event is InputEventKey and event.pressed)):
 		_end_orientation()
 	if event is InputEventMouseButton and event.pressed and not benchmark:
-		if Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
+		if event.button_index == MOUSE_BUTTON_LEFT and Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
+			# Ground control: a click on the terrain flies the eye to
+			# the nearest vantage that sees the clicked point. A click
+			# that misses the ground (sky) keeps the old behaviour:
+			# capture the mouse for look-around.
+			var hit := _raycast_terrain(event.position)
+			if not hit.is_empty():
+				_ground_click(hit["point"])
+			else:
+				Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+		elif Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
 			Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			cam_speed *= 1.2
@@ -2465,6 +2497,117 @@ func _unhandled_input(event: InputEvent) -> void:
 		camera.rotation = Vector3(cam_pitch, cam_yaw, 0.0)
 
 
+# ------------------------------------------------- ground control
+
+## Load the authored vantage set (data/vantages.json). Each vantage is
+## a place a person could stand; its eye height is part of the ruling's
+## Stage 5 rule - every frame sits at an observer's eye, and the eye
+## only moves between vantages.
+func _load_vantages() -> void:
+	var f := FileAccess.open("res://data/vantages.json", FileAccess.READ)
+	if f == null:
+		push_warning("vantages.json missing - ground control disabled")
+		return
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_warning("vantages.json unparsable - ground control disabled")
+		return
+	for v in (parsed as Dictionary).get("vantages", []):
+		var d: Dictionary = v
+		var pos := latlon_to_world(float(d["lat"]), float(d["lon"]))
+		vantages.append({"name": str(d["name"]), "pos": pos, "eye_m": float(d.get("eye_m", 1.7))})
+	print("VANTAGES loaded: ", vantages.size())
+
+
+## The Narrator referee's line-of-sight rule, word for word in effect
+## (narrator/narrator.py Terrain.los): eye and target heights above the
+## DEM, samples every ~20 m, blocked when the ground rises more than
+## 0.5 m above the sight line. Here the heights come from this build's
+## own bilinear heightfield - the surface the visitor actually sees -
+## over the same DEM (data/heights.bin).
+func _los_visible(eye: Vector3, target: Vector3) -> bool:
+	var dist := Vector2(target.x - eye.x, target.z - eye.z).length()
+	var ha := eye.y
+	var hb := target.y
+	var steps := maxi(int(dist / 20.0), 2)
+	for s in range(1, steps):
+		var t := float(s) / float(steps)
+		var gx := lerpf(eye.x, target.x, t)
+		var gz := lerpf(eye.z, target.z, t)
+		var sight := lerpf(ha, hb, t)
+		if ground_height(gx, gz) > sight + 0.5:
+			return false
+	return true
+
+
+## March the camera ray down to the heightfield. Returns {point} on a
+## hit, {} when the ray only meets sky.
+func _raycast_terrain(screen_pos: Vector2) -> Dictionary:
+	var origin := camera.project_ray_origin(screen_pos)
+	var dir := camera.project_ray_normal(screen_pos)
+	var prev := origin
+	var t := 4.0
+	while t <= 6000.0:
+		var p := origin + dir * t
+		if p.y <= ground_height(p.x, p.z):
+			# bisect the crossing for a clean contact point
+			var lo := t - 4.0
+			var hi := t
+			for i in 18:
+				var mid := (lo + hi) * 0.5
+				var mp := origin + dir * mid
+				if mp.y <= ground_height(mp.x, mp.z):
+					hi = mid
+				else:
+					lo = mid
+			var hit := origin + dir * hi
+			hit.y = ground_height(hit.x, hit.z)
+			return {"point": hit}
+		prev = p
+		t += 4.0
+	return {}
+
+
+## Resolve a ground click: the nearest vantage that sees the point
+## wins; if no vantage sees it, the nearest vantage overall (the move
+## is logged either way, with its sight verdict on the line).
+func _ground_click(point: Vector3) -> void:
+	if vantages.is_empty():
+		return
+	var order: Array = vantages.duplicate()
+	order.sort_custom(func(a, b): return (a["pos"] as Vector3).distance_squared_to(point) < (b["pos"] as Vector3).distance_squared_to(point))
+	var chosen: Dictionary = {}
+	var sees := false
+	var target := point + Vector3(0, 1.7, 0)
+	for v in order:
+		var vd: Dictionary = v
+		var eye := (vd["pos"] as Vector3) + Vector3(0, float(vd["eye_m"]), 0)
+		if _los_visible(eye, target):
+			chosen = vd
+			sees = true
+			break
+	if chosen.is_empty():
+		chosen = order[0]
+	_note_control("ground:" + str(chosen["name"]))
+	var eye_to := (chosen["pos"] as Vector3) + Vector3(0, float(chosen["eye_m"]), 0)
+	var dist := camera.position.distance_to(eye_to)
+	ground_fly = {"from": camera.position, "to": eye_to, "look": target, "t": 0.0, "dur": clampf(dist / 260.0, 1.2, 3.5)}
+	print("GROUND click at ", point, " -> vantage \"", chosen["name"], "\" sees=", sees, " dist_m=", snappedf((chosen["pos"] as Vector3).distance_to(point), 0.1), " controls_fired=", controls_fired)
+
+
+func _ground_fly_step(delta: float) -> void:
+	ground_fly["t"] = float(ground_fly["t"]) + delta
+	var f := smoothstep(0.0, 1.0, clampf(float(ground_fly["t"]) / float(ground_fly["dur"]), 0.0, 1.0))
+	camera.position = (ground_fly["from"] as Vector3).lerp(ground_fly["to"] as Vector3, f)
+	camera.look_at(ground_fly["look"] as Vector3, Vector3.UP)
+	if float(ground_fly["t"]) >= float(ground_fly["dur"]):
+		ground_fly = {}
+		var basis := camera.transform.basis
+		cam_yaw = basis.get_euler().y
+		cam_pitch = basis.get_euler().x
+		print("GROUND flight arrived; state=", _playtester_state())
+
+
 # ------------------------------------------------- board fold + control log
 
 ## The board's two serves (R-11, run 04): full at first, one line
@@ -2485,6 +2628,73 @@ func _set_board(expanded: bool) -> void:
 ## control unaided).
 func _note_control(control_name: String) -> void:
 	controls_fired[control_name] = int(controls_fired.get(control_name, 0)) + 1
+
+
+# ------------------------------------------------- ground test
+
+## Driven proof for docs/GROUND-CONTROL.md: --ground-test parks the
+## camera over Warfield Ridge looking at the Plum Run valley, saves a
+## BEFORE frame, then sends a real left-click InputEvent through the
+## input path (Input.parse_input_event) at the screen position of a
+## point in the valley below the Wheatfield. The ground verb resolves
+## and flies; on arrival an AFTER frame is saved and the state printed.
+func _setup_ground_test() -> void:
+	playing = false
+	if "lrt" in OS.get_cmdline_user_args():
+		# The delta ruling's named case: a click on Little Round Top
+		# itself must resolve to the crest vantage.
+		ground_test_point = latlon_to_world(39.7905, -77.2375)  # LRT's western slope
+		var start2 := latlon_to_world(39.7983, -77.2558) + Vector3(0, 90, 0)
+		camera.position = start2
+		camera.look_at(ground_test_point + Vector3(0, 2, 0), Vector3.UP)
+		print("GROUND-TEST staged (lrt): cam=", camera.position, " click point=", ground_test_point)
+		return
+	ground_test_point = latlon_to_world(39.7985, -77.2405)  # Plum Run, below the Wheatfield's east edge
+	var start := latlon_to_world(39.7983, -77.2558) + Vector3(0, 90, 0)
+	camera.position = start
+	camera.look_at(ground_test_point + Vector3(0, 2, 0), Vector3.UP)
+	print("GROUND-TEST staged: cam=", camera.position, " click point=", ground_test_point)
+
+
+func _ground_test_step(delta: float) -> void:
+	ground_test_frames += 1
+	if ground_test_frames == 2:
+		# 17:30: the Wheatfield / Plum Run fight is fully developed, so
+		# the frames show the ground the click is about.
+		sim_minutes = 16.0 * 60.0 + 30.0 if "lrt" in OS.get_cmdline_user_args() else 17.0 * 60.0 + 30.0
+		_update_sun()
+	_update_units(0.0)
+	if not ground_fly.is_empty():
+		_ground_fly_step(delta)
+	match ground_test_stage:
+		0:
+			if ground_test_frames >= 30:
+				var img := get_viewport().get_texture().get_image()
+				img.save_png("user://ground-lrt-before.png" if "lrt" in OS.get_cmdline_user_args() else "user://ground-before.png")
+				print("GROUND-TEST before frame saved; adapter=", RenderingServer.get_video_adapter_name())
+				var sp := camera.unproject_position(ground_test_point)
+				var ev := InputEventMouseButton.new()
+				ev.button_index = MOUSE_BUTTON_LEFT
+				ev.pressed = true
+				ev.position = sp
+				print("GROUND-TEST dispatching click at screen ", sp)
+				Input.parse_input_event(ev)
+				ground_test_stage = 1
+				ground_test_frames = 0
+		1:
+			if ground_fly.is_empty() and ground_test_frames > 10:
+				ground_test_stage = 2
+				ground_test_frames = 0
+			elif ground_test_frames > 600:
+				print("GROUND-TEST FAIL: flight never completed")
+				get_tree().quit()
+		2:
+			if ground_test_frames >= 20:
+				var img2 := get_viewport().get_texture().get_image()
+				img2.save_png("user://ground-lrt-after.png" if "lrt" in OS.get_cmdline_user_args() else "user://ground-after.png")
+				print("GROUND-TEST after frame saved; cam=", camera.position)
+				print("GROUND-TEST state=", _playtester_state())
+				get_tree().quit()
 
 
 # ------------------------------------------------- playtester state hook
