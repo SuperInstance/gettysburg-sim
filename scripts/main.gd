@@ -61,6 +61,8 @@ var play_button: Button
 # Discoverability (R-10, playtest run 02 -> run 03): the orders board,
 # the opening orientation flight, and the clickable flight pad.
 var caption_label: Label
+var capture_hint: Label
+var caption_hold_until := 0.0
 var orient_active := false
 var orient_t := 0.0
 var orient_from := Vector3.ZERO
@@ -2048,6 +2050,23 @@ func _build_ui() -> void:
 	caption_label.add_theme_constant_override("outline_size", 10)
 	caption_label.visible = false
 	layer.add_child(caption_label)
+	# Run 05 (capture trap): while the visitor holds the reins the
+	# screen says so, and says how to let go — the state the panel's
+	# seats died in without ever seeing named.
+	capture_hint = Label.new()
+	capture_hint.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	capture_hint.offset_left = 60
+	capture_hint.offset_right = -60
+	capture_hint.offset_top = -150
+	capture_hint.offset_bottom = -122
+	capture_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	capture_hint.add_theme_font_size_override("font_size", 17)
+	capture_hint.add_theme_color_override("font_color", Color(1, 0.9, 0.6))
+	capture_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	capture_hint.add_theme_constant_override("outline_size", 8)
+	capture_hint.text = "You hold the reins — mouse looks, WASD/QE move · click the ground to fly there · Esc lets go"
+	capture_hint.visible = false
+	layer.add_child(capture_hint)
 	if benchmark:
 		layer.visible = false
 
@@ -2150,6 +2169,10 @@ func _fly_to(place: String) -> void:
 	var basis := camera.transform.basis
 	cam_yaw = basis.get_euler().y
 	cam_pitch = basis.get_euler().x
+	# Run 05: GO TO hangs the eye ~500 m off the place, looking at it —
+	# a panel seat read that honest offset as the button lying. Say
+	# where the eye hangs, and name the way down to the ground itself.
+	_announce_arrival("GO TO " + place + " — your eye hangs " + str(int(camera.position.distance_to(target))) + " m from it, looking at it. Click its ground to stand where it sees you.")
 
 
 # ------------------------------------------------------- capture modes
@@ -2427,6 +2450,11 @@ func _process(delta: float) -> void:
 	var hh := int(sim_minutes) / 60
 	var mm2 := int(sim_minutes) % 60
 	clock_label.text = "2 July 1863 — %02d:%02d (times ±20–30 min by source)" % [hh, mm2]
+	if capture_hint != null:
+		capture_hint.visible = Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED and not benchmark and not clean_capture
+	if caption_hold_until > 0.0 and not orient_active and Time.get_ticks_msec() / 1000.0 > caption_hold_until:
+		caption_label.visible = false
+		caption_hold_until = 0.0
 	line_label.text = _current_lines()
 	fps_label.text = "FPS %d — %s" % [Engine.get_frames_per_second(), RenderingServer.get_video_adapter_name()]
 	if not scrub.has_focus():
@@ -2459,7 +2487,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	if orient_active and not benchmark and ((event is InputEventMouseButton and event.pressed) or (event is InputEventKey and event.pressed)):
 		_end_orientation()
 	if event is InputEventMouseButton and event.pressed and not benchmark:
-		if event.button_index == MOUSE_BUTTON_LEFT and Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
+		if event.button_index == MOUSE_BUTTON_LEFT and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
+			# Run 05 fix — the capture trap. Before this, a left click
+			# while holding the reins did nothing at all: a visitor
+			# whose first click met sky was captured, and every later
+			# terrain click was silently dead (panel run 05, strikes
+			# 1-2: 40 clicks, zero ground flights). Now the click lets
+			# go AND acts: it raycasts where it fell (in captured mode
+			# that is the view centre — what you are looking at); ground
+			# there flies the eye, sky simply lets go.
+			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+			var hit2 := _raycast_terrain(event.position)
+			if not hit2.is_empty():
+				_ground_click(hit2["point"])
+		elif event.button_index == MOUSE_BUTTON_LEFT:
 			# Ground control: a click on the terrain flies the eye to
 			# the nearest vantage that sees the clicked point. A click
 			# that misses the ground (sky) keeps the old behaviour:
@@ -2568,17 +2609,54 @@ func _raycast_terrain(screen_pos: Vector2) -> Dictionary:
 	return {}
 
 
+## The nearest named room to a world position (the state hook's
+## computation, shared with the arrival announcements).
+func _nearest_room_name(pos: Vector3) -> String:
+	var nearest := ""
+	var nearest_d := 1.0e9
+	for r in tile_rooms:
+		var rp := latlon_to_world(float(r["lat"]), float(r["lon"]))
+		var d := Vector2(pos.x - rp.x, pos.z - rp.z).length()
+		if d < nearest_d:
+			nearest_d = d
+			nearest = str(r.get("name", r["address"]))
+	return nearest
+
+
+## Run 05 fix — arrival is announced. Panel seats flew and could not
+## tell where they had arrived or whether they had approached at all
+## (the assisted seat ratcheted 354 m -> 1,492 m from its target
+## while narrating arrival; the rank-climber read GO TO's honest
+## offset as a lie). Recognition is a feature; the caption says
+## where the eye now stands.
+func _announce_arrival(text: String) -> void:
+	if caption_label == null:
+		return
+	caption_label.text = text
+	caption_label.visible = true
+	caption_hold_until = Time.get_ticks_msec() / 1000.0 + 6.0
+
+
 ## Resolve a ground click: the nearest vantage that sees the point
 ## wins; if no vantage sees it, the nearest vantage overall (the move
 ## is logged either way, with its sight verdict on the line).
+## Run 05 amendment (the ratchet): the nearest seeing vantage is
+## the answer, with three stay guards against regressions the
+## visitor did not ask for (already at the vantage; within arm's
+## reach of a seen point; the vantage more than twice as far from
+## a seen point as the eye) — before this, repeated clicks on near
+## ground walked the eye backwards across the field, click by
+## click, 354 m -> 1,492 m from the seat's target.
 func _ground_click(point: Vector3) -> void:
 	if vantages.is_empty():
 		return
 	var order: Array = vantages.duplicate()
 	order.sort_custom(func(a, b): return (a["pos"] as Vector3).distance_squared_to(point) < (b["pos"] as Vector3).distance_squared_to(point))
+	var target := point + Vector3(0, 1.7, 0)
+	var cur_dist := camera.position.distance_to(point)
 	var chosen: Dictionary = {}
 	var sees := false
-	var target := point + Vector3(0, 1.7, 0)
+	var farther := false
 	for v in order:
 		var vd: Dictionary = v
 		var eye := (vd["pos"] as Vector3) + Vector3(0, float(vd["eye_m"]), 0)
@@ -2588,11 +2666,40 @@ func _ground_click(point: Vector3) -> void:
 			break
 	if chosen.is_empty():
 		chosen = order[0]
+	else:
+		# The ratchet guards. The nearest seeing vantage is the
+		# answer — except when flying there is a regression the
+		# visitor did not ask for: already standing at it; already
+		# within arm's reach of the point (150 m) with the vantage
+		# farther off; or the vantage more than twice as far from
+		# the point as the eye that already sees the point (the
+		# assisted run's 354 m -> 1,492 m walk, click by click).
+		# Those clicks are answered by staying, and say so.
+		var v_dist := (chosen["pos"] as Vector3).distance_to(point)
+		var eye_to := (chosen["pos"] as Vector3) + Vector3(0, float(chosen["eye_m"]), 0)
+		farther = v_dist > cur_dist
+		if eye_to.distance_to(camera.position) < 5.0 or (farther and _los_visible(camera.position, target) and (cur_dist <= 150.0 or v_dist > 2.0 * cur_dist)):
+			_note_control("ground:stay")
+			print("GROUND click at ", point, " -> already in view at ", snappedf(cur_dist, 0.1), " m; the seeing vantage \"", chosen["name"], "\" is ", snappedf(v_dist, 0.1), " m from it — staying. controls_fired=", controls_fired)
+			# FIX-3b (replay): a stay was silent in the scene — log
+			# line only — so answered clicks read like the old void.
+			# The caption says the click landed and why nothing flew.
+			_announce_arrival("That ground is already in your view — no stand sees it closer than your eye does. Click farther ground to fly.")
+			return
+	if not ground_fly.is_empty() and str(ground_fly.get("name", "")) == str(chosen["name"]):
+		# FIX-2c (replay): a click that resolves to the vantage the
+		# eye is already flying to lets the flight land. Without
+		# this, a click-every-step seat re-tasks the same flight
+		# forever and crawls (strike-3: 15 re-tasks, 7 m a step,
+		# never arrived). A click resolving elsewhere re-tasks.
+		_note_control("ground:enroute")
+		print("GROUND click at ", point, " -> already flying to \"", chosen["name"], "\"; letting it land. controls_fired=", controls_fired)
+		return
 	_note_control("ground:" + str(chosen["name"]))
 	var eye_to := (chosen["pos"] as Vector3) + Vector3(0, float(chosen["eye_m"]), 0)
 	var dist := camera.position.distance_to(eye_to)
-	ground_fly = {"from": camera.position, "to": eye_to, "look": target, "t": 0.0, "dur": clampf(dist / 260.0, 1.2, 3.5)}
-	print("GROUND click at ", point, " -> vantage \"", chosen["name"], "\" sees=", sees, " dist_m=", snappedf((chosen["pos"] as Vector3).distance_to(point), 0.1), " controls_fired=", controls_fired)
+	ground_fly = {"from": camera.position, "to": eye_to, "look": target, "t": 0.0, "dur": clampf(dist / 260.0, 1.2, 3.5), "name": str(chosen["name"])}
+	print("GROUND click at ", point, " -> vantage \"", chosen["name"], "\" sees=", sees, " farther=", farther, " dist_m=", snappedf((chosen["pos"] as Vector3).distance_to(point), 0.1), " controls_fired=", controls_fired)
 
 
 func _ground_fly_step(delta: float) -> void:
@@ -2601,11 +2708,14 @@ func _ground_fly_step(delta: float) -> void:
 	camera.position = (ground_fly["from"] as Vector3).lerp(ground_fly["to"] as Vector3, f)
 	camera.look_at(ground_fly["look"] as Vector3, Vector3.UP)
 	if float(ground_fly["t"]) >= float(ground_fly["dur"]):
+		var arrived_name := str(ground_fly.get("name", ""))
 		ground_fly = {}
 		var basis := camera.transform.basis
 		cam_yaw = basis.get_euler().y
 		cam_pitch = basis.get_euler().x
 		print("GROUND flight arrived; state=", _playtester_state())
+		if arrived_name != "":
+			_announce_arrival("Your eye: " + arrived_name + " — nearest named ground: " + _nearest_room_name(camera.position) + ".")
 
 
 # ------------------------------------------------- board fold + control log
@@ -2757,4 +2867,5 @@ func _playtester_state() -> Dictionary:
 		"clock": _clock_str(sim_minutes),
 		"board": "full" if board_expanded else "one-line",
 		"controls_fired": controls_fired.duplicate(),
+		"mouse_mode": "captured" if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED else "visible",
 	}

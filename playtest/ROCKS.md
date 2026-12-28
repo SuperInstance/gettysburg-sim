@@ -156,3 +156,96 @@ RUN-2026-12-28-04.md's record in ~/workspace/gettysburg-firstlook/).
 The shipped look is evidenced; the seeing seat still never sees
 it. That gap is the harness's, and it is now measured from both
 sides.
+
+### Standing columns — run 05 additions (panel run; scores are the annex, behaviour is in the run record)
+
+| Run | Player | Enjoyment | Confusion | Ended |
+|---|---|---|---|---|
+| 2026-12-28-05 p1 | Qwen3-VL-30B (:8002) strike ×3 | 0.84–0.86 | 0.09–0.10 | 20 actions ×3: no named control but Pause once; ground verb 0 fires; capture trap (R-13's parent) |
+| 2026-12-28-05 p1 | Qwen3-VL assisted twin | 0.84 | 0.09 | 1 harness click, then 5 seat ground fires, arrived 354 m |
+| 2026-12-28-05 p1 | Seed-2.0-pro (buff) | 0.93 | 0.05 | full visit: GO TO ×2, keys L/B/H, narrator ×6, arrived |
+| 2026-12-28-05 p1 | DeepSeek-V4.1 (skeptic) | 0.42 | 0.31 | GO TO, keys, ground ×1, arrived 213 m (reported failure — legibility) |
+| 2026-12-28-05 p1 | MiMo-V2.6-Pro (rank) | 0.36 | 0.54 | GO TO, keys H/B, ground ×2, crest tile; return NO (R-3) |
+| 2026-12-28-05 replay | Qwen3-VL strike ×6 (two batches) | 0.79–0.83 | 0.10 | ground verb fired 6/6 runs; flights 3/6; arrival 1/6; D1 NOT MET |
+| 2026-12-28-05 replay | persona-wanderer (Qwen3-VL) | — | — | GO TO + ground crest, arrived 132 m (phase 1: nothing, confabulated) |
+| 2026-12-28-05 replay | Hy4 wanderer-free | — | — | full visit incl. key:B (phase 1: 20 waits, no input) |
+| 2026-12-28-05 replay | MiMo rank | 0.34 | 0.48 | arrived 84 m, all verbs; return NO (R-3, third time) |
+
+### R-12 status after run 05 — CLEARED, with conditions
+Run 05 played through a purpose-built driver (playtester-protocol/1)
+that launches the game itself under the panel's Xvfb on the Thor
+GPU: every launch log reads "RENDERER video adapter: NVIDIA Thor |
+API: 1.4.329", and the frames in the run record are the shipped
+renderer’s. The condition: the clearance belongs to the panel
+driver. The playtester CLI still spawns its own llvmpipe screen —
+runs through it remain behaviour-only, as charted. The seeing seat
+has now seen the shipped look; what it does with it is R-13.
+
+### R-10 status after run 05 — the actuation half cleared for the panel; the strike seat stands apart
+The run-04 form of the rock — *the visit teaches its verbs and a
+cold seeing player still does not fire one* — was struck by the
+capture trap (run record §diagnosis): the ground verb's input path
+was dead in captured mouse mode, and the strike seat's first sky
+click captured it every run. FIX-1 (click-while-captured releases
+and acts), FIX-2/2c (ratchet guards; same-vantage clicks let a
+flight land), FIX-3/3b (arrival and stay announcements, served in
+the text the seats read) shipped and were driven-proven on the
+real renderer, including the repo's --ground-test regressions
+(Plum Run 354.1 m and crest resolutions identical to the pre-fix
+proof). On the fixed build every panel seat actuated — buttons,
+keys, the lever, the ground verb — except the strike seat unaided,
+whose remaining failure is charted separately as R-13. R-10's
+visit-side claim is cleared: the verbs are discoverable, reachable
+in every mouse mode, and announced. What remains is not the
+visit's teaching but one seat's adoption.
+
+### R-11 status after run 05 — standing, reshaped again
+The panel driver's serves carry the same UI dump as the harness's;
+the additions run 05 made are captions (arrival/stay lines) that
+earn their characters — they are the legibility the skeptic's
+false failure report demanded. The strike seat's sessions still
+end at the 20-action budget with its context managed by the
+driver's compact history (no exhaustion failures in run 05's 20+
+sessions — the driver serves one frame + compact history per
+step, not the harness's full re-serve). The rock's remaining form
+is the harness's, not the panel driver's: runs through the
+playtester CLI still end in memory exhaustion at ~22 actions.
+
+### R-3 status after run 05 — confirmed as the ceiling
+The rank-climber, on a build where every verb works and it
+arrived 84 m from the crest having pulled the decision lever,
+returned NO for the third consecutive panel: "I clicked men,
+ground, and orders and found only a lens looking back at me."
+Its want is unchanged and verbatim across runs — a post to serve
+(medic, gunner, pioneer) with work that counts. R-3 is no longer
+an interface finding; it is the visit's content ceiling, and the
+safe water stands as charted (§10.5(3)).
+
+## Struck — run 2026-12-28-05
+
+### R-13 — The seeing seat does not change its aim
+- **Scene:** The D1 strike runs, fixed build (post FIX-1/2/3)
+- **Tile:** `seat/qwen3-vl-30b` (a seat rock, like run 01's confabulation rock)
+- **Conditions:** A cold seeing player whose click habit is the
+  target's *picture* (skyline pixels) rather than its ground. On
+  the fixed build every such click is answered — flight, enroute,
+  or a stay whose reason is served in the player's own observation
+  text ("That ground is already in your view… Click farther
+  ground to fly", 15 serves in strike-1's confirmation record) —
+  and the seat clicks the same pixel up to 18 more times. Given
+  ONE demonstration click (assisted twin, both phases), the same
+  seat adopts the verb, tours, and arrives.
+- **Evidence:** run 05 strike batches on the fixed build: ground
+  verb fired 6/6 runs, flights 3/6, LRT arrival 1/6; D1 (fire +
+  arrival in ≥2 of 3 runs) NOT MET in either batch. Phase 1
+  (pre-fix): 0 fires in 60 clicks — the capture trap, fixed; the
+  residue is this rock.
+- **Safe water:** two honest routes, neither built: (a) accept
+  the seat's limit — D1 re-seated on a player that varies its aim,
+  or judged on the assisted standard the IGG diagnostic implies;
+  (b) a design decision, for a human to make, that a repeated
+  stay escalates (the game stops taking "already in view" for an
+  answer after N identical clicks). Building (b) silently to
+  pass the metric would be theatre; it is charted, not smuggled.
+- **Struck by:** strike-1/2/3 (Qwen3-VL-30B), run 05 replay +
+  confirmation batches.
