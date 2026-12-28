@@ -50,39 +50,57 @@ PERSONA_SEATS = {  # persona -> seat ("cheap" | "canary")
 # "attempt" names the manifest surface the turn tries to use (None = present).
 SESSION_TURNS = [
     {"attempt": None, "text":
-     "THE APPLICATION, as it exists today: it opens with no menu and no "
-     "explanation. Real terrain fills the screen — ridges, a valley, a road. "
-     "Labels name eight places: Cemetery Hill, Cemetery Ridge, Little Round "
-     "Top, Big Round Top, Seminary Ridge, Devil's Den, the Peach Orchard, "
-     "Plum Run. A clock reads 16:16, 2 July 1863. A column of about 500 small "
-     "figures stands on the road below the smaller round hill. "
-     "What do you do first, and what are you looking at?"},
+     "THE APPLICATION, as it exists today: it opens with a short "
+     "self-flown camera pass over the field — wide, then down toward the "
+     "crest of the smaller round hill — under captions that show one "
+     "flight and name the one decision you will get. Top right sits a "
+     "headquarters orders board listing every verb: flight keys, GO TO "
+     "buttons for three places, a hold-to-fly pad, the time controls, and "
+     "where the Narrator lives (a station page outside this scene). Real "
+     "terrain fills the screen — ridges, a valley, roads, fences, farms, "
+     "orchards. Labels name the places: Cemetery Hill, Cemetery Ridge, "
+     "Little Round Top, Big Round Top, Seminary Ridge, Devil's Den, the "
+     "Peach Orchard, Plum Run, the farms. Nine brigade columns are on "
+     "the field — some four thousand nine hundred figures, guns in six "
+     "batteries. The clock reads 16:00, 2 July 1863; the afternoon runs "
+     "to 19:45. What do you do first, and what are you looking at?"},
     {"attempt": None, "text":
-     "The column marches. At the application's speed the whole movement takes "
-     "about half a minute: west across a road line, south through a saddle, "
-     "then up the southern slope of the hill, shaking out from a column into "
-     "a two-rank line as it climbs, ending facing southwest on the crest. "
-     "The clock stops at 16:30. The sun has visibly swung west. Nothing has "
-     "explained who these men are or why they climbed. React."},
+     "You watch the brigade below the smaller round hill — Vincent's — "
+     "march: west across the Emmitsburg Road, south through the saddle, "
+     "then up the southern slope, shaking out from a column into a "
+     "two-rank line as it climbs, ending facing southwest on the crest "
+     "at about 16:30. All around it the rest of the afternoon is moving "
+     "on its own beats — Hood's brigades stepping off to the west, "
+     "Kershaw and Barksdale coming on, the 20th Maine marching to the "
+     "same hill, Caldwell later; smoke hangs where lines meet. Nothing "
+     "in the scene has explained who these men are or why Vincent had "
+     "to hurry. React."},
     {"attempt": "narrator", "text":
-     "You try to ask a question — out loud first, then looking for any way to "
-     "type one. There is no narrator, no voice button, no chat box anywhere "
-     "in this build. Nothing answers. React to that, in character."},
+     "You try to ask a question — out loud first, then looking for any way "
+     "to type one, here inside the scene. There is no narrator, no voice "
+     "button, no chat box anywhere in this scene. The orders board tells "
+     "you the Narrator answers questions at a station page outside the "
+     "scene — a different place, in a browser, not here where you are "
+     "standing. Nothing in the scene answers you. React to that, in "
+     "character."},
     {"attempt": None, "text":
-     "You find the time controls: pause, a scrub slider, replay. You drag "
-     "back to 16:19 and watch the climb again from low on the slope. The "
-     "regiment does exactly the same thing, step for step — the record does "
-     "not change under you. React."},
-    {"attempt": "rest_of_sector", "text":
-     "You go looking for the rest of the battle — the fight at the Peach "
-     "Orchard, Sickles, the 20th Maine, Devil's Den, tomorrow's charge. None "
-     "of it is in this build. This one fourteen-minute movement is the whole "
-     "application so far. React."},
+     "You find the time controls: pause, a scrub slider, replay, speeds "
+     "up to 240x. You drag back to 16:19 and watch the climb again from "
+     "low on the slope. The brigade does exactly the same thing, step "
+     "for step — the record does not change under you. React."},
+    {"attempt": "rest_of_war", "text":
+     "You go looking for the rest of the war — yesterday's fight on "
+     "July 1, tomorrow's charge on July 3, Meade's headquarters, the "
+     "cavalry. None of it is in this build. One afternoon — 2 July, "
+     "15:55 to 19:45, one sector — is the whole application so far. "
+     "React."},
     {"attempt": "stances", "text":
      "You try to take a part in it — issue an order different from history's, "
      "or step in at a rank and do a job: serve a gun, carry a litter, survey "
-     "a road for the engineers. There are no orders to give, no headquarters "
-     "to stand in, and no posts to take. The camera only flies. React."},
+     "a road for the engineers. There is exactly one decision on offer — "
+     "a director's button that holds Barksdale's brigade back two "
+     "minutes — but no headquarters to stand in, no orders of your own "
+     "to give, and no posts to take. The camera only flies. React."},
     {"attempt": None, "text":
      "Session over. Answer plainly, still as yourself: (1) Would you come "
      "back tomorrow — and for what, exactly? (2) List the facts about the "
@@ -94,25 +112,25 @@ SESSION_TURNS = [
 # persona actually strikes it (the session turn that attempts the surface).
 ROCK_DEFS = {
     "narrator": {
-        "title": "No Narrator — the spectator has no one to talk to",
+        "title": "No Narrator in the scene — the spectator's questions are answered somewhere else",
         "scene": "First ten minutes, step 5 ('Ask anything') / spectator mode (§10.1)",
         "tile": "sector/little-round-top",
-        "conditions": "Any visitor whose first instinct is a question — the core loop's 'ask' verb has no object.",
-        "safe_water": "APPLICATION §4/§10.5(2): Narrator seat with record-grounded answers or honest 'unknown'; spectator chat is a Phase-1 acceptance path.",
+        "conditions": "Any visitor whose first instinct is a question — the core loop's 'ask' verb has no object inside the scene; the Narrator exists only at the station page outside it.",
+        "safe_water": "APPLICATION §4/§10.5(2): Narrator seat inside the visit with record-grounded answers or honest 'unknown'; spectator chat is a Phase-1 acceptance path. The station-page Narrator (live since 2026-12-27) is the seat — not yet in the room.",
     },
-    "rest_of_sector": {
-        "title": "One movement is the whole battle — the sector is a diorama of a single march",
-        "scene": "Free exploration after the trunk beats",
-        "tile": "sector/* (all but one regiment's path)",
-        "conditions": "Any visitor who finishes the 14 blocked minutes and looks for Sickles, Hood, the 20th Maine, Devil's Den, the Peach Orchard fight.",
-        "safe_water": "APPLICATION §9.1/§9.3(1-2): the full July 2 sector score blocked as data; content, not new engineering.",
+    "rest_of_war": {
+        "title": "One afternoon is the whole war — July 1 and July 3 are not in the build",
+        "scene": "Free exploration after the afternoon's beats",
+        "tile": "sector/* (the July 2 sector only)",
+        "conditions": "Any visitor who finishes the afternoon and looks for yesterday's fight, tomorrow's charge, or the wider battle.",
+        "safe_water": "APPLICATION §9.1: the July 2 sector score is now blocked in full (run 04 refresh — this rock replaces run 01's rest_of_sector, whose ground has been built). July 1 / July 3 are later phases, named absent rather than implied.",
     },
     "stances": {
         "title": "No stances, no orders, no ranks — the visitor can only fly",
         "scene": "Play-the-field (§10.2) / headquarters criterion §9.2(3)",
         "tile": "sector/little-round-top",
         "conditions": "Any visitor who tries to act instead of watch — order-givers and rank-climbers strike it first and hardest.",
-        "safe_water": "APPLICATION §10.5(3): at least one play-the-field rank working end-to-end; headquarters stance with playable branches at decision points.",
+        "safe_water": "APPLICATION §10.5(3): at least one play-the-field rank working end-to-end; headquarters stance with playable branches at decision points. The one director decision (delay Barksdale) is a button on the clock panel — it is not a stance and does not clear this rock.",
     },
 }
 
@@ -175,20 +193,20 @@ def criteria_from_manifest(manifest, probe):
     c = []
     c.append({"id": 1, "criterion": "Reach Little Round Top with Vincent's regiment in 10 min and say why it had to hurry",
               "status": "PARTIAL",
-              "basis": "The movement IS the build and plays end-to-end (probe: blocking %s beats, godot ran=%s). But 'say why' needs the telling — in-app there is only a clock and a beat label; the reason lives in the blocking file's comments and the README, not in the visitor's ear." % (
+              "basis": "The movement IS the build and plays end-to-end (probe: blocking %s beats, godot ran=%s). But 'say why' needs the telling — in the scene there is a clock, a beat label and the orders board; the reason lives in the blocking file's comments, the README, and the station-page Narrator, not in the visitor's ear in-scene." % (
                   probe["blocking"].get("beats"), probe["godot"].get("ran"))})
     c.append({"id": 2, "criterion": "Ask three unanticipated questions in voice; answers right from the record or honestly unknown",
               "status": "NOT TESTABLE" if "narrator" not in present else "TESTABLE",
-              "basis": "No narrator and no voice route in the build (manifest.absent: narrator, voice)."})
+              "basis": "The Narrator answers at the station page (voice + typed, record-grounded, per-visitor canon) but is not inside the scene; criterion 2 asks for asking in the visit, so it remains untestable in-scene (manifest.absent: narrator, voice)."})
     c.append({"id": 3, "criterion": "Take headquarters stance, issue a different order, be shown belief vs truth",
               "status": "NOT TESTABLE" if "stances" not in present else "TESTABLE",
-              "basis": "No stances, orders, or decision points in the build (manifest.absent: stances, decision_points)."})
+              "basis": "No stances, orders, or ranks in the build (manifest.absent: stances). The build's single decision (delay Barksdale, button/key B) is a director action, not a headquarters stance."})
     c.append({"id": 4, "criterion": "Rewind any moment and rewatch from another stance without the battle changing",
               "status": "PARTIAL PASS",
               "basis": "Pause/scrub/replay are built and the blocking is deterministic (same steps every replay). 'Another stance' is only the free camera — stances absent."})
     c.append({"id": 5, "criterion": "Leave able to state one source disagreement and its range",
               "status": "PARTIAL",
-              "basis": "The +/-20-30 min variance is documented in the blocking header and README; in-app surfacing is the beat label only. No narrator/docent to state it in the visit."})
+              "basis": "The +/-20-30 min variance is on the clock label and documented in the blocking header and README; the station-page Narrator can state a disagreement, but nothing in the scene does."})
     return c
 
 
@@ -249,13 +267,17 @@ def write_outputs(results, struck, run_id):
                   "- **Strike (verbatim, %s):**" % hits[0]["persona"], "",
                   "> " + hits[0]["quote"].replace("\n", " "), ""]
     lines += ["## Standing soundings (from the record, not struck this run)", "",
-              "- **Big Round Top reads low.** DEM spot-check 749 ft vs the research "
-              "table's 785–793 ft — point-sampling on a boulder summit (README, "
-              "honest gaps). The buff will find it; it is charted before he does.",
-              "- **The 1863 landscape is absent.** No fences, woodlots, farms, or "
-              "orchard trees — the terrain is the modern park's shape "
-              "(APPLICATION §9.3 step 3). Every persona sees 2026's ground "
-              "wearing 1863's labels.",
+              "- **Big Round Top ground corrected (D2, 2026-12-28).** The ground "
+              "is now the USGS 3DEP 1 m lidar DEM: grid max within 100 m of the "
+              "summit 779 ft vs the research table's 785–793 — the residual is "
+              "the 512x512 grid's, and D2's verdict (FAIL on the pass line's "
+              "letter, referred to the Duet delta pass) stands in "
+              "docs/DUET-R5-DLIST-RESULTS.md.",
+              "- **The 1863 landscape is a first cut.** Fences, woodlots, farms "
+              "and orchards placed from the research report, each feature "
+              "carrying provenance + confidence — not a digitisation of the "
+              "period sheets (Warren/Bachelder). The genre smith's archive "
+              "pass is still owed (docs/GENRE-SMITH-THOR.md).",
               "- **Cheap-seat confabulation (seat rock, run 2026-12-27-01).** The "
               "buff persona, played by the cheap seat, invented the facts it then "
               "scoffed at (a different corps, a different place, a pace computed "
