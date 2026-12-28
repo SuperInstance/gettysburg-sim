@@ -254,3 +254,20 @@ If only three things happen before a human cold visitor sits down, in this order
 1. Run 03 on the shipped look (D1). If a seeing player still cannot find the controls, a human’s afternoon is spent on that alone.
 2. Fix or explain Big Round Top’s ground (D2). It is the one known factual error on the ground the visitor is brought to look at, and C1 asks them to explain that ground.
 3. Put the Narrator into the visit and pass D4’s audit through it. Text first, with a spoken acknowledgement while the seat thinks. Without it, C2 and C5 cannot be attempted at all, and C1’s “why” has no one to teach it.
+
+---
+
+## Addendum (local, 2026-12-28 night cycle — not Duet's text)
+
+Halving item 3, first increment built: the Narrator is in the
+visit — an in-scene panel (lower left, key N) asks the same :8101
+service the station page uses, renders the sourced answer and its
+receipt in-scene, plays the spoken reply, and grows the
+per-visitor canon; the orders board's ASK line no longer points
+out of the scene. Verified by a headless-harness round trip and a
+driven run on the real renderer (cited 3, uncited 0; bridge voice
+spoken; the in-scene visitor's canon 2 → 3 entries). D4 itself —
+the non-builder audit run through the visit — has NOT been run;
+the instrument it runs through now exists. The halving's spoken
+acknowledgement while the seat thinks is named as the next
+refinement in docs/NARRATOR-IN-VISIT.md, not yet built.

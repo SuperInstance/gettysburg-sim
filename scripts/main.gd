@@ -2002,6 +2002,7 @@ func _build_ui() -> void:
 	hint.add_theme_font_size_override("font_size", 12)
 	vbox.add_child(hint)
 	_build_orders_board(layer)
+	layer.add_child(preload("res://scripts/narrator_panel.gd").new())
 	# Orientation caption: one line, bottom centre, only while the
 	# opening flight is showing the visitor how this place works.
 	caption_label = Label.new()
@@ -2067,7 +2068,7 @@ func _build_orders_board(layer: CanvasLayer) -> void:
 	for spec in [["Rise (E)", "rise"], ["Forward (W)", "fwd"], ["Sink (Q)", "sink"], ["Left (A)", "left"], ["Back (S)", "back"], ["Right (D)", "right"]]:
 		pad.add_child(_pad_button(spec[0], spec[1]))
 	var rest := Label.new()
-	rest.text = "TIME — Play/Pause, the scrub line and speed sit on the clock panel (top left).\nDECIDE — before 18:28 you may hold Barksdale's brigade back 2 minutes: the button on the clock panel, or key B. It is written on the record.\nASK — the Narrator answers questions at the station page http://thor.local:8101/talk — he is not inside this scene yet."
+	rest.text = "TIME — Play/Pause, the scrub line and speed sit on the clock panel (top left).\nDECIDE — before 18:28 you may hold Barksdale's brigade back 2 minutes: the button on the clock panel, or key B. It is written on the record.\nASK — the Narrator is in the scene now: the ASK THE NARRATOR panel at lower left (key N). He answers from the record, speaks his reply aloud, and your canon grows with every question. The station page http://thor.local:8101/talk remains his other door."
 	rest.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rest.custom_minimum_size = Vector2(424, 0)
 	rest.add_theme_font_size_override("font_size", 12)
