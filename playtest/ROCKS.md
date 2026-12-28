@@ -75,6 +75,32 @@ cleared rocks stay on the chart, marked cleared-with-conditions.
 | 2026-12-27-02 | random | — (no opinion) | — | 40 actions, no crash |
 | 2026-12-27-02 | Qwen3-Coder-30B (:8001) | — | — | 0 actions: 500 image input not supported |
 | 2026-12-27-02 | Qwen3-VL-30B (:8002) | 0.467 | 0.733 | 24 actions: context exhausted; finding f1 stuck |
+| 2026-12-27-03 | random | — (no opinion) | — | 60 actions, no crash |
+| 2026-12-27-03 | Qwen3-VL-30B (:8002) | 0.68 | 0.33 | 19 actions: context exhausted; no stuck finding; no named control used |
 
 ### R-2 status after run 02 — reshaped, not cleared
 The build now carries nine blocked movements and the player's screen showed Law, Robertson and Ward stepping off — the content R-2 demanded exists. The player never reached any of it (see R-10). R-2's remaining form: *the battle is there and nothing routes a cold player to it.* Cleared only when a cold player, agent or human, actually arrives at a second movement unaided.
+
+### R-10 status after run 03 — dented, not struck
+The fix shipped in `e45ca3b` (orders board with GO TO buttons and a
+hold-to-fly pad, the 24-second orientation flight, the decision moved
+off the strafe key). Run 03 (RUN-2026-12-27-03.md), same instrument,
+same protocol: confusion 0.733 → 0.33, enjoyment 0.467 → 0.68, the
+stuck finding gone (longest no-novelty streak 16 → 0), wait actions
+17 → 0, and the player's own notes changed from "Still no clear way
+to interact" (×5) to "the controls are intuitive". But in 19 actions
+it pressed no key and clicked no named control — every click landed
+on terrain; it flew by capture-and-look alone. The visit now teaches
+its verbs; a cold player firing one unaided is still unproven. That
+is the strike standard, and it has not been met.
+
+### R-11 status after run 03 — standing, reshaped
+The brigade-lines firehose is capped: one freshest line + a count by
+default, key L for the full list (the served text confirms it). But
+total served text per step rose 622 → 1,552 chars, because the new
+orders board is re-served in full at every step — the firehose in a
+better uniform. Sessions still end in memory exhaustion at ~19–24
+actions; the dominant load is now the harness's per-step picture +
+full-UI dump (~18k tokens/turn). Safe water, updated: the board
+collapses to a one-line summary after its first serve — deadband
+discipline applied to the board itself.
