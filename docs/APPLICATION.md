@@ -1359,6 +1359,51 @@ Wan's numbers when Wan has been run and timed, and not before.
 
 **The pipeline's law: the Thor dreams ahead of the visitor, the tape stays truth, and play never waits on a render.**
 
+**Addendum — the first skin, the clean-capture rule, and the
+measured Wan rate (2026-12-28).** The prototype measurement this
+section waited for has landed, twice. The route is Wan2.2-TI2V-5B
+served by the Thor's video-studio (diffusers, port 8210) at
+**1280×704, 121 frames @ 24 fps, 20 steps, seed 1863** — a class
+the October table never measured. Prototype job `dfdf1077e9bf`:
+**1,373 s of compute for 5.04 s of film = 272 s per second of
+film** (load 71 s). Clean re-skin `clean1630a`, same recorded
+parameters verbatim: **1,678 s = 333 s/s**, its step times
+ranging 56–164 s as the fleet loaded and emptied around it. The
+class figure is therefore a **contention band, ~270–335 s/s**,
+not a point: the queue books the band on the tape, and any
+figure above 832×480 in the table remains the October Eden
+figure until a measurement of its own class replaces it.
+
+The prototype also taught the pipeline a rule, the way the
+guardrail predicted. It was skinned from a tape frame that
+carried the record's *furniture* in frame — a feature label and
+its yellow pin — and the film faithfully carried the furniture
+with it: a garbled label remnant at the left edge, and the
+distant figure row, which read as graphics at that range,
+painted as a literal dashed blue stripe. **The tape stays
+truth — so the tape is captured clean.** Skins are now made
+only from a **capture-only scene state** (`--clean-capture` in
+the build): every non-diegetic element absent by construction —
+no feature labels or pins, no farm labels, no HUD — the sim
+pinned at the moment, formations pre-rolled to their scored
+state (deploy is delta-driven; a cold start photographs a
+column still deploying), figures, terrain, landscape and the
+sim's own sun only. The clean re-skin of the Vincent-crest
+16:30 moment (source plate and film in the first-look folder,
+side-by-side note `SKIN-CLEAN-NOTE.md` there) shows the label
+remnant **gone entirely** and the stripe surviving only as the
+model's distance-haze where the line's far end recedes —
+continuous with the men, a δ of the skin, declared as such,
+not contamination of the tape. The capture mode's code rides
+in `scripts/main.gd`'s working tree alongside the dressing
+lane's in-flight edit of the same file and lands with it; the
+working route tonight, for the record, was a self-contained
+runner replicating the studio's own load/run code, after two
+API jobs were wiped by service restarts and one generation was
+unloaded by the studio's new idle-unload watchdog, which
+cannot see unregistered work.
+
+
 ### 10.11 The Holodeck — the iPad station, voice-to-voice, and the inside loop
 
 *Casey's sixth direction of the night (23:16 AKST) sets the
