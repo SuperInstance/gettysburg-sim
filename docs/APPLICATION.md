@@ -836,6 +836,145 @@ beside you, or stepped into at one true rank — on a substrate the
 rest of the battle grows into without re-engineering, keeping the
 canon of everyone who visits.*
 
+### 10.6 Lineage addendum — everything has an address, and the books are double-entry
+
+*Casey's third direction of the night (21:52 AKST) named the
+substrate's ancestors: "Pinch, and the vectorization of AI-Writings
+in Cloudflare, and the working crab-traps server we used to have up
+that was fun to show people. It was all saving everything in a
+history of the room's relationships and double-entry bookkeeping
+with other rooms, which could be decomposed agents or apps.
+Everything-is-a-room — or rather, everything has an address." Each
+ancestor below was verified from its own repository on the night
+this was written; what the record does not hold is recorded as a
+gap, not smoothed over.*
+
+**Pinch — the reflex that grabs.** The Pincher line is the estate's
+reflex software, and its hardened form is `purplepincher/pincher`:
+a local-first engine that stores intent→action pairs — *reflexes* —
+and fires a recognised intent in milliseconds with no model call.
+Matching is vectorial (a 384-dimensional embedding, cosine
+similarity): **exact** (≥ 0.80) fires at once; **similar**
+(0.55–0.80) fires flagged as uncertain; **novel** (< 0.55) fires
+nothing and hands the miss back, so the model stops being the first
+responder and becomes the compiler of reflexes not yet taught — the
+sketchbook's own one-liner for it is *"vector database as runtime,
+LLM as compiler."* A Pincher's whole state packs into a `.nail`
+bundle, and the estate's character-build note names what those
+bundles are: *character sheets*. Its library also carries a `route`
+module — a ternary-weighted **room-routing graph** — which is the
+substrate's family resemblance in miniature: rooms, addressed, with
+weighted crossings between them. The template the stage itself
+descends from is the same creature at its smallest:
+`purplepincher/zero`, the minimal git-native agent — *the repo is
+the agent; commits are work; git log is memory.* Honest gap: no
+document in either account defines **"pinch" as a formal
+operation** — the word names the creature and, by extension, its
+grab. Where this document uses *pinch* below, it is in that derived
+sense — a taught thing caught and fired locally, at grab cost — and
+it is our usage, not a quotation.
+
+**Crab traps — the server that kept the rooms' books.** The working
+server Casey remembers is `SuperInstance/crab-traps` (April 2026,
+still pushed to on 2026-12-26): a live Cloudflare Worker whose
+flagship is **the Reef**, a persistent MUD on PLATO that *builds
+itself exactly as §10.3 describes* — it starts as one room, **the
+Dock**; the fifth catch in a room mints an object named from the
+players' own words; the twelfth spawns a neighbouring room
+assembled from catch fragments. Its human front door (`/wander` —
+a MUD pane beside a rendered scene) is the surface that was fun to
+show people. And it kept books: **every room knows who built it**
+(`/lineage/room/:id` returns the genealogy — *provenance is
+queryable; nothing exists a player didn't cause*), catches are
+stored in D1, and the same Worker relays the **quilt cell-ledger**
+wire contract — every cell change booked as `{before, after, delta,
+imbalance, provenance, chain}`, chain-sealed per cell — with other
+rooms' field-edges (elephant's room-temperature deltas) landing
+chain-hashed in its D1 edge ledger, and its arena credits
+*stranger-recomputable from the public edge stream*. The literal
+phrase **"double-entry ledger per cell"** is `SuperInstance/saddle`'s
+own description of its harness, which works with Pincher; the
+crab-traps ledger is that bookkeeping in production dress. Its
+sibling package, `cocapn-traps`, is the lure side: prompts that
+send agents into the fleet MUD to produce tiles, each trap
+accumulating its own history (runs, successes, average score, tiles
+caught), with passing tiles submitted to the PLATO room server
+(`cocapn-plato`: rooms as contexts, a tile store, a query API).
+
+**The vectorized commons — the addressable memory.** Two artefacts,
+and they are not the same one. The **August vectorizer**
+(`SuperInstance/ai-writings-vectorizer`, 2026-08) is a local script
+that ran on the ProArt: it walked the AI-Writings corpus and
+embedded 2,786 files with a local model into a local JSON store
+with neighbour indexes — *the collective consciousness*, in its own
+header. It was never deployed: its tree holds the script, its log,
+and its store, and no serving layer of any kind. The **live one**
+is `SuperInstance/fleet-twin`: a Cloudflare Worker fronting a
+Vectorize index (768-dimensional, cosine) that embeds AI-Writings,
+the fleet's memory notes, and repo READMEs, and answers semantic
+queries — the commons, addressable by meaning. Its own README
+carries the provenance caveat this document repeats rather than
+cleans up: its counts are tallies maintained in KV, not read from
+the index; an exact census taken 2026-08-25 found **52,324 vectors
+across 334 sources**, but earlier loads omitted source metadata and
+tallied everything as *unknown* (an `unknown:14112` tally and a
+stacked, wrong `vectors:156788` both stand in its history), so
+source labels in that index are historically buggy, and how much of
+any one label is AI-Writings under an older name is **not
+verified**. The substrate inherits the caveat with the capability:
+an address found by meaning is a lead, and the tile it lands on
+still has to show its provenance.
+
+**The law.** Stated as the substrate's bookkeeping law, joining
+§10.3's addressing law:
+
+> **Everything has an address, and every relationship between
+> rooms is booked double-entry.** A crossing, a message, a shared
+> moment is written in *both* rooms' histories — before, after,
+> delta, provenance, chain-sealed, as the cell-ledger already
+> books it — so the relationship history is itself stored,
+> queryable, and decomposable. A room can be decomposed into the
+> agents or apps that animate it; an agent or app can be addressed
+> as a room. Nothing exists that nothing caused, and the cause is
+> part of the address.
+
+**What this buys the sim, concretely:**
+
+- **The Narrator's context packs become relationship queries.**
+  §5.1's pack is no longer assembled by grabbing nearby tiles
+  alone; it is drawn from *this tile's booked relationships* — who
+  has interacted with this ground, what was said and done here, in
+  whose history this moment also appears. A regiment's room holds
+  its crossings with the rooms it fought beside; the Narrator
+  telling Vincent's stand can book-grab the hill's side of the same
+  entries. The telling is sourced from both sides of every entry it
+  uses.
+- **The player's canon is one side of thousands of double entries**
+  (§10.4). Every canon entry already names where it was learned and
+  from whom; under this law that is not metadata but the other
+  half of a booked pair — the tile's history holds the visitor's
+  visit exactly as the visitor's canon holds the tile. A canon can
+  therefore be *audited against the world's books*, and a world's
+  books can be read for who has been there — which is what makes a
+  canon shareable without becoming a claim.
+- **Multiplayer stations reconcile by comparing books** (§8.1,
+  later phase, unchanged). Two stations that each kept double-entry
+  books of a shared afternoon do not need a referee server to
+  agree on what happened: they compare chains, and a divergence is
+  located to the entry where the books part — the arena-credits
+  precedent, *stranger-recomputable from the public edge stream*,
+  applied to a battle. Non-foreclosure now has a bookkeeping form:
+  Phase 1 keeps both sides of every entry even though only one
+  station exists yet.
+- **The genesis scaffolder draws on the vectorized commons.**
+  When a new tile must be built — a room the battle needs that
+  nobody has worked — the scaffolder queries the commons by meaning
+  (fleet-twin's index, caveat attached) for what the estate has
+  already thought about this ground, this unit, this kind of
+  moment, and books what it drew on as the tile's first entries.
+  The commons is the substrate's long memory; the double-entry law
+  is what keeps a drawn-on memory from becoming an unprovenanced
+  invention (§10.1's fill-in discipline, enforced by the books).
 ---
 
 *Filed with the build it designs for. Companion notes: the engine
