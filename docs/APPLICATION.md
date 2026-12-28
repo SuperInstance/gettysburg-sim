@@ -1121,6 +1121,64 @@ record's edge:
   engagement rises while canon growth stalls is not a success to
   keep; it is capture to revert, and its booking must say so.
 
+### 10.9 The placement rule — heavy math on the Thor, tiles on the stations
+
+*Casey's sixth direction of the night (22:28 AKST) placed the
+computation: "A lot of the technology was designed and working on
+systems that aren't a Thor — so we can do cool things here. And as
+you build the system, the rendering on the ProArt side gets easier
+and easier, as it gets higher-level tiles to work with instead of
+the actual inference-style math that Thor is needed for." Stated
+as the substrate's placement rule:*
+
+**Heavy math lives on the Thor.** Generation, inference,
+distillation, splat training, diffusion skins — the work that
+needs the big GPU and the unified memory happens where that metal
+is. It happens *once*, and its results are crystallised into
+tiles (§10.3): addressed, referenced, already-computed artefacts
+that carry their provenance with them. The Thor is the
+substrate's furnace; what leaves it is finished goods, not raw
+computation owed.
+
+**Stations render tiles, not math.** The ProArt (RTX 4050), the
+iPad, the glasses receive high-level tiles and compose a view
+from them. Rendering a station's view is composition and
+playback, not inference — a station never re-derives what a tile
+already knows. The higher the tile — the more worked and
+crystallised — the lighter the station's job: this is Put-Away
+Computing (§10.3, §10.6) as a placement law. *Computation
+migrates to the Thor at build time, so that grab-time everywhere
+else approaches free.*
+
+**The gradient is the growth.** Placement is not a fixed split; it
+is a slope every sector travels. A young sector is fluid and
+Thor-heavy — generation, procedural fill-in (§10.1), and Narrator
+packs are computed live, at Thor prices, because nothing about it
+has settled yet. A worked sector crystallises: its tiles rise,
+its references multiply, and its stations lighten. The same
+sector literally gets cheaper to show the more it is played.
+This is §10.8's build loop expressed as placement — the loop
+nudges the build; the placement rule is where the nudged build
+*pays*, in station-weight shed.
+
+**Corollary — no second-class stations.** When LAN multiplayer
+arrives (§8.1, later phase), stations join by *receiving tiles*,
+so a weak station is a thin client over the same record, never a
+second-class citizen: it sees the same battle, booked the same
+way (§10.6), at the fidelity its hands can hold. This is the Aura
+thin-client pattern (§8.2) generalised from the glasses to every
+station — the record is central, the math is central, and only
+the view is local.
+
+**Honest bound.** None of this repeals measurement. Splat counts,
+tile sizes, and station frame rates are measured per box, or the
+rule is a slogan: the Thor splat benchmark is the first such
+number owed, and each station's real frame rate joins it as the
+stations come online. And the rule assigns blame in advance — *a
+tile that arrives too heavy for its station is a design bug, not
+the station's fault.* The fix for a heavy tile is a higher tile,
+built on the Thor; it is never a demand that the station grow
+stronger.
 ---
 
 *Filed with the build it designs for. Companion notes: the engine
