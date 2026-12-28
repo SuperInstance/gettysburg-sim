@@ -975,6 +975,76 @@ still has to show its provenance.
   The commons is the substrate's long memory; the double-entry law
   is what keeps a drawn-on memory from becoming an unprovenanced
   invention (§10.1's fill-in discipline, enforced by the books).
+### 10.7 The tutor principle — the goal is iteration, in the player's own style
+
+*Casey's fourth direction of the night (22:03 AKST) named what the
+whole design is for: "This is a good public-domain game because the
+goal is to simply iterate, in the style the person grows into, on a
+known topic that we can play with — the information known — to
+individualize like a perfect tutor." Stated here as the design's
+goal, it governs everything above it; a mechanic in §§1–10.6 that
+cannot say how it serves this principle is decoration.*
+
+**Public domain is a design asset, not a licensing footnote.** The
+battle, the Official Records, the period maps and surveys, and the
+memoirs the dataset is built from are public domain — the record
+belongs to everyone. So the game can be open and forkable (the sim
+itself ships MIT), its corpus quoted, rearranged, and played with
+without permission friction, and anyone may re-iterate it in a
+style of their own. The dataset being a commons is what makes the
+rest of this section possible: iteration with no gatekeeper, on
+material nobody has to license to learn from.
+
+**The goal is iteration, not victory.** There is no win state, no
+final score, no house way to have visited Gettysburg. The goal is
+to iterate — replay, re-enter, re-ask — in the style the individual
+player grows into. Style is an observable the system respects, not
+a deviation it corrects: how a visitor moves, what they linger on,
+what they ask, which ranks they take. The canon (§10.4) is that
+style's record, and the telling adapts to it rather than grading
+the visitor against a house style. A visitor who spends three
+visits inside one battery's afternoon has not played worse than one
+who walked the whole field once; they hold a different canon, and
+the application serves both.
+
+**A known topic, known information.** The tutor works because the
+territory is fully mapped before the teaching starts. Play happens
+*inside* known information: the record bounds what can be taught,
+every claim in it is checkable, and what the record does not hold
+is labelled unknown (§10.1's dataset rule) rather than papered
+over. That bound is what makes the iteration honest — a visitor's
+tenth pass deepens against the same fixed record as their first,
+so growth is growth against the territory, not against a model
+improvising a fresh one each session. Generative drift is the
+failure this rules out by construction.
+
+**The perfect tutor, mechanised.** A good tutor teaches at the edge
+of what the student already holds, and the canon makes that edge a
+data structure:
+
+- **Offers are pitched just past the canon.** Fill-in deepens, and
+  the Narrator aims, at ground adjacent to what this visitor
+  demonstrably knows — known enough to grasp, new enough to grow.
+  What the canon holds grabbed-and-known is never re-taught
+  (§10.4), and nothing is offered so far past the edge that it
+  arrives as noise.
+- **The canon's gaps are diagnosable from its shape** — whole
+  sectors never visited, ranks never taken, questions never asked.
+  The Narrator may offer exactly those, as *invitations, never
+  assignments*; a declined offer is booked like any other entry
+  (§10.6) and is not nagged back.
+- **Progress is canon growth**, measured in the canon's own terms:
+  breadth (how much of the field it touches), depth (how far down
+  the tile tree it reaches), and connection (the double entries
+  between things the visitor knows). Not score, not a completion
+  percentage — a canon is never finished, only grown.
+
+**Phase 1 consequence, one line:** *the July-2 application's
+success criteria (§9.2, §10.5) include a tutor criterion — a
+returning visitor's second session must visibly differ from their
+first because their canon grew: new depth at the canon's edges,
+offers the first session could not have made, and no re-teaching of
+the grabbed-and-known — or the tutor claim is unproven.*
 ---
 
 *Filed with the build it designs for. Companion notes: the engine
