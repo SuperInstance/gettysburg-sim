@@ -66,6 +66,11 @@ var orient_t := 0.0
 var orient_from := Vector3.ZERO
 var fly_flags := {}              # flight-pad verb -> held (set by on-screen buttons)
 var full_lines := false          # R-11 quiet HUD: key L toggles every brigade line
+var board_full_box: VBoxContainer = null  # the orders board, full serve
+var board_line_btn: Button = null         # the orders board, collapsed to one line
+var board_expanded := true       # R-11 (run 04): full board serves first, then one line
+var controls_fired := {}         # named control -> times fired (the game's own log)
+var tile_rooms: Array = []       # data/tiles.json rooms (playtester state hook)
 
 var benchmark := false
 var screenshot_mode := false
@@ -177,6 +182,7 @@ func _ready() -> void:
 	_build_camera()
 	if not clean_capture:
 		_build_ui()
+	_register_playtester_state()
 	if clean_mode:
 		_apply_clean()
 	if shot_mode:
@@ -213,6 +219,7 @@ func _load_tiles() -> void:
 		return
 	var tiles: Dictionary = JSON.parse_string(f.get_as_text())
 	var rooms: Array = tiles.get("rooms", [])
+	tile_rooms = rooms
 	var urooms: Array = tiles.get("units", [])
 	print("Tiles loaded: %d rooms, %d unit rooms, leaf %.0f m (docs/TILES.md)" % [rooms.size(), urooms.size(), float(tiles["tile_scheme"]["leaf_size_m"])])
 	# Checkable discipline: every unit room named in a blocking header
@@ -1951,12 +1958,14 @@ func _build_ui() -> void:
 	play_button = Button.new()
 	play_button.text = "Pause"
 	play_button.pressed.connect(func() -> void:
+		_note_control("pause_play")
 		playing = not playing
 		play_button.text = "Play" if not playing else "Pause")
 	row.add_child(play_button)
 	var replay := Button.new()
 	replay.text = "Replay"
 	replay.pressed.connect(func() -> void:
+		_note_control("replay")
 		sim_minutes = WINDOW_START
 		for u in units:
 			u["deploy"] = 0.0
@@ -1969,6 +1978,7 @@ func _build_ui() -> void:
 		speed.add_item(s)
 	speed.selected = 2
 	speed.item_selected.connect(func(idx: int) -> void:
+		_note_control("speed")
 		speed_mult = [1.0, 10.0, 30.0, 60.0, 240.0][idx])
 	row.add_child(speed)
 	scrub = HSlider.new()
@@ -1977,11 +1987,14 @@ func _build_ui() -> void:
 	scrub.custom_minimum_size = Vector2(430, 0)
 	scrub.value_changed.connect(func(v: float) -> void:
 		if absf(v - sim_minutes) > 0.05:
+			_note_control("scrub")
 			sim_minutes = v)
 	vbox.add_child(scrub)
 	agency_button = Button.new()
 	agency_button.text = "Delay Barksdale 2 min (director action)"
-	agency_button.pressed.connect(_apply_agency_delay)
+	agency_button.pressed.connect(func() -> void:
+		_note_control("decision_button")
+		_apply_agency_delay())
 	vbox.add_child(agency_button)
 	agency_label = Label.new()
 	agency_label.text = "Agency: one decision — delay Barksdale's step-off by 2 minutes (key B), before 18:28. Logged on the tape as a director action."
@@ -2034,8 +2047,22 @@ func _build_orders_board(layer: CanvasLayer) -> void:
 	card.offset_top = 12
 	card.offset_bottom = 12
 	layer.add_child(card)
+	var wrap := VBoxContainer.new()
+	card.add_child(wrap)
 	var v := VBoxContainer.new()
-	card.add_child(v)
+	wrap.add_child(v)
+	board_full_box = v
+	# R-11 (run 04): after its first serve the board folds to this one
+	# line; the full board stays one click (or key H) away.
+	board_line_btn = Button.new()
+	board_line_btn.text = "ORDERS — click field to fly · WASD/QE/wheel · clock panel: time + decision · full board: H / click"
+	board_line_btn.add_theme_font_size_override("font_size", 12)
+	board_line_btn.focus_mode = Control.FOCUS_NONE
+	board_line_btn.visible = false
+	board_line_btn.pressed.connect(func() -> void:
+		_note_control("board_open")
+		_set_board(true))
+	wrap.add_child(board_line_btn)
 	var title := Label.new()
 	title.text = "HEADQUARTERS — ORDERS BOARD"
 	title.add_theme_font_size_override("font_size", 16)
@@ -2068,7 +2095,7 @@ func _build_orders_board(layer: CanvasLayer) -> void:
 	for spec in [["Rise (E)", "rise"], ["Forward (W)", "fwd"], ["Sink (Q)", "sink"], ["Left (A)", "left"], ["Back (S)", "back"], ["Right (D)", "right"]]:
 		pad.add_child(_pad_button(spec[0], spec[1]))
 	var rest := Label.new()
-	rest.text = "TIME — Play/Pause, the scrub line and speed sit on the clock panel (top left).\nDECIDE — before 18:28 you may hold Barksdale's brigade back 2 minutes: the button on the clock panel, or key B. It is written on the record.\nASK — the Narrator is in the scene now: the ASK THE NARRATOR panel at lower left (key N). He answers from the record, speaks his reply aloud, and your canon grows with every question. The station page http://thor.local:8101/talk remains his other door."
+	rest.text = "TIME — Play/Pause, the scrub line and speed sit on the clock panel (top left).\nDECIDE — before 18:28 you may hold Barksdale's brigade back 2 minutes: the button on the clock panel, or key B. It is written on the record.\nASK — the Narrator is in the scene now: the ASK THE NARRATOR panel at lower left (key N). He answers from the record, speaks his reply aloud, and your canon grows with every question. The station page http://thor.local:8101/talk remains his other door.\nBOARD — once you take the reins this board folds to one line; key H (or clicking the line) brings it back."
 	rest.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rest.custom_minimum_size = Vector2(424, 0)
 	rest.add_theme_font_size_override("font_size", 12)
@@ -2080,7 +2107,9 @@ func _pad_button(text: String, verb: String) -> Button:
 	b.text = text
 	b.custom_minimum_size = Vector2(136, 34)
 	b.focus_mode = Control.FOCUS_NONE
-	b.button_down.connect(func() -> void: fly_flags[verb] = true)
+	b.button_down.connect(func() -> void:
+		_note_control("pad:" + verb)
+		fly_flags[verb] = true)
 	b.button_up.connect(func() -> void: fly_flags[verb] = false)
 	return b
 
@@ -2088,6 +2117,7 @@ func _pad_button(text: String, verb: String) -> Button:
 ## One click and the visitor is somewhere that matters — the flight
 ## taught by arrival, before any key is learned.
 func _fly_to(place: String) -> void:
+	_note_control("goto:" + place)
 	var target := Vector3.ZERO
 	match place:
 		"Little Round Top":
@@ -2230,6 +2260,10 @@ func _start_orientation() -> void:
 
 func _end_orientation() -> void:
 	orient_active = false
+	# R-11 (run 04): the full board has had its first serve by the time
+	# the reins hand over — fold it to its one line.
+	if not benchmark:
+		_set_board(false)
 	caption_label.visible = false
 	var basis := camera.transform.basis
 	cam_yaw = basis.get_euler().y
@@ -2415,10 +2449,102 @@ func _unhandled_input(event: InputEvent) -> void:
 	# key with flying sideways, so a first-minute strafe would have
 	# fired the irreversible director action by accident.
 	if event is InputEventKey and event.pressed and event.keycode == KEY_B and not benchmark:
+		_note_control("key:B")
 		_apply_agency_delay()
 	if event is InputEventKey and event.pressed and event.keycode == KEY_L and not benchmark:
+		_note_control("key:L")
 		full_lines = not full_lines
+	if event is InputEventKey and event.pressed and event.keycode == KEY_H and not benchmark:
+		_note_control("key:H")
+		_set_board(not board_expanded)
+	if event is InputEventKey and event.pressed and not event.echo and not benchmark and event.keycode in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_Q, KEY_E]:
+		_note_control("key:" + OS.get_keycode_string(event.keycode))
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		cam_yaw -= event.relative.x * 0.0022
 		cam_pitch = clampf(cam_pitch - event.relative.y * 0.0022, -1.4, 1.4)
 		camera.rotation = Vector3(cam_pitch, cam_yaw, 0.0)
+
+
+# ------------------------------------------------- board fold + control log
+
+## The board's two serves (R-11, run 04): full at first, one line
+## after the handover; H or a click on the line brings the full board
+## back. The screen a playtester reads each step carries the board's
+## text, so the fold is the served-text fix as well as a calmer HUD.
+func _set_board(expanded: bool) -> void:
+	board_expanded = expanded
+	if board_full_box != null:
+		board_full_box.visible = expanded
+	if board_line_btn != null:
+		board_line_btn.visible = not expanded
+
+
+## Every named control the visitor can fire notes itself here, so a
+## playtest run's log can say what actually fired — the ground truth
+## behind the R-10 strike standard (a cold player fires a named
+## control unaided).
+func _note_control(control_name: String) -> void:
+	controls_fired[control_name] = int(controls_fired.get(control_name, 0)) + 1
+
+
+# ------------------------------------------------- playtester state hook
+
+## Hidden state for the playtester addon (its state() contract: "for
+## you and the report — the agent never sees it"). Registered only
+## when the Playtester autoload is present (playtest trial copies);
+## in the shipped build this is a no-op. It puts the camera's
+## position, tile address and the fired-controls log into the run's
+## record, so arrival at Little Round Top is evidenced in the log —
+## position and address — not inferred from a picture.
+func _register_playtester_state() -> void:
+	var pt := get_node_or_null("/root/Playtester")
+	if pt != null and pt.has_method("state"):
+		pt.call("state", _playtester_state)
+
+
+## The camera's quadtree tile address — the same computation as
+## tools/build_tiles.py tile_path(), over world coordinates.
+func _tile_address(p: Vector3) -> String:
+	var x := p.x + size_x * 0.5
+	var z := p.z + size_z * 0.5
+	var side := maxf(size_x, size_z)
+	var digits := ""
+	var x0 := 0.0
+	var z0 := 0.0
+	var s := side
+	for i in 5:
+		s /= 2.0
+		var east := x >= x0 + s
+		var south := z >= z0 + s
+		digits += str((2 if south else 0) + (1 if east else 0))
+		if east:
+			x0 += s
+		if south:
+			z0 += s
+	return "gb/q" + digits
+
+
+func _playtester_state() -> Dictionary:
+	var lrt := latlon_to_world(39.7920, -77.2364)
+	var dist := Vector2(camera.position.x - lrt.x, camera.position.z - lrt.z).length()
+	var tile := _tile_address(camera.position)
+	var ll := world_to_latlon(camera.position)
+	var nearest := ""
+	var nearest_d := 1.0e9
+	for r in tile_rooms:
+		var rp := latlon_to_world(float(r["lat"]), float(r["lon"]))
+		var d := Vector2(camera.position.x - rp.x, camera.position.z - rp.z).length()
+		if d < nearest_d:
+			nearest_d = d
+			nearest = str(r["address"])
+	return {
+		"cam": [snappedf(camera.position.x, 0.1), snappedf(camera.position.y, 0.1), snappedf(camera.position.z, 0.1)],
+		"cam_latlon": [snappedf(ll.x, 5), snappedf(ll.y, 5)],
+		"cam_tile": tile,
+		"dist_lrt_m": snappedf(dist, 0.1),
+		"at_lrt": dist <= 500.0 or tile == "gb/q21212",
+		"nearest_room": nearest,
+		"clock": _clock_str(sim_minutes),
+		"board": "full" if board_expanded else "one-line",
+		"controls_fired": controls_fired.duplicate(),
+	}

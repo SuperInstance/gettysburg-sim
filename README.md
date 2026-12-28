@@ -158,7 +158,11 @@ DISPLAY=:1 ~/godot/Godot_v4.4.1-stable_linux.arm64 --path .
 Click the scene to capture the mouse; WASD/QE fly, Shift fast, Esc
 releases. The panel carries Pause, Replay, a time scrubber
 (15:55–19:45), speed from 1× to 240×, and the agency button
-(**Delay Barksdale 2 min**, key B, live until 18:28). Headless
+(**Delay Barksdale 2 min**, key B, live until 18:28). The headquarters
+orders board (top right) lists every verb and carries GO TO buttons
+and a hold-to-fly pad; once you take the reins it folds to a one-line
+summary — key H (or clicking the line) brings the full board back.
+Headless
 measurements: `-- --benchmark` (frame rate) and `-- --agency-ab`
 (writes `tape/branch_ab.jsonl`).
 
