@@ -1,0 +1,5 @@
+data/*.tif
+*.hgt
+*.hgt.gz
+.godot/
+dem_fetch.log

@@ -1,0 +1,26 @@
+# PUPPET-SCRIPT BLOCKING — Vincent's brigade, lead regiment, to Little Round Top
+# Battle of Gettysburg, 2 July 1863. One line = one beat of the play.
+# The scene is these lines; re-perform it with a different cast and the
+# blocking still holds. (Mechanic stolen from the SCUMM line's puppet.js,
+# via synergy NOTES/2026-12-27-scumm-line.md.)
+#
+# Movement source: research report timeline (gettysburg-simulation-research):
+# Warren finds Little Round Top held only by signalmen ~15:30-16:00;
+# Vincent's brigade reaches the hill ~16:15-16:30, ~10 minutes ahead of the
+# Confederates; Hood attacks ~16:00. Report times carry +-20-30 min source
+# variance; the clock below is the report's central reading, not gospel.
+# Formation strength: one regiment, ~500 figures instanced (Vincent's
+# brigade fielded ~1,300 in four regiments; a regiment is the actor here).
+# Implied pace over the blocked path is computed and printed by the sim;
+# the period double-quick is 151 yd/min (research report S4).
+#
+# Verbs: ENTER (place at lat/lon, in column), MOVE (march to lat/lon),
+# FACE (turn formation front to compass azimuth), HALT (stop; with FORM LINE
+# deploy from column of fours into two-rank line of battle).
+
+16:16 ENTER 39.8008 -77.2298 COLUMN FACE 180   # Taneytown Road, NE of Little Round Top — Warren's diversion
+16:19 MOVE  39.7970 -77.2330                    # west, crossing the Wheatfield Road line
+16:23 MOVE  39.7928 -77.2352                    # the saddle south of the hill, turning up the slope
+16:26 MOVE  39.7898 -77.2362 FORM LINE          # climb the southern slope, deploying as they come
+16:28 FACE  225                                 # front to the southwest, toward Big Round Top
+16:30 HALT  39.7883 -77.2364 FORM LINE          # southern crest of Little Round Top — the line stands
