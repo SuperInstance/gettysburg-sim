@@ -38,6 +38,20 @@ var sim_minutes := WINDOW_START
 var playing := true
 var speed_mult := 30.0
 
+# Agency (docs/AGENCY.md): one real decision point. The visitor may
+# delay Barksdale's brigade — the afternoon's hinge — by two minutes,
+# before its 18:28 step-off. The delay is a director action: it shifts
+# the unit's beats, is logged on the tape, and both branches are
+# measured in tape/branch_ab.jsonl (godot -- --agency-ab).
+const AGENCY_UNIT := "barksdale"
+const AGENCY_DELAY_MIN := 2.0
+var agency_state := "pending"   # pending | delayed | historical
+var agency_button: Button
+var agency_label: Label
+var tape: FileAccess = null
+var beat_fired := {}            # slug -> beats already recorded this pass
+var ab_mode := false
+
 var clock_label: Label
 var line_label: Label
 var fps_label: Label
@@ -55,6 +69,7 @@ var bench_centre := Vector3.ZERO
 func _ready() -> void:
 	benchmark = "--benchmark" in OS.get_cmdline_user_args()
 	screenshot_mode = "--screenshot" in OS.get_cmdline_user_args()
+	ab_mode = "--agency-ab" in OS.get_cmdline_user_args()
 	_load_data()
 	_load_tiles()
 	_build_terrain()
@@ -62,10 +77,16 @@ func _ready() -> void:
 	_build_sky_and_sun()
 	_make_figure_mesh()
 	_load_score()
+	if ab_mode:
+		_run_agency_ab()
+		get_tree().quit()
+		return
 	_build_landscape()
 	_build_guns()
 	_build_camera()
 	_build_ui()
+	if not benchmark and not screenshot_mode:
+		_open_tape()
 	if benchmark:
 		_setup_benchmark()
 	print("RENDERER video adapter: ", RenderingServer.get_video_adapter_name(), " | API: ", RenderingServer.get_video_adapter_api_version())
@@ -111,6 +132,23 @@ func latlon_to_world(lat: float, lon: float) -> Vector3:
 	var x := (lon - float(meta["lon_min"])) * float(meta["m_per_deg_lon"]) - size_x * 0.5
 	var z := (float(meta["lat_max"]) - lat) * float(meta["m_per_deg_lat"]) - size_z * 0.5
 	return Vector3(x, ground_height(x, z), z)
+
+
+func world_to_latlon(p: Vector3) -> Vector2:
+	var lat := float(meta["lat_max"]) - (p.z + size_z * 0.5) / float(meta["m_per_deg_lat"])
+	var lon := float(meta["lon_min"]) + (p.x + size_x * 0.5) / float(meta["m_per_deg_lon"])
+	return Vector2(lat, lon)
+
+
+func _clock_str(t: float) -> String:
+	return "%02d:%02d" % [int(t) / 60, int(t) % 60]
+
+
+func _unit_by_slug(slug: String) -> Dictionary:
+	for u in units:
+		if str(u["slug"]) == slug:
+			return u
+	return {}
 
 
 func ground_height(x: float, z: float) -> float:
@@ -907,6 +945,151 @@ func _build_guns() -> void:
 	print("Guns placed: %d pieces in %d batteries (data/guns.json; Napoleon-class model for every battery — substitution on the record in guns.json)" % [xforms.size(), batteries.size()])
 
 
+# ------------------------------------------------------------------ agency
+
+func _open_tape() -> void:
+	var path := "user://tape.jsonl"
+	if FileAccess.file_exists(path):
+		tape = FileAccess.open(path, FileAccess.READ_WRITE)
+		if tape:
+			tape.seek_end()
+	else:
+		tape = FileAccess.open(path, FileAccess.WRITE)
+	_tape({"type": "session_start", "score": "july2-afternoon", "agency_unit": AGENCY_UNIT, "delay_min": AGENCY_DELAY_MIN, "branch": "historical"})
+
+
+func _tape(rec: Dictionary) -> void:
+	if tape == null:
+		return
+	tape.store_line(JSON.stringify(rec))
+	tape.flush()
+
+
+func _tape_beats() -> void:
+	if tape == null:
+		return
+	for u in units:
+		var slug := str(u["slug"])
+		var idx := 0
+		for kf in u["keyframes"]:
+			if sim_minutes >= float(kf["t"]):
+				idx += 1
+		var fired := int(beat_fired.get(slug, 0))
+		if idx > fired:
+			for i in range(fired, idx):
+				var kf: Dictionary = u["keyframes"][i]
+				_tape({"type": "beat", "unit": slug, "clock": _clock_str(float(kf["t"])), "verb": str(kf["verb"]), "tile": str(kf["tile"]), "branch": "delayed+2" if agency_state == "delayed" else "historical"})
+		beat_fired[slug] = idx
+
+
+func _agency_window_check() -> void:
+	if agency_state != "pending":
+		return
+	var u := _unit_by_slug(AGENCY_UNIT)
+	if u.is_empty():
+		return
+	if sim_minutes >= float(u["keyframes"][0]["t"]):
+		agency_state = "historical"
+		_tape({"type": "director_action", "action": "WINDOW_PASSED", "unit": AGENCY_UNIT, "at_clock": _clock_str(sim_minutes), "branch": "historical"})
+		if agency_button:
+			agency_button.disabled = true
+		if agency_label:
+			agency_label.text = "Agency: the window passed at 18:28 — this performance runs the historical branch."
+
+
+func _apply_agency_delay() -> void:
+	if agency_state != "pending" or benchmark:
+		return
+	var u := _unit_by_slug(AGENCY_UNIT)
+	if u.is_empty():
+		return
+	if sim_minutes >= float(u["keyframes"][0]["t"]):
+		return
+	for kf in u["keyframes"]:
+		kf["t"] = float(kf["t"]) + AGENCY_DELAY_MIN
+	for bl in u["lines"]:
+		bl["t"] = float(bl["t"]) + AGENCY_DELAY_MIN
+	agency_state = "delayed"
+	_tape({"type": "director_action", "action": "DELAY", "unit": AGENCY_UNIT, "minutes": AGENCY_DELAY_MIN, "at_clock": _clock_str(sim_minutes), "branch": "delayed+2"})
+	if agency_button:
+		agency_button.disabled = true
+	if agency_label:
+		agency_label.text = "Agency: Barksdale delayed +2 min — a director action, on the tape. Watch the Peach Orchard at 18:48: he is not there."
+
+
+func _reset_agency() -> void:
+	# Replay = a fresh performance: an applied delay is taken back and
+	# the decision is live again. The tape keeps both facts.
+	if agency_state == "delayed":
+		var u := _unit_by_slug(AGENCY_UNIT)
+		if not u.is_empty():
+			for kf in u["keyframes"]:
+				kf["t"] = float(kf["t"]) - AGENCY_DELAY_MIN
+			for bl in u["lines"]:
+				bl["t"] = float(bl["t"]) - AGENCY_DELAY_MIN
+	if agency_state != "pending":
+		agency_state = "pending"
+		if agency_button:
+			agency_button.disabled = false
+		if agency_label:
+			agency_label.text = "Agency: one decision — delay Barksdale's step-off by 2 minutes (key D), before 18:28. Logged on the tape as a director action."
+	beat_fired.clear()
+	_tape({"type": "replay", "agency_reset": true})
+
+
+func _run_agency_ab() -> void:
+	# Measure both branches of the agency decision against the score's
+	# own maths and write the record to tape/branch_ab.jsonl. Both
+	# branches' full beat tables are recorded, not just the metrics.
+	var u := _unit_by_slug(AGENCY_UNIT)
+	if u.is_empty():
+		print("AGENCY-AB: unit not found")
+		return
+	var bigelow := Vector3.ZERO
+	var gdata: Dictionary = JSON.parse_string(FileAccess.open("res://data/guns.json", FileAccess.READ).get_as_text())
+	for bat in gdata.get("batteries", []):
+		if str(bat.get("id", "")) == "bigelow-9ma":
+			bigelow = latlon_to_world(float(bat["at"][0]), float(bat["at"][1]))
+	var road_lon := -77.2452   # Emmitsburg Road at the Peach Orchard latitude (data/landscape_1863.json)
+	var da := DirAccess.open("res://")
+	if da and not da.dir_exists("tape"):
+		da.make_dir("tape")
+	var out := FileAccess.open("res://tape/branch_ab.jsonl", FileAccess.WRITE)
+	out.store_line(JSON.stringify({"type": "ab_header", "unit": AGENCY_UNIT, "delay_min": AGENCY_DELAY_MIN, "method": "positions from the score's own _formation_state interpolation; distances in metres on the DEM; road crossing = first sample (0.05 min steps) at or east of the Emmitsburg Road line at the Peach Orchard latitude, lon -77.2452 (data/landscape_1863.json); sun from the sim's own solar maths"}))
+	for branch in [{"name": "historical", "offset": 0.0}, {"name": "delayed+2", "offset": AGENCY_DELAY_MIN}]:
+		var off := float(branch["offset"])
+		var kfs: Array = []
+		for kf in u["keyframes"]:
+			var c: Dictionary = (kf as Dictionary).duplicate()
+			c["t"] = float(kf["t"]) + off
+			kfs.append(c)
+		for c in kfs:
+			var ll := world_to_latlon(c["pos"])
+			out.store_line(JSON.stringify({"type": "beat", "branch": branch["name"], "clock": _clock_str(float(c["t"])), "verb": str(c["verb"]), "lat": snappedf(ll.x, 0.0001), "lon": snappedf(ll.y, 0.0001), "tile": str(c["tile"])}))
+		var m := {"type": "ab_metrics", "branch": branch["name"], "offset_min": off}
+		for tc in [18.0 * 60.0 + 48.0, 19.0 * 60.0, 19.0 * 60.0 + 12.0, 19.0 * 60.0 + 28.0]:
+			var st := _formation_state(kfs, tc)
+			var ll2 := world_to_latlon(st["pos"])
+			var key := _clock_str(tc).replace(":", "")
+			m["pos_" + key] = [snappedf(ll2.x, 0.0001), snappedf(ll2.y, 0.0001)]
+			m["dist_to_bigelow_m_" + key] = int(Vector2((st["pos"] as Vector3).x - bigelow.x, (st["pos"] as Vector3).z - bigelow.z).length())
+		var tcross := -1.0
+		var t := float(kfs[0]["t"])
+		while t <= float(kfs[kfs.size() - 1]["t"]):
+			var st2 := _formation_state(kfs, t)
+			if world_to_latlon(st2["pos"]).y >= road_lon:
+				tcross = t
+				break
+			t += 0.05
+		m["emmitsburg_road_crossing"] = _clock_str(tcross) if tcross > 0.0 else "not crossed"
+		m["sun_elev_at_orchard_beat_deg"] = snappedf(sun_elevation_deg(18.0 * 60.0 + 48.0 + off), 0.01)
+		m["sun_elev_at_final_halt_deg"] = snappedf(sun_elevation_deg(19.0 * 60.0 + 40.0 + off), 0.01)
+		out.store_line(JSON.stringify(m))
+		print("AGENCY-AB ", JSON.stringify(m))
+	out.close()
+	print("AGENCY-AB record written: res://tape/branch_ab.jsonl")
+
+
 # ------------------------------------------------------------------ stage
 
 func _build_camera() -> void:
@@ -957,6 +1140,7 @@ func _build_ui() -> void:
 		sim_minutes = WINDOW_START
 		for u in units:
 			u["deploy"] = 0.0
+		_reset_agency()
 		playing = true
 		play_button.text = "Pause")
 	row.add_child(replay)
@@ -975,6 +1159,16 @@ func _build_ui() -> void:
 		if absf(v - sim_minutes) > 0.05:
 			sim_minutes = v)
 	vbox.add_child(scrub)
+	agency_button = Button.new()
+	agency_button.text = "Delay Barksdale 2 min (director action)"
+	agency_button.pressed.connect(_apply_agency_delay)
+	vbox.add_child(agency_button)
+	agency_label = Label.new()
+	agency_label.text = "Agency: one decision — delay Barksdale's step-off by 2 minutes (key D), before 18:28. Logged on the tape as a director action."
+	agency_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	agency_label.custom_minimum_size = Vector2(430, 0)
+	agency_label.add_theme_font_size_override("font_size", 11)
+	vbox.add_child(agency_label)
 	line_label = Label.new()
 	line_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line_label.custom_minimum_size = Vector2(430, 0)
@@ -1048,6 +1242,8 @@ func _process(delta: float) -> void:
 	_update_units(delta)
 	_update_sun()
 	_update_camera(delta)
+	_tape_beats()
+	_agency_window_check()
 	# UI
 	var hh := int(sim_minutes) / 60
 	var mm2 := int(sim_minutes) % 60
@@ -1083,6 +1279,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			cam_speed /= 1.2
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	if event is InputEventKey and event.pressed and event.keycode == KEY_D and not benchmark:
+		_apply_agency_delay()
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		cam_yaw -= event.relative.x * 0.0022
 		cam_pitch = clampf(cam_pitch - event.relative.y * 0.0022, -1.4, 1.4)

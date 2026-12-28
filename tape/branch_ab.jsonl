@@ -1,0 +1,17 @@
+{"delay_min":2.0,"method":"positions from the score's own _formation_state interpolation; distances in metres on the DEM; road crossing = first sample (0.05 min steps) at or east of the Emmitsburg Road line at the Peach Orchard latitude, lon -77.2452 (data/landscape_1863.json); sun from the sim's own solar maths","type":"ab_header","unit":"barksdale"}
+{"branch":"historical","clock":"18:28","lat":39.8048,"lon":-77.2528,"tile":"gb/q20131","type":"beat","verb":"ENTER"}
+{"branch":"historical","clock":"18:38","lat":39.8018,"lon":-77.2482,"tile":"gb/q20133","type":"beat","verb":"MOVE"}
+{"branch":"historical","clock":"18:48","lat":39.7993,"lon":-77.2462,"tile":"gb/q21022","type":"beat","verb":"MOVE"}
+{"branch":"historical","clock":"19:00","lat":39.7998,"lon":-77.2418,"tile":"gb/q21023","type":"beat","verb":"MOVE"}
+{"branch":"historical","clock":"19:12","lat":39.8002,"lon":-77.2388,"tile":"gb/q21023","type":"beat","verb":"MOVE"}
+{"branch":"historical","clock":"19:28","lat":39.8002,"lon":-77.2388,"tile":"gb/q21023","type":"beat","verb":"FACE"}
+{"branch":"historical","clock":"19:40","lat":39.7998,"lon":-77.2395,"tile":"gb/q21023","type":"beat","verb":"HALT"}
+{"branch":"historical","dist_to_bigelow_m_1848":726,"dist_to_bigelow_m_1900":345,"dist_to_bigelow_m_1912":85,"dist_to_bigelow_m_1928":85,"emmitsburg_road_crossing":"18:50","offset_min":0.0,"pos_1848":[39.7993,-77.2462],"pos_1900":[39.7998,-77.2418],"pos_1912":[39.8002,-77.2388],"pos_1928":[39.8002,-77.2388],"sun_elev_at_final_halt_deg":-2.75,"sun_elev_at_orchard_beat_deg":5.96,"type":"ab_metrics"}
+{"branch":"delayed+2","clock":"18:30","lat":39.8048,"lon":-77.2528,"tile":"gb/q20131","type":"beat","verb":"ENTER"}
+{"branch":"delayed+2","clock":"18:40","lat":39.8018,"lon":-77.2482,"tile":"gb/q20133","type":"beat","verb":"MOVE"}
+{"branch":"delayed+2","clock":"18:50","lat":39.7993,"lon":-77.2462,"tile":"gb/q21022","type":"beat","verb":"MOVE"}
+{"branch":"delayed+2","clock":"19:02","lat":39.7998,"lon":-77.2418,"tile":"gb/q21023","type":"beat","verb":"MOVE"}
+{"branch":"delayed+2","clock":"19:14","lat":39.8002,"lon":-77.2388,"tile":"gb/q21023","type":"beat","verb":"MOVE"}
+{"branch":"delayed+2","clock":"19:30","lat":39.8002,"lon":-77.2388,"tile":"gb/q21023","type":"beat","verb":"FACE"}
+{"branch":"delayed+2","clock":"19:42","lat":39.7998,"lon":-77.2395,"tile":"gb/q21023","type":"beat","verb":"HALT"}
+{"branch":"delayed+2","dist_to_bigelow_m_1848":754,"dist_to_bigelow_m_1900":408,"dist_to_bigelow_m_1912":128,"dist_to_bigelow_m_1928":85,"emmitsburg_road_crossing":"18:52","offset_min":2.0,"pos_1848":[39.7998,-77.2466],"pos_1900":[39.7997,-77.2425],"pos_1912":[39.8001,-77.2393],"pos_1928":[39.8002,-77.2388],"sun_elev_at_final_halt_deg":-3.07,"sun_elev_at_orchard_beat_deg":5.61,"type":"ab_metrics"}

@@ -1,19 +1,62 @@
-# Gettysburg Sim — Blocking Test
+# Gettysburg Sim
 
 A historically-grounded simulation of the Battle of Gettysburg, built the
 fleet's way: real terrain data, the record as the source of truth, and the
 battle *blocked like a play* — movements written as puppet-script lines that
 any cast can re-perform.
 
-**This first build is the blocking test, not a battle.** It proves, in one
-artefact: real Gettysburg terrain in an Unreal-class engine running on the
-Thor, one regiment marching one recorded movement on puppet-script blocking,
-a sun driven by the battle's own clock, and the measured frame rate the whole
-route stands on.
+The first build was the blocking test: one regiment, one movement, the
+engine route proven. **The second build is the afternoon itself**: the
+full July-2 southern sector as a score — nine brigade actors on one
+battle clock (15:55–19:45), every beat addressed in the tile tree, the
+1863 landscape on the ground, minted soldiers in the ranks, guns at the
+batteries, and one real decision a visitor can make and watch cost
+something.
 
 ![Blocking test: the lead regiment of Vincent's brigade deploying on the southern slope of Little Round Top, 16:26, 2 July 1863](docs/screenshot.png)
 
-## What is proven (measured, this build)
+## The afternoon, built (second build, 2026-12-27)
+
+- **Tile-tree addressing** (`docs/TILES.md`, `data/tiles.json`):
+  APPLICATION.md §10.3 made concrete — `gb/q<digits>` quadtree tiles
+  (~451 m leaves over the DEM extent), `gb/room/<slug>` named rooms,
+  `gb/unit/...` unit rooms. Every blocking beat carries its tile
+  address; `tools/build_tiles.py --check` recomputes every annotation
+  from lat/lon and fails on disagreement.
+- **The full afternoon score** (`docs/SCORE.md`, `blocking/`): Ward,
+  Law, Robertson, Vincent's lead regiment, the 20th Maine, Kershaw,
+  Semmes, Caldwell, Barksdale — 4,920 figures on one clock, each file
+  sourced in its header from the research report, times ±20–30 min,
+  disputes (the 20th Maine's charge hour; Caldwell's timing) stated,
+  not smoothed. Who is deliberately not blocked yet is listed in
+  SCORE.md.
+- **The 1863 landscape, first cut** (`data/landscape_1863.json`):
+  23 features from the Warren/Bachelder layer as described in the
+  research — roads, Plum Run, post-and-rail and stone fences (841
+  instanced sections), woodlots (489 trees), orchards (1,006 trees at
+  historic 8 m spacing), the Wheatfield, five farms. Every feature
+  carries provenance, a confidence grade, and its room + tile
+  address. Nothing claims to be a digitisation of the period sheets.
+- **Figures** (`tools/mint_assets.py`, `assets/`): a low-poly soldier
+  minted in Blender in-repo — one geometry, Union and Confederate
+  palettes (152/192 tris) — and a Napoleon-class gun (396 tris);
+  32 pieces placed in 6 batteries from `data/guns.json`, which records
+  that the Napoleon stands in for Parrott and Ordnance rifles.
+- **Agency** (`docs/AGENCY.md`): one real decision — delay Barksdale
+  by two minutes before his 18:28 step-off (button or key D). A
+  director action, logged on the tape with both branches measured in
+  `tape/branch_ab.jsonl`: at 19:12 the historical brigade stands on
+  Bigelow's position; the delayed one is 43 m short of it, finishing
+  under a sun 0.32° further gone.
+- **Frame rate after all of it** (Thor, 1280×720, benchmark orbit over
+  Little Round Top at 17:30, full field staged): **114.2 fps average /
+  102.0 min** — against 136.6/105.0 for this session's single-unit
+  capsule build on the same route, and the first build's 194.6 avg at
+  500 capsules on the desktop. Ten times the figures plus the whole
+  landscape for ~16% of average frame rate. Runs were taken under
+  varying fleet load; the method is stated in each commit.
+
+## What is proven (measured, first build)
 
 - **Engine route: Godot 4.4.1 (native ARM64 Linux, MIT) on the Thor.**
   Vulkan 1.4.329, Forward+ renderer, device "NVIDIA Thor".
@@ -57,30 +100,36 @@ route stands on.
 ## Provenance rule
 
 Every asset carries its source. Terrain: USGS 3DEP (public domain),
-tile and crop recorded in `data/meta.json`. Figures: procedural capsules
-generated in code (no external model). Blocking: the research report's
-timeline (NPS / Pfanz / Sears synthesis; see the report for the full
-source list). Nothing enters silently; downloaded assets in future
-builds get a source/licence line here before they ship.
+tile and crop recorded in `data/meta.json`. Figures and guns: minted
+in-repo by `tools/mint_assets.py` (Blender; the script is the asset,
+the GLB is a cache) — no downloaded models. Landscape: per-feature
+provenance and confidence in `data/landscape_1863.json`. Blocking:
+the research report's timeline (NPS / Pfanz / Sears synthesis; see the
+report for the full source list), per-file headers. Nothing enters
+silently; downloaded assets in future builds get a source/licence line
+here before they ship.
 
 ## Honest gaps
 
-- **One regiment, one movement, 45 minutes of one afternoon.** No other
-  units, no combat, no morale, no artillery — yet. The formation system
-  is built to be cast many times; the battle is content on top of it.
-- **No vegetation, buildings, roads, fences, or stone walls.** The 1863
-  landscape layer (woodlots, orchards, the Trostle farm, the road net)
-  is builder-program work that has not been done. The terrain is the
-  modern DEM: modern road cuts and the park's monument-era grading are
-  in it, uncorrected.
+- **It is a score, not a combat simulation.** Formations move, deploy,
+  face and halt where the record puts them; nothing adjudicates fire,
+  casualties, morale or ammunition — the record's necessary mechanics
+  (research report S4: an ammo counter per regiment is historically
+  necessary) are future work, named as such.
+- **The landscape is a first cut.** Features are placed from the
+  research report's geography and modern traces, each with its
+  confidence on the record — not digitised from the Warren/Bachelder
+  sheets. The terrain is the modern DEM: modern road cuts and the
+  park's monument-era grading are in it, uncorrected.
 - **DEM caveats.** 153 cells of a tile-edge artefact (<100 m) in the
   southern lowlands were replaced by neighbour means (recorded in
   `data/meta.json`); the far-southern lowlands still read ~20–40 m low
   against GNIS spot heights. The battlefield core spot-checks clean.
   A 1 m 3DEP DTM pass is the known upgrade.
-- **Figures are capsules.** A regiment is a formation system — position,
-  facing, cohesion — and the figure is texture. Low-poly soldier models
-  are a later asset pass, not a simulation change.
+- **One decision.** Agency has exactly one decision point, one unit,
+  one magnitude; the delayed brigade walks the same road two minutes
+  later and nobody reacts to it. The plumbing (director action,
+  branch, tape, measured consequence) is the prototype's claim.
 - **Depth fog is off.** Godot's depth fog washed the heightfield out at
   battlefield ranges in this configuration; disabled rather than tuned,
   recorded here instead of hidden.
@@ -92,7 +141,10 @@ builds get a source/licence line here before they ship.
 
 ## Run it
 
-On the Thor (Godot 4.4.1 ARM64 at `~/godot/`):
+On the Thor (Godot 4.4.1 ARM64 at `~/godot/`). A fresh clone needs one
+import pass before the minted assets load (`godot --headless --editor
+--import --path . --quit`); without it the figures honestly fall back
+to capsules and say so in the log.
 
 ```
 cd ~/gettysburg-sim
@@ -100,8 +152,11 @@ DISPLAY=:1 ~/godot/Godot_v4.4.1-stable_linux.arm64 --path .
 ```
 
 Click the scene to capture the mouse; WASD/QE fly, Shift fast, Esc
-releases. Space is in the panel: Pause, Replay, a time scrubber
-(16:00–16:45), and speed from 1× to 240×.
+releases. The panel carries Pause, Replay, a time scrubber
+(15:55–19:45), speed from 1× to 240×, and the agency button
+(**Delay Barksdale 2 min**, key D, live until 18:28). Headless
+measurements: `-- --benchmark` (frame rate) and `-- --agency-ab`
+(writes `tape/branch_ab.jsonl`).
 
 ## Lineage
 
