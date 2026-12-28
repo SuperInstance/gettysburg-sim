@@ -69,20 +69,99 @@ var full_lines := false          # R-11 quiet HUD: key L toggles every brigade l
 
 var benchmark := false
 var screenshot_mode := false
+var clean_capture := false
+var capture_frames := 0
+# Clean-capture camera (docs: S10.10 addendum): anchored on Vincent's
+# 16:30 halt (39.7883, -77.2364); offset/look tuned against the
+# first-look framing of the same moment.
+var clean_cam_offset := Vector3(330, 95, 560)
+var clean_cam_look := Vector3(-60, 6, -40)
 var shot_frames := 0
 var bench_elapsed := 0.0
 var bench_samples: Array = []
 var bench_centre := Vector3.ZERO
 
+# ------------------------------------------------------------- dressing
+# Battle dressing (docs/DRESSING.md). The score has no FIRE verb, so
+# combat is an inference from the record's own geometry: a deployed
+# line with an enemy line or battery inside range is in action, and
+# that state drives the fire/load cycle, the fallen, volleys and the
+# powder smoke. Inference, stated as inference, here and in DRESSING.md.
+const FILE_SPACING := 0.56          # 22 inches per file — the period two-rank line (Hardee)
+const RANK_SPACING := 0.9
+const ENGAGE_RANGE := 550.0         # m — enemy line in musket range
+const ENGAGE_BATTERY_RANGE := 620.0 # m — enemy battery in range
+const FALL_CAPS := {"vincent_lrt": 0.10, "maine20": 0.08, "ward": 0.13, "caldwell": 0.09, "law": 0.16, "robertson": 0.12, "kershaw": 0.13, "semmes": 0.11, "barksdale": 0.15}
+const FALL_MINUTES := 30.0          # sim-minutes of exposure to reach a unit's cap
+
+var battery_pts: Array = []         # {pos, side, id} — filled by _build_guns (name avoids _build_guns local)
+var prev_sim := -1.0
+var label_nodes: Array = []         # world-space labels/pins — hidden for clean captures
+var ui_layer: CanvasLayer = null
+var clean_mode := false
+var flag_mats := {}
+
+# Powder smoke (docs/DRESSING.md §1): one MultiMesh of billboarded
+# soft sprites, one draw call. Volley puffs are born along a firing
+# line, swell, drift on the wind and hang — period accounts describe
+# the field hidden for minutes. A separate slow set keeps the Plum
+# Run low ground hazed. Pool is fixed; oldest puffs are recycled.
+const SMOKE_MAX := 720
+const SMOKE_VOLLEY_MIN := 0.45      # sim-minutes between a unit's volleys
+const SMOKE_ARTY_MIN := 0.8         # sim-minutes between battery salvos
+const SMOKE_WIND := Vector2(0.10, 0.045)  # drift, metres per sim-second (light WNW air)
+var smoke_mm: MultiMesh = null
+var smoke_pool: Array = []          # {pos, vel, age, life, size0, size1, alpha, haze}
+var smoke_cursor := 0
+var rng_smoke := RandomNumberGenerator.new()
+
+# Ground cover (docs/DRESSING.md §4): instanced cross-quads with a
+# wind-sway shader — wheat standing in the Wheatfield, grass in the
+# orchards and along Plum Run, scrub on the Round Tops. Three draw
+# calls for the whole layer.
+const WHEAT_COUNT := 9000
+const GRASS_COUNT := 3400
+const SCRUB_COUNT := 1500
+
+# Soundscape (docs/DRESSING.md §5, AUDIO.md): fully procedural audio
+# generated in-repo by tools/make_audio.py — no recordings. Ambient
+# bed loops under the field; volleys and artillery sound from where
+# they happen. Silent in benchmark and still-capture modes.
+var audio_on := false
+var snd_volley: AudioStreamWAV = null
+var shot_mode := false
+var shot_name := ""
+var tape_mode := false
+var tape_name := ""
+var tape_elapsed := 0.0
+var tape_cfg := {}
+var snd_artillery: AudioStreamWAV = null
+var volley_players := {}
+var arty_players := {}
+
 
 func _ready() -> void:
 	benchmark = "--benchmark" in OS.get_cmdline_user_args()
 	screenshot_mode = "--screenshot" in OS.get_cmdline_user_args()
+	clean_mode = "--clean" in OS.get_cmdline_user_args()
+	var uargs := OS.get_cmdline_user_args()
+	if "--shot" in uargs:
+		var si := uargs.find("--shot")
+		if si + 1 < uargs.size():
+			shot_mode = true
+			shot_name = str(uargs[si + 1])
+	if "--tape" in uargs:
+		var ti := uargs.find("--tape")
+		if ti + 1 < uargs.size():
+			tape_mode = true
+			tape_name = str(uargs[ti + 1])
+	clean_capture = "--clean-capture" in OS.get_cmdline_user_args()
 	ab_mode = "--agency-ab" in OS.get_cmdline_user_args()
 	_load_data()
 	_load_tiles()
 	_build_terrain()
-	_build_labels()
+	if not clean_capture:
+		_build_labels()
 	_build_sky_and_sun()
 	_make_figure_mesh()
 	_load_score()
@@ -92,15 +171,27 @@ func _ready() -> void:
 		return
 	_build_landscape()
 	_build_guns()
+	_build_smoke()
+	_build_cover()
+	_build_audio()
 	_build_camera()
-	_build_ui()
-	if not benchmark and not screenshot_mode:
+	if not clean_capture:
+		_build_ui()
+	if clean_mode:
+		_apply_clean()
+	if shot_mode:
+		_setup_shot()
+	elif tape_mode:
+		_setup_tape()
+	elif not benchmark and not screenshot_mode and not clean_capture:
 		_open_tape()
 		_start_orientation()
 	if benchmark:
 		_setup_benchmark()
 	print("RENDERER video adapter: ", RenderingServer.get_video_adapter_name(), " | API: ", RenderingServer.get_video_adapter_api_version())
-	sim_minutes = 16.0 * 60.0   # 16:00 — Hood stepping off
+	if not shot_mode and not tape_mode:
+		sim_minutes = 16.0 * 60.0   # 16:00 — Hood stepping off
+		prev_sim = sim_minutes
 	_update_units(0.0)
 	_update_sun()
 
@@ -254,6 +345,7 @@ func _build_labels() -> void:
 		lab.outline_modulate = Color(0.08, 0.08, 0.06, 0.9)
 		lab.position = pos + Vector3(0, 26, 0)
 		add_child(lab)
+		label_nodes.append(lab)
 		var pin := MeshInstance3D.new()
 		var cyl := CylinderMesh.new()
 		cyl.top_radius = 0.8; cyl.bottom_radius = 0.8; cyl.height = 22.0
@@ -265,6 +357,7 @@ func _build_labels() -> void:
 		pin.material_override = pm
 		pin.position = pos + Vector3(0, 11, 0)
 		add_child(pin)
+		label_nodes.append(pin)
 	print("Labels placed: %d named features" % meta["features"].size())
 
 
@@ -413,6 +506,7 @@ func _load_unit(path: String) -> Dictionary:
 		"slug": slug, "name": slug, "short": str(SHORT_NAMES.get(slug, slug)),
 		"side": "USA", "figures": 300, "room": "",
 		"keyframes": [], "lines": [], "deploy": 0.0, "march": 0.0,
+		"engaged": false, "exposure": 0.0, "fallen_frac": 0.0, "volley_acc": 0.0, "arty_acc": 0.0,
 	}
 	var pos := Vector3.ZERO
 	var facing := 180.0
@@ -493,26 +587,31 @@ func _build_unit_figures(u: Dictionary) -> void:
 	node.multimesh = mm
 	add_child(node)
 	u["node"] = node
-	# Colour-bearer: pole + cloth at the formation's centre-front.
-	var pole := MeshInstance3D.new()
-	var pm_mesh := CylinderMesh.new()
-	pm_mesh.top_radius = 0.03; pm_mesh.bottom_radius = 0.03; pm_mesh.height = 2.7
-	pole.mesh = pm_mesh
-	var pm := StandardMaterial3D.new()
-	pm.albedo_color = Color(0.3, 0.22, 0.14)
-	pole.material_override = pm
-	add_child(pole)
-	u["pole"] = pole
-	var cloth := MeshInstance3D.new()
-	var quad := QuadMesh.new()
-	quad.size = Vector2(1.5, 0.95)
-	cloth.mesh = quad
-	var fm := StandardMaterial3D.new()
-	fm.albedo_color = Color(0.16, 0.22, 0.48) if u["side"] == "USA" else Color(0.52, 0.15, 0.13)
-	fm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	cloth.material_override = fm
-	add_child(cloth)
-	u["cloth"] = cloth
+	# Colours: TWO stands per regiment-actor, carried at the centre —
+	# national + regimental (USA) / battle flag + Second National (CSA),
+	# procedural textures, shader-waved cloth (docs/DRESSING.md §2).
+	u["flags"] = []
+	var kinds: Array = ["usa_national", "usa_regimental"] if u["side"] == "USA" else ["csa_battle", "csa_national"]
+	var offs := [-0.62, 0.62]
+	for fi in 2:
+		var pole := MeshInstance3D.new()
+		var pm_mesh := CylinderMesh.new()
+		pm_mesh.top_radius = 0.03; pm_mesh.bottom_radius = 0.03; pm_mesh.height = 2.9
+		pole.mesh = pm_mesh
+		var pm := StandardMaterial3D.new()
+		pm.albedo_color = Color(0.3, 0.22, 0.14)
+		pole.material_override = pm
+		add_child(pole)
+		var cloth := MeshInstance3D.new()
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(1.5, 0.95)
+		plane.subdivide_width = 14
+		plane.subdivide_depth = 8
+		plane.orientation = PlaneMesh.FACE_Z
+		cloth.mesh = plane
+		cloth.material_override = _flag_material(kinds[fi])
+		add_child(cloth)
+		(u["flags"] as Array).append({"pole": pole, "cloth": cloth, "off": offs[fi], "back": 0.55 * float(fi)})
 
 
 func _implied_pace(kfs: Array) -> Array:
@@ -554,14 +653,17 @@ func _update_units(delta: float) -> void:
 
 
 func _update_unit(u: Dictionary, delta: float) -> void:
+	var engaged := bool(u.get("engaged", false))
+	var fallen_frac := float(u.get("fallen_frac", 0.0))
 	var kfs: Array = u["keyframes"]
 	if kfs.is_empty():
 		return
 	var node: MultiMeshInstance3D = u["node"]
 	var on_stage := sim_minutes >= float(kfs[0]["t"]) - 0.001
 	node.visible = on_stage
-	(u["pole"] as MeshInstance3D).visible = on_stage
-	(u["cloth"] as MeshInstance3D).visible = on_stage
+	for fl in u["flags"]:
+		(fl["pole"] as MeshInstance3D).visible = on_stage
+		(fl["cloth"] as MeshInstance3D).visible = on_stage
 	if not on_stage:
 		return
 	var st := _formation_state(kfs, sim_minutes)
@@ -585,22 +687,725 @@ func _update_unit(u: Dictionary, delta: float) -> void:
 		# Two-rank line of battle.
 		var l_file := float(i / 2) - (line_files - 1.0) * 0.5
 		var l_rank := float(i % 2)
-		var line := Vector2(l_file * 0.62, -l_rank * 0.9)
+		var line := Vector2(l_file * FILE_SPACING, -l_rank * RANK_SPACING)
 		var off2 := col.lerp(line, deploy_blend)
 		var p := centre + right * off2.x + dir * off2.y
+		# Bone-less animation (docs/DRESSING.md §3): the minted figure is
+		# one rigid mesh, so the cycles live in the instance transform —
+		# a march rock, a staggered fire/load cycle, and the fallen.
+		var hash_i := fposmod(sin(float(i) * 12.9898 + float(count) * 0.37) * 43758.5453, 1.0)
+		var yaw := atan2(dir.x, dir.z)
+		var pitch := 0.0
+		var roll := 0.0
+		var sink := 0.0
 		var bob := 0.0
 		if bool(st["moving"]):
 			bob = absf(sin(march_phase + float(i % 7) * 0.6)) * 0.05
-		p.y = ground_height(p.x, p.z) + figure_y + bob
-		var basis := Basis(Vector3.UP, atan2(dir.x, dir.z))
+			roll = sin(march_phase + float(i % 7) * 0.6) * 0.045
+			pitch = 0.035 + sin(march_phase * 0.5 + hash_i * 6.28) * 0.012
+		elif engaged and deploy_blend > 0.35:
+			# Fire/load cycle, ~21 sim-seconds a round, staggered per
+			# figure so the line ripples instead of moving as one block.
+			var cyc := fmod(sim_minutes / 0.35 + hash_i * 3.7, 1.0)
+			if l_rank < 0.5:
+				if cyc < 0.14: pitch = -0.07        # aim
+				elif cyc < 0.22: pitch = 0.05       # recoil
+				else: pitch = 0.13; sink = 0.05     # load, head down
+			else:
+				if cyc < 0.30: pitch = 0.10; sink = 0.04
+				elif cyc < 0.45: pitch = -0.04
+				else: pitch = 0.03
+		if fallen_frac > 0.0 and deploy_blend > 0.3 and hash_i < fallen_frac:
+			# Fallen where he stood: tipped forward off his feet, still
+			# on the ground line, slight yaw scatter.
+			var fb := Basis(Vector3.UP, yaw + (hash_i - 0.5) * 0.9) * Basis(Vector3.RIGHT, PI * 0.47)
+			p.y = ground_height(p.x, p.z) + 0.15
+			mm.set_instance_transform(i, Transform3D(fb, p))
+			continue
+		p.y = ground_height(p.x, p.z) + figure_y + bob - sink
+		var basis := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * Basis(Vector3.BACK, roll)
 		mm.set_instance_transform(i, Transform3D(basis, p))
 	# Flag at centre, two paces behind the front rank.
 	var fp := centre - dir * (2.0 - deploy_blend)
 	fp.y = ground_height(fp.x, fp.z)
-	(u["pole"] as MeshInstance3D).position = fp + Vector3(0, 1.35, 0)
-	(u["pole"] as MeshInstance3D).rotation.y = atan2(dir.x, dir.z)
-	(u["cloth"] as MeshInstance3D).position = fp + right * 0.78 + Vector3(0, 2.2, 0)
-	(u["cloth"] as MeshInstance3D).rotation.y = atan2(dir.x, dir.z)
+	for fl in u["flags"]:
+		var fpos := fp + right * float(fl["off"]) - dir * float(fl["back"])
+		fpos.y = ground_height(fpos.x, fpos.z)
+		(fl["pole"] as MeshInstance3D).position = fpos + Vector3(0, 1.45, 0)
+		(fl["pole"] as MeshInstance3D).rotation.y = atan2(dir.x, dir.z)
+		(fl["cloth"] as MeshInstance3D).position = fpos + right * 0.79 + Vector3(0, 2.42, 0)
+		(fl["cloth"] as MeshInstance3D).rotation.y = atan2(dir.x, dir.z)
+
+
+# ------------------------------------------------- dressing: combat state
+
+## Inferred engagement (see the dressing header): a unit is in action
+## when it is deployed (deploy > 0.55) and an enemy line stands within
+## ENGAGE_RANGE or an enemy battery within ENGAGE_BATTERY_RANGE. While
+## engaged it accrues exposure; exposure grows the fallen fraction to
+## the unit's cap over FALL_MINUTES, and feeds the volley/artillery
+## accumulators the smoke system (and the soundscape) consume.
+func _combat_step(dsim: float) -> void:
+	if dsim <= 0.0:
+		return
+	var states := {}
+	for u in units:
+		var kfs: Array = u["keyframes"]
+		if sim_minutes < float(kfs[0]["t"]):
+			u["engaged"] = false
+			continue
+		states[str(u["slug"])] = _formation_state(kfs, sim_minutes)
+	for u in units:
+		var slug := str(u["slug"])
+		if not states.has(slug):
+			continue
+		var st: Dictionary = states[slug]
+		var engaged := false
+		var formed := false
+		for kf in u["keyframes"]:
+			if float(kf["t"]) <= sim_minutes and bool(kf["form_line"]):
+				formed = true
+				break
+		if formed:
+			var c: Vector3 = st["pos"]
+			for v in units:
+				if v == u or str(v["side"]) == str(u["side"]):
+					continue
+				var vs = states.get(str(v["slug"]), null)
+				if vs != null and (vs["pos"] as Vector3).distance_to(c) <= ENGAGE_RANGE:
+					engaged = true
+					break
+			if not engaged:
+				for b in battery_pts:
+					if str(b["side"]) == str(u["side"]):
+						continue
+					if (b["pos"] as Vector3).distance_to(c) <= ENGAGE_BATTERY_RANGE:
+						engaged = true
+						break
+		u["engaged"] = engaged
+		if engaged:
+			u["exposure"] = float(u["exposure"]) + dsim
+			var cap := float(FALL_CAPS.get(slug, 0.10))
+			u["fallen_frac"] = cap * clampf(float(u["exposure"]) / FALL_MINUTES, 0.0, 1.0)
+			u["volley_acc"] = float(u["volley_acc"]) + dsim
+			u["arty_acc"] = float(u["arty_acc"]) + dsim
+			_smoke_and_sound_step(u, st, dsim)
+
+
+## Volley/artillery consumer of the combat step: while a unit is
+## engaged its accumulators ripen into volleys (smoke along its own
+## front) and answering battery fire (smoke at the enemy battery).
+func _smoke_and_sound_step(u: Dictionary, st: Dictionary, _dsim: float) -> void:
+	if float(u["volley_acc"]) >= SMOKE_VOLLEY_MIN:
+		u["volley_acc"] = 0.0
+		_spawn_volley(u, st)
+		_play_volley_sound(u)
+	if float(u["arty_acc"]) >= SMOKE_ARTY_MIN:
+		u["arty_acc"] = 0.0
+		# The nearest enemy battery answers / is being fired on.
+		var c: Vector3 = st["pos"]
+		var best: Dictionary = {}
+		var best_d := 1e9
+		for b in battery_pts:
+			if str(b["side"]) == str(u["side"]):
+				continue
+			var d := (b["pos"] as Vector3).distance_to(c)
+			if d < best_d:
+				best_d = d
+				best = b
+		if not best.is_empty() and best_d <= ENGAGE_BATTERY_RANGE:
+			_spawn_artillery(best)
+			_play_artillery_sound(best)
+
+
+func _play_volley_sound(u: Dictionary) -> void:
+	if not audio_on:
+		return
+	var p: AudioStreamPlayer3D = volley_players.get(str(u["slug"]), null)
+	if p == null:
+		return
+	var st := _formation_state(u["keyframes"], sim_minutes)
+	p.global_position = (st["pos"] as Vector3) + Vector3(0, 2, 0)
+	if not p.playing:
+		p.play()
+
+
+func _play_artillery_sound(bat: Dictionary) -> void:
+	if not audio_on:
+		return
+	var p: AudioStreamPlayer3D = arty_players.get(str(bat["id"]), null)
+	if p == null:
+		return
+	p.global_position = (bat["pos"] as Vector3) + Vector3(0, 2, 0)
+	if not p.playing:
+		p.play()
+
+
+# ------------------------------------------------- dressing: soundscape
+
+## Runtime WAV load (no import step needed): the generator writes a
+## canonical 44-byte header, so the data chunk sits at a fixed offset;
+## fall back to a scan if a future file disagrees.
+func _load_wav(path: String) -> AudioStreamWAV:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return null
+	var bytes := f.get_buffer(f.get_length())
+	var data_at := -1
+	if bytes.size() > 44 and bytes[36] == 100 and bytes[37] == 97 and bytes[38] == 116 and bytes[39] == 97:
+		data_at = 40
+	else:
+		for i in range(bytes.size() - 4):
+			if bytes[i] == 100 and bytes[i + 1] == 97 and bytes[i + 2] == 116 and bytes[i + 3] == 97:
+				data_at = i + 4
+				break
+	if data_at < 0:
+		return null
+	var size := int(bytes.decode_u32(data_at))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = 22050
+	stream.stereo = false
+	stream.data = bytes.slice(data_at + 4, data_at + 4 + size)
+	return stream
+
+
+func _build_audio() -> void:
+	audio_on = not benchmark and not screenshot_mode and not shot_mode and not tape_mode
+	if not audio_on:
+		return
+	snd_volley = _load_wav("res://assets/audio/volley.wav")
+	snd_artillery = _load_wav("res://assets/audio/artillery.wav")
+	var bed := _load_wav("res://assets/audio/ambient_bed.wav")
+	if bed != null:
+		bed.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		bed.loop_begin = 0
+		bed.loop_end = bed.data.size() / 2
+		var amb := AudioStreamPlayer.new()
+		amb.stream = bed
+		amb.volume_db = -17.0
+		add_child(amb)
+		amb.play()
+	for u in units:
+		var p := AudioStreamPlayer3D.new()
+		p.stream = snd_volley
+		p.volume_db = -5.0
+		p.unit_size = 14.0
+		p.max_distance = 6000.0
+		add_child(p)
+		volley_players[str(u["slug"])] = p
+	for b in battery_pts:
+		var p2 := AudioStreamPlayer3D.new()
+		p2.stream = snd_artillery
+		p2.volume_db = -3.0
+		p2.unit_size = 18.0
+		p2.max_distance = 8000.0
+		add_child(p2)
+		arty_players[str(b["id"])] = p2
+	print("Soundscape: procedural bed + %d volley voices, %d battery voices (AUDIO.md)" % [volley_players.size(), arty_players.size()])
+
+
+# ------------------------------------------------- dressing: powder smoke
+
+func _smoke_texture() -> ImageTexture:
+	var img := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	var blobs := [Vector2(64, 64), Vector2(42, 52), Vector2(86, 50), Vector2(52, 84), Vector2(80, 82), Vector2(64, 38)]
+	for y in 128:
+		for x in 128:
+			var p := Vector2(x, y)
+			var v := 0.0
+			for b in blobs:
+				var d := p.distance_to(b)
+				v += clampf(1.0 - d / 44.0, 0.0, 1.0)
+			v = clampf(v * 0.55, 0.0, 1.0)
+			var edge := clampf(1.0 - p.distance_to(Vector2(64, 64)) / 66.0, 0.0, 1.0)
+			var a := clampf(v * edge * 1.15, 0.0, 1.0)
+			img.set_pixel(x, y, Color(1, 1, 1, a))
+	return ImageTexture.create_from_image(img)
+
+
+const SMOKE_SHADER = '''
+shader_type spatial;
+render_mode blend_mix, depth_draw_never, cull_disabled;
+uniform sampler2D tex : source_color;
+varying vec4 tint;
+varying vec2 uvv;
+void vertex() {
+	tint = COLOR;
+	uvv = UV;
+	vec3 origin = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+	float sc = length((MODEL_MATRIX * vec4(1.0, 0.0, 0.0, 0.0)).xyz);
+	vec3 to_cam = CAMERA_POSITION_WORLD - origin;
+	to_cam.y *= 0.45;
+	vec3 fwd = normalize(to_cam);
+	vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), fwd));
+	vec3 up = cross(fwd, right);
+	vec3 world = origin + (right * VERTEX.x + up * VERTEX.y) * sc * 2.0;
+	VERTEX = (inverse(MODEL_MATRIX) * vec4(world, 1.0)).xyz;
+}
+void fragment() {
+	vec4 t = texture(tex, uvv);
+	ALBEDO = vec3(0.0);
+	EMISSION = vec3(0.80, 0.79, 0.75) * tint.rgb * (0.90 + 0.10 * uvv.y);
+	ALPHA = t.a * tint.a;
+	ROUGHNESS = 1.0;
+}
+'''
+
+
+func _build_smoke() -> void:
+	rng_smoke.seed = 18630702
+	var sh := Shader.new()
+	sh.code = SMOKE_SHADER
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_parameter("tex", _smoke_texture())
+	var quad := QuadMesh.new()
+	quad.size = Vector2(2, 2)
+	quad.material = mat
+	smoke_mm = MultiMesh.new()
+	smoke_mm.transform_format = MultiMesh.TRANSFORM_3D
+	smoke_mm.use_colors = true
+	smoke_mm.mesh = quad
+	smoke_mm.instance_count = SMOKE_MAX
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = smoke_mm
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
+	smoke_pool.clear()
+	for i in SMOKE_MAX:
+		smoke_pool.append({"active": false, "pos": Vector3.ZERO, "vel": Vector3.ZERO, "age": 0.0, "life": 1.0, "size0": 1.0, "size1": 2.0, "alpha": 0.0, "haze": false})
+		smoke_mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3(0, -100, 0)))
+		smoke_mm.set_instance_color(i, Color(1, 1, 1, 0))
+	# Ground haze: Plum Run's low ground holds the morning's damp and
+	# the afternoon's powder — broad, faint, slow sheets along the run.
+	if FileAccess.file_exists("res://data/landscape_1863.json"):
+		var data: Dictionary = JSON.parse_string(FileAccess.open("res://data/landscape_1863.json", FileAccess.READ).get_as_text())
+		for feat in data.get("features", []):
+			if str(feat.get("kind", "")) == "water":
+				var pts := _feat_points(feat, "points")
+				for i in range(pts.size() - 1):
+					var a: Vector3 = pts[i]
+					var b: Vector3 = pts[i + 1]
+					var steps := int(a.distance_to(b) / 75.0)
+					for s in range(1, steps + 1):
+						var p: Vector3 = a.lerp(b, float(s) / float(steps + 1))
+						p.x += rng_smoke.randf_range(-14.0, 14.0)
+						p.z += rng_smoke.randf_range(-14.0, 14.0)
+						p.y = ground_height(p.x, p.z) + rng_smoke.randf_range(2.0, 6.0)
+						_spawn_puff(p, Vector3(SMOKE_WIND.x, 0.0, SMOKE_WIND.y) * 0.35, rng_smoke.randf_range(60.0, 120.0), 15.0, 27.0, 0.05, true, rng_smoke.randf_range(0.0, 60.0))
+	print("Smoke: pool %d puffs, Plum Run haze laid" % SMOKE_MAX)
+
+
+func _spawn_puff(pos: Vector3, vel: Vector3, life: float, size0: float, size1: float, alpha: float, haze := false, age0 := 0.0) -> void:
+	var slot := smoke_cursor
+	smoke_cursor = (smoke_cursor + 1) % SMOKE_MAX
+	var p: Dictionary = smoke_pool[slot]
+	p["active"] = true
+	p["pos"] = pos
+	p["vel"] = vel
+	p["age"] = age0
+	p["life"] = life
+	p["size0"] = size0
+	p["size1"] = size1
+	p["alpha"] = alpha
+	p["tone"] = rng_smoke.randf_range(0.86, 1.04)
+	p["haze"] = haze
+	smoke_pool[slot] = p
+
+
+func _spawn_volley(u: Dictionary, st: Dictionary) -> void:
+	var centre: Vector3 = st["pos"]
+	var az := deg_to_rad(float(st["facing"]))
+	var dir := Vector3(sin(az), 0.0, -cos(az))
+	var right := Vector3(-dir.z, 0.0, dir.x)
+	var count := int(u["figures"])
+	var files := float((count + 1) / 2) * FILE_SPACING
+	var n := clampi(count / 20, 10, 30)
+	for k in n:
+		var along := (float(k) / float(maxi(n - 1, 1)) - 0.5) * files * 0.92
+		along += rng_smoke.randf_range(-1.6, 1.6)
+		var p := centre + right * along + dir * rng_smoke.randf_range(1.2, 3.2)
+		p.y = ground_height(p.x, p.z) + rng_smoke.randf_range(1.3, 2.1)
+		var vel := Vector3(SMOKE_WIND.x * rng_smoke.randf_range(0.7, 1.3), rng_smoke.randf_range(0.010, 0.022), SMOKE_WIND.y * rng_smoke.randf_range(0.7, 1.3))
+		_spawn_puff(p, vel, rng_smoke.randf_range(66.0, 156.0), rng_smoke.randf_range(1.6, 2.6), rng_smoke.randf_range(7.0, 11.0), rng_smoke.randf_range(0.16, 0.24))
+
+
+func _spawn_artillery(bat: Dictionary) -> void:
+	var c: Vector3 = bat["pos"]
+	var az := 0.0
+	# Batteries face their stated azimuth in guns.json; the smoke only
+	# needs the gun line, so puffs cluster along a short front here.
+	for k in 4:
+		var p := c + Vector3(rng_smoke.randf_range(-26.0, 26.0), 0, rng_smoke.randf_range(-3.0, 3.0))
+		p.y = ground_height(p.x, p.z) + rng_smoke.randf_range(0.8, 1.4)
+		var vel := Vector3(SMOKE_WIND.x, rng_smoke.randf_range(0.008, 0.016), SMOKE_WIND.y)
+		_spawn_puff(p, vel, rng_smoke.randf_range(54.0, 108.0), rng_smoke.randf_range(2.2, 3.4), rng_smoke.randf_range(8.0, 12.0), rng_smoke.randf_range(0.20, 0.28))
+
+
+## Advance the pool by dsim sim-minutes. Haze puffs also creep on real
+## time so a paused field still breathes.
+func _update_smoke(dsim: float, dreal: float) -> void:
+	if smoke_mm == null:
+		return
+	var step_min := dsim * 60.0  # work in sim-seconds for velocities
+	for i in SMOKE_MAX:
+		var p: Dictionary = smoke_pool[i]
+		if not bool(p["active"]):
+			continue
+		var adv := dreal if bool(p["haze"]) else step_min
+		p["age"] = float(p["age"]) + adv
+		if float(p["age"]) >= float(p["life"]):
+			if bool(p["haze"]):
+				p["age"] = 0.0  # haze renews in place; the valley stays hazed
+			else:
+				p["active"] = false
+				smoke_mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3(0, -100, 0)))
+				smoke_mm.set_instance_color(i, Color(1, 1, 1, 0))
+				smoke_pool[i] = p
+				continue
+		var pos: Vector3 = p["pos"]
+		pos += (p["vel"] as Vector3) * adv
+		pos.y = maxf(pos.y, ground_height(pos.x, pos.z) + 1.6)
+		p["pos"] = pos
+		var f := float(p["age"]) / float(p["life"])
+		var size := lerpf(float(p["size0"]), float(p["size1"]), pow(f, 0.6))
+		var fade := clampf(f / 0.10, 0.0, 1.0) * clampf((1.0 - f) / 0.45, 0.0, 1.0)
+		var shade := lerpf(1.0, 0.82, f) * float(p.get("tone", 1.0))
+		smoke_mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(size, size, size)), pos))
+		smoke_mm.set_instance_color(i, Color(shade, shade, shade * 0.99, float(p["alpha"]) * fade))
+		smoke_pool[i] = p
+
+
+# ------------------------------------------------- dressing: the colours
+
+const FLAG_SHADER := """
+shader_type spatial;
+render_mode cull_disabled, diffuse_lambert, specular_disabled;
+uniform sampler2D tex : source_color;
+uniform float wave_speed = 2.4;
+void vertex() {
+	float hang = UV.x;
+	float ph = TIME * wave_speed + UV.x * 8.0 - UV.y * 1.5;
+	VERTEX.z += sin(ph) * 0.085 * hang;
+	VERTEX.y += cos(ph * 0.77) * 0.03 * hang;
+	VERTEX.x += sin(ph * 0.5) * 0.02 * hang;
+}
+void fragment() {
+	ALBEDO = texture(tex, UV).rgb;
+	ROUGHNESS = 0.92;
+	SPECULAR = 0.25;
+}
+"""
+
+
+func _flag_material(kind: String) -> ShaderMaterial:
+	if flag_mats.has(kind):
+		return flag_mats[kind]
+	var sh := Shader.new()
+	sh.code = FLAG_SHADER
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("tex", _flag_texture(kind))
+	flag_mats[kind] = m
+	return m
+
+
+func _draw_disc(img: Image, centre: Vector2i, r: int, col: Color) -> void:
+	for y in range(centre.y - r, centre.y + r + 1):
+		for x in range(centre.x - r, centre.x + r + 1):
+			if x < 0 or y < 0 or x >= img.get_width() or y >= img.get_height():
+				continue
+			if Vector2(x - centre.x, y - centre.y).length() <= float(r):
+				img.set_pixel(x, y, col)
+
+
+func _draw_ring(img: Image, centre: Vector2i, r: int, w: int, col: Color) -> void:
+	for y in range(centre.y - r - w, centre.y + r + w + 1):
+		for x in range(centre.x - r - w, centre.x + r + w + 1):
+			if x < 0 or y < 0 or x >= img.get_width() or y >= img.get_height():
+				continue
+			var d := Vector2(x - centre.x, y - centre.y).length()
+			if d <= float(r) and d >= float(r - w):
+				img.set_pixel(x, y, col)
+
+
+## A saltire (diagonal cross) over rect: white border band, blue band.
+func _draw_saltire(img: Image, border: Color, band: Color, half_w: int, region: Rect2i) -> void:
+	var w := float(region.size.x)
+	var h := float(region.size.y)
+	var norm := sqrt(w * w + h * h)
+	for y in range(region.position.y, region.position.y + region.size.y):
+		for x in range(region.position.x, region.position.x + region.size.x):
+			var lx := float(x - region.position.x)
+			var ly := float(y - region.position.y)
+			var d1 := absf(h * lx - w * ly) / norm
+			var d2 := absf(h * lx + w * ly - w * h) / norm
+			var d := minf(d1, d2)
+			if d < float(half_w):
+				img.set_pixel(x, y, band)
+			elif d < float(half_w) + 5.0:
+				img.set_pixel(x, y, border)
+
+
+func _flag_texture(kind: String) -> ImageTexture:
+	var img := Image.create(256, 160, false, Image.FORMAT_RGB8)
+	match kind:
+		"usa_national":
+			# The 34-star flag — the national colour of 2 July 1863
+			# (West Virginia's star joined the canton on 4 July).
+			for s in 13:
+				var col := Color(0.62, 0.16, 0.16) if s % 2 == 0 else Color(0.93, 0.90, 0.84)
+				img.fill_rect(Rect2i(0, s * 160 / 13, 256, 160 / 13 + 1), col)
+			img.fill_rect(Rect2i(0, 0, 103, 86), Color(0.10, 0.14, 0.38))
+			var rows := [6, 6, 5, 6, 6, 5]
+			var star_col := Color(0.95, 0.94, 0.90)
+			for r in rows.size():
+				for s2 in rows[r]:
+					var cx: int = 12 + int(s2) * 16 + (8 if int(rows[r]) == 5 else 0)
+					_draw_disc(img, Vector2i(cx, 10 + r * 13), 3, star_col)
+		"usa_regimental":
+			# Regimental colour: blue field, gilt device — an eagle is
+			# beyond a procedural canvas at this size; ring, disc and
+			# corner stars stand for the painted device, honestly.
+			img.fill(Color(0.08, 0.13, 0.36))
+			var gilt := Color(0.85, 0.68, 0.25)
+			_draw_ring(img, Vector2i(128, 80), 40, 3, gilt)
+			_draw_disc(img, Vector2i(128, 80), 9, gilt)
+			for corner in [Vector2i(26, 22), Vector2i(230, 22), Vector2i(26, 138), Vector2i(230, 138)]:
+				_draw_disc(img, corner, 5, gilt)
+		"csa_battle":
+			img.fill(Color(0.60, 0.13, 0.12))
+			_draw_saltire(img, Color(0.95, 0.93, 0.88), Color(0.13, 0.20, 0.48), 21, Rect2i(0, 0, 256, 160))
+			var star_col := Color(0.95, 0.94, 0.90)
+			for t in [0.14, 0.30, 0.70, 0.86]:
+				_draw_disc(img, Vector2i(int(256.0 * t), int(160.0 * t)), 4, star_col)
+				_draw_disc(img, Vector2i(int(256.0 * t), int(160.0 * (1.0 - t))), 4, star_col)
+			for t2 in [0.38, 0.62]:
+				_draw_disc(img, Vector2i(int(256.0 * t2), int(160.0 * t2)), 4, star_col)
+				_draw_disc(img, Vector2i(int(256.0 * t2), int(160.0 * (1.0 - t2))), 4, star_col)
+			_draw_disc(img, Vector2i(128, 80), 4, star_col)
+		"csa_national":
+			# The Second National ("Stainless Banner", May 1863): white
+			# field, the battle flag as canton.
+			img.fill(Color(0.92, 0.90, 0.85))
+			img.fill_rect(Rect2i(0, 0, 128, 80), Color(0.60, 0.13, 0.12))
+			_draw_saltire(img, Color(0.95, 0.93, 0.88), Color(0.13, 0.20, 0.48), 10, Rect2i(0, 0, 128, 80))
+			_draw_disc(img, Vector2i(64, 40), 3, Color(0.95, 0.94, 0.90))
+	return ImageTexture.create_from_image(img)
+
+
+# ------------------------------------------------- dressing: ground cover
+
+const COVER_SHADER = '''
+shader_type spatial;
+render_mode cull_disabled, diffuse_lambert, specular_disabled;
+uniform sampler2D tex : source_color;
+uniform float sway = 0.05;
+varying vec2 uvv;
+varying vec4 tint;
+void vertex() {
+	uvv = UV;
+	tint = COLOR;
+	vec3 anchor = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+	float ph = anchor.x * 0.35 + anchor.z * 0.41;
+	float top = UV.y * UV.y;
+	VERTEX.x += sin(TIME * 1.4 + ph) * sway * top;
+	VERTEX.z += cos(TIME * 1.13 + ph * 1.3) * sway * 0.6 * top;
+}
+void fragment() {
+	vec4 t = texture(tex, uvv);
+	if (t.a < 0.42) discard;
+	ALBEDO = t.rgb * tint.rgb;
+	ROUGHNESS = 1.0;
+}
+'''
+
+
+## A blade texture drawn in strokes: wheat gold with seed heads, or
+## meadow green. Transparent between blades; the shader discards.
+func _blade_texture(wheat: bool) -> ImageTexture:
+	var img := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 777 if wheat else 778
+	for b in 30:
+		var x0 := rng.randf_range(6.0, 122.0)
+		var h := rng.randf_range(70.0, 124.0)
+		var lean := rng.randf_range(-7.0, 7.0)
+		var col: Color
+		if wheat:
+			col = Color(rng.randf_range(0.72, 0.85), rng.randf_range(0.55, 0.66), rng.randf_range(0.22, 0.32), 1.0)
+		else:
+			col = Color(rng.randf_range(0.16, 0.26), rng.randf_range(0.30, 0.42), rng.randf_range(0.10, 0.16), 1.0)
+		var steps := int(h)
+		for s in steps:
+			var f := float(s) / h
+			var x := x0 + lean * f * f
+			var y := 127.0 - float(s)
+			var wdt := 1 if f > 0.25 else 2
+			for dx in range(-wdt, wdt + 1):
+				var px := int(x) + dx
+				if px >= 0 and px < 128:
+					img.set_pixel(px, int(y), col)
+		if wheat:
+			# Seed head: short diagonal strokes at the tip.
+			var tip := Vector2(x0 + lean, 127.0 - h)
+			for g in 7:
+				var gy := tip.y + float(g) * 1.6
+				for dx2 in range(-3, 4):
+					var px2 := int(tip.x) + dx2
+					var py2 := int(gy - absf(float(dx2)) * 0.8)
+					if px2 >= 0 and px2 < 128 and py2 >= 0 and py2 < 128:
+						img.set_pixel(px2, py2, col.lightened(0.12))
+	return ImageTexture.create_from_image(img)
+
+
+func _cross_quad_mesh(height: float, width: float) -> ArrayMesh:
+	var verts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var normals := PackedVector3Array()
+	for rot in [0.0, PI * 0.5]:
+		var d := Vector3(sin(rot), 0, cos(rot))
+		var a := Vector3(-d.x * width * 0.5, 0, -d.z * width * 0.5)
+		var b := Vector3(d.x * width * 0.5, 0, d.z * width * 0.5)
+		var base := verts.size()
+		verts.append_array([a, b, b + Vector3(0, height, 0), a + Vector3(0, height, 0)])
+		uvs.append_array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
+		for k in 4:
+			normals.append(Vector3.UP)
+		# indices appended below via surface arrays with index buffer
+	var indices := PackedInt32Array()
+	for q in 2:
+		var o := q * 4
+		indices.append_array([o, o + 1, o + 2, o, o + 2, o + 3])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+func _cover_multimesh(xforms: Array, mesh: Mesh, tex: ImageTexture, sway: float, tint_var: float, rng: RandomNumberGenerator) -> void:
+	if xforms.is_empty():
+		return
+	var sh := Shader.new()
+	sh.code = COVER_SHADER
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_parameter("tex", tex)
+	mat.set_shader_parameter("sway", sway)
+	mesh = mesh.duplicate()
+	(mesh as ArrayMesh).surface_set_material(0, mat)
+	var node := MultiMeshInstance3D.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = mesh
+	mm.instance_count = xforms.size()
+	for i in xforms.size():
+		var xf: Dictionary = xforms[i]
+		var s := float(xf["scale"])
+		var basis := Basis(Vector3.UP, float(xf["yaw"])) * Basis.from_scale(Vector3(s, s, s))
+		mm.set_instance_transform(i, Transform3D(basis, xf["pos"]))
+		var v := 1.0 - tint_var + rng.randf() * tint_var * 2.0
+		mm.set_instance_color(i, Color(v, v, v))
+	node.multimesh = mm
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
+
+
+func _scatter_in_poly(pts: Array, count: int, rng: RandomNumberGenerator, out: Array, h_min: float, h_max: float) -> void:
+	if pts.size() < 3:
+		return
+	var minx := 1e9; var maxx := -1e9; var minz := 1e9; var maxz := -1e9
+	for p in pts:
+		minx = minf(minx, p.x); maxx = maxf(maxx, p.x)
+		minz = minf(minz, p.z); maxz = maxf(maxz, p.z)
+	var placed := 0
+	var tries := 0
+	while placed < count and tries < count * 40:
+		tries += 1
+		var px := rng.randf_range(minx, maxx)
+		var pz := rng.randf_range(minz, maxz)
+		if _point_in_poly(Vector2(px, pz), pts):
+			out.append({"pos": Vector3(px, ground_height(px, pz), pz), "yaw": rng.randf() * TAU, "scale": rng.randf_range(h_min, h_max)})
+			placed += 1
+
+
+func _build_cover() -> void:
+	if not FileAccess.file_exists("res://data/landscape_1863.json"):
+		return
+	var data: Dictionary = JSON.parse_string(FileAccess.open("res://data/landscape_1863.json", FileAccess.READ).get_as_text())
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 18630703
+	var wheat: Array = []
+	var grass: Array = []
+	var run_pts: Array = []
+	for feat in data.get("features", []):
+		var kind := str(feat.get("kind", ""))
+		if kind == "field":
+			_scatter_in_poly(_feat_points(feat, "polygon"), WHEAT_COUNT, rng, wheat, 0.9, 1.1)
+		elif kind == "orchard":
+			_scatter_in_poly(_feat_points(feat, "polygon"), GRASS_COUNT / 2, rng, grass, 0.7, 1.0)
+		elif kind == "water":
+			run_pts = _feat_points(feat, "points")
+	# Grass along Plum Run's banks.
+	for i in range(run_pts.size() - 1):
+		var a: Vector3 = run_pts[i]
+		var b: Vector3 = run_pts[i + 1]
+		var steps := int(a.distance_to(b) / 9.0)
+		for s in steps:
+			var p: Vector3 = a.lerp(b, (float(s) + 0.5) / float(maxi(steps, 1)))
+			p.x += rng.randf_range(-7.0, 7.0)
+			p.z += rng.randf_range(-7.0, 7.0)
+			grass.append({"pos": Vector3(p.x, ground_height(p.x, p.z), p.z), "yaw": rng.randf() * TAU, "scale": rng.randf_range(0.8, 1.2)})
+	_cover_multimesh(wheat, _cross_quad_mesh(1.0, 1.0), _blade_texture(true), 0.055, 0.16, rng)
+	_cover_multimesh(grass, _cross_quad_mesh(0.5, 0.8), _blade_texture(false), 0.04, 0.2, rng)
+	# Scrub on the Round Tops: dark tufts where the slope bares rock.
+	var scrub: Array = []
+	for f in meta["features"]:
+		if str(f["name"]) in ["Little Round Top", "Big Round Top"]:
+			var c := Vector3(float(f["x_m"]) - size_x * 0.5, 0.0, float(f["z_m"]) - size_z * 0.5)
+			var placed := 0
+			var tries := 0
+			while placed < SCRUB_COUNT / 2 and tries < SCRUB_COUNT * 30:
+				tries += 1
+				var px := c.x + rng.randf_range(-430.0, 430.0)
+				var pz := c.z + rng.randf_range(-430.0, 430.0)
+				if Vector2(px - c.x, pz - c.z).length() > 430.0:
+					continue
+				var g := absf(ground_height(px + 8.0, pz) - ground_height(px - 8.0, pz)) + absf(ground_height(px, pz + 8.0) - ground_height(px, pz - 8.0))
+				if g > 2.6:
+					scrub.append({"pos": Vector3(px, ground_height(px, pz) - 0.05, pz), "yaw": rng.randf() * TAU, "scale": rng.randf_range(0.7, 1.5)})
+					placed += 1
+	if not scrub.is_empty():
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_st_box(st, Vector3(0, 0.32, 0), Vector3(1.5, 0.65, 1.5), Color(0.16, 0.24, 0.11), 0.0)
+		_st_box(st, Vector3(0.2, 0.72, 0.1), Vector3(1.0, 0.5, 1.0), Color(0.19, 0.28, 0.13), 0.6)
+		var smat := StandardMaterial3D.new()
+		smat.vertex_color_use_as_albedo = true
+		smat.roughness = 1.0
+		var smesh := st.commit()
+		smesh.surface_set_material(0, smat)
+		var node := MultiMeshInstance3D.new()
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = smesh
+		mm.instance_count = scrub.size()
+		for i in scrub.size():
+			var xf: Dictionary = scrub[i]
+			var s := float(xf["scale"])
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, float(xf["yaw"])) * Basis.from_scale(Vector3(s, s, s)), xf["pos"]))
+		node.multimesh = mm
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(node)
+	print("Cover: %d wheat, %d grass, %d scrub instances" % [wheat.size(), grass.size(), scrub.size()])
 
 
 # ------------------------------------------------------------- landscape
@@ -906,6 +1711,8 @@ func _add_farm(feat: Dictionary) -> void:
 	mi.mesh = st.commit()
 	mi.mesh.surface_set_material(0, mat)
 	add_child(mi)
+	if clean_capture:
+		return
 	var lab := Label3D.new()
 	lab.text = str(feat.get("name", "farm"))
 	lab.font_size = 48
@@ -916,6 +1723,7 @@ func _add_farm(feat: Dictionary) -> void:
 	lab.outline_modulate = Color(0.08, 0.08, 0.06, 0.9)
 	lab.position = c + Vector3(0, 12, 0)
 	add_child(lab)
+	label_nodes.append(lab)
 
 
 # -------------------------------------------------------------------- guns
@@ -937,6 +1745,7 @@ func _build_guns() -> void:
 		var az := deg_to_rad(float(bat["facing"]))
 		var dir := Vector3(sin(az), 0, -cos(az))
 		var right := Vector3(-dir.z, 0, dir.x)
+		battery_pts.append({"pos": c, "side": str(bat["side"]), "id": str(bat["id"])})
 		var n := int(bat["guns"])
 		for g in n:
 			var off := (float(g) - float(n - 1) * 0.5) * 13.0
@@ -1128,6 +1937,7 @@ func _setup_benchmark() -> void:
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	ui_layer = layer
 	var panel := PanelContainer.new()
 	panel.position = Vector2(12, 12)
 	layer.add_child(panel)
@@ -1294,6 +2104,107 @@ func _fly_to(place: String) -> void:
 	cam_pitch = basis.get_euler().x
 
 
+# ------------------------------------------------------- capture modes
+
+## Dressed captures (docs/DRESSING.md §6): --clean hides the HUD and
+## every world-space label/pin for a manual capture; --shot NAME
+## stages one dressed beat (clock set, battle warmed so the smoke
+## banks and the fallen are already lived-in) and saves a still to
+## user://; --tape NAME flies a slow camera along a beat while the
+## clock runs, for video capture of the window. All three are clean
+## by construction — the sibling lane's --clean-capture (fixed 16:30
+## Vincent frame for the Wan skin) is untouched.
+func _apply_clean() -> void:
+	if ui_layer:
+		ui_layer.visible = false
+	for n in label_nodes:
+		(n as Node3D).visible = false
+
+
+func _settle_deploy() -> void:
+	for k in 16:
+		_update_units(0.3)
+
+
+func _warm_battle(minutes: float) -> void:
+	_settle_deploy()
+	var steps := int(minutes / 0.06)
+	for s in steps:
+		_combat_step(0.06)
+		_update_smoke(0.06, 0.0)
+	_update_units(0.0)
+	var active := 0
+	for p in smoke_pool:
+		if bool(p["active"]):
+			active += 1
+	var eng: Array = []
+	for u in units:
+		if bool(u.get("engaged", false)):
+			eng.append(str(u["slug"]))
+	print("WARM: engaged=", eng, " active puffs=", active)
+
+
+func _shot_config(name: String) -> Dictionary:
+	match name:
+		"vincent-crest":
+			var a := latlon_to_world(39.7920, -77.2364)
+			return {"clock": 16.0 * 60.0 + 47.0, "warm": 7.0, "cam": a + Vector3(128, 40, 178), "look": latlon_to_world(39.7883, -77.2364) + Vector3(0, 4, 0)}
+		"vincent-close":
+			var a0 := latlon_to_world(39.7883, -77.2364)
+			return {"clock": 16.0 * 60.0 + 47.0, "warm": 7.0, "cam": a0 + Vector3(148, 20, 34), "look": a0 + Vector3(-44, 2, 8)}
+		"wheatfield":
+			var a2 := latlon_to_world(39.7968, -77.2438)
+			return {"clock": 17.0 * 60.0 + 54.0, "warm": 8.0, "cam": a2 + Vector3(-168, 40, 172), "look": a2 + Vector3(0, 3, 0)}
+		"peach-orchard":
+			var a3 := latlon_to_world(39.7996, -77.2448)
+			return {"clock": 18.0 * 60.0 + 52.0, "warm": 9.0, "cam": a3 + Vector3(-196, 44, 96), "look": a3 + Vector3(0, 3, 0)}
+		_:
+			var a4 := latlon_to_world(39.7920, -77.2364)
+			return {"clock": 17.0 * 60.0 + 32.0, "warm": 10.0, "cam": a4 + Vector3(760, 300, 890), "look": a4 + Vector3(-150, 0, -100)}
+
+
+func _setup_shot() -> void:
+	_apply_clean()
+	var cfg := _shot_config(shot_name)
+	sim_minutes = float(cfg["clock"])
+	prev_sim = sim_minutes
+	_warm_battle(float(cfg["warm"]))
+	_update_sun()
+	camera.position = cfg["cam"]
+	camera.look_at(cfg["look"], Vector3.UP)
+	playing = false
+	print("DRESSED SHOT staged: ", shot_name, " at ", _clock_str(sim_minutes))
+
+
+func _setup_tape() -> void:
+	_apply_clean()
+	match tape_name:
+		"peach":
+			tape_cfg = {"unit": "barksdale", "clock": 18.0 * 60.0 + 27.0, "speed": 60.0, "dur": 42.0, "cam0": Vector3(-330, 95, 190), "cam1": Vector3(-105, 30, 52)}
+		_:
+			tape_cfg = {"unit": "vincent_lrt", "clock": 16.0 * 60.0 + 13.0, "speed": 40.0, "dur": 48.0, "cam0": Vector3(330, 120, 400), "cam1": Vector3(95, 26, 128)}
+	sim_minutes = float(tape_cfg["clock"])
+	prev_sim = sim_minutes
+	speed_mult = float(tape_cfg["speed"])
+	playing = true
+	_settle_deploy()
+	print("DRESSED TAPE rolling: ", tape_name, " from ", _clock_str(sim_minutes))
+
+
+func _tape_camera_step(delta: float) -> void:
+	tape_elapsed += delta
+	var u := _unit_by_slug(str(tape_cfg["unit"]))
+	if u.is_empty():
+		return
+	var anchor: Vector3 = _formation_state(u["keyframes"], sim_minutes)["pos"]
+	var f := smoothstep(0.0, 1.0, clampf(tape_elapsed / float(tape_cfg["dur"]), 0.0, 1.0))
+	camera.position = anchor + (tape_cfg["cam0"] as Vector3).lerp(tape_cfg["cam1"], f)
+	camera.look_at(anchor + Vector3(0, 4, 0), Vector3.UP)
+	if tape_elapsed >= float(tape_cfg["dur"]):
+		print("DRESSED TAPE done: ", tape_name)
+		get_tree().quit()
+
+
 # ------------------------------------------------------- orientation
 
 ## The opening beat (APPLICATION §1.3, compressed to what this build
@@ -1375,6 +2286,34 @@ func _current_lines() -> String:
 
 
 func _process(delta: float) -> void:
+	if shot_mode:
+		shot_frames += 1
+		if shot_frames >= 40:
+			var img := get_viewport().get_texture().get_image()
+			img.save_png("user://dressed-" + shot_name + ".png")
+			print("DRESSED SHOT saved: dressed-", shot_name, ".png size=", img.get_size())
+			get_tree().quit()
+		return
+	if tape_mode:
+		_tape_camera_step(delta)
+	if clean_capture:
+		# Capture-only scene state (S10.10): the tape at 16:30 with every
+		# non-diegetic element absent - no feature labels or pins, no farm
+		# labels, no HUD. Figures, terrain, landscape and the sim's own
+		# sun only, so a diffusion skin has nothing false to carry.
+		sim_minutes = 16.0 * 60.0 + 30.0
+		_update_units(delta)
+		_update_sun()
+		var anchor := latlon_to_world(39.7883, -77.2364)
+		camera.position = anchor + clean_cam_offset
+		camera.look_at(anchor + clean_cam_look, Vector3.UP)
+		capture_frames += 1
+		if capture_frames == 50:
+			var img := get_viewport().get_texture().get_image()
+			var err := img.save_png("/home/caseydigennaro/gb-captures/vincent-crest-1630-clean.png")
+			print("CLEAN CAPTURE saved size=", img.get_size(), " err=", err)
+			get_tree().quit()
+		return
 	if screenshot_mode:
 		sim_minutes = 16.0 * 60.0 + 26.0  # 16:26 — Vincent on the slope
 		_update_units(delta)
@@ -1415,8 +2354,14 @@ func _process(delta: float) -> void:
 		sim_minutes = minf(sim_minutes + delta * speed_mult / 60.0, WINDOW_END)
 	_update_units(delta)
 	_update_sun()
+	if prev_sim >= 0.0:
+		_combat_step(clampf(sim_minutes - prev_sim, 0.0, 0.25))
+	_update_smoke(clampf(sim_minutes - prev_sim, 0.0, 0.25) if prev_sim >= 0.0 else 0.0, delta)
+	prev_sim = sim_minutes
 	if orient_active:
 		_orientation_step(delta)
+	elif tape_mode:
+		pass  # the tape step above owns the camera
 	else:
 		_update_camera(delta)
 	_tape_beats()
