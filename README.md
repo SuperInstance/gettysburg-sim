@@ -43,7 +43,7 @@ something.
   32 pieces placed in 6 batteries from `data/guns.json`, which records
   that the Napoleon stands in for Parrott and Ordnance rifles.
 - **Agency** (`docs/AGENCY.md`): one real decision — delay Barksdale
-  by two minutes before his 18:28 step-off (button or key D). A
+  by two minutes before his 18:28 step-off (button or key B). A
   director action, logged on the tape with both branches measured in
   `tape/branch_ab.jsonl`: at 19:12 the historical brigade stands on
   Bigelow's position; the delayed one is 43 m short of it, finishing
@@ -154,7 +154,7 @@ DISPLAY=:1 ~/godot/Godot_v4.4.1-stable_linux.arm64 --path .
 Click the scene to capture the mouse; WASD/QE fly, Shift fast, Esc
 releases. The panel carries Pause, Replay, a time scrubber
 (15:55–19:45), speed from 1× to 240×, and the agency button
-(**Delay Barksdale 2 min**, key D, live until 18:28). Headless
+(**Delay Barksdale 2 min**, key B, live until 18:28). Headless
 measurements: `-- --benchmark` (frame rate) and `-- --agency-ab`
 (writes `tape/branch_ab.jsonl`).
 

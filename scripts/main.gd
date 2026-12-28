@@ -58,6 +58,15 @@ var fps_label: Label
 var scrub: HSlider
 var play_button: Button
 
+# Discoverability (R-10, playtest run 02 -> run 03): the orders board,
+# the opening orientation flight, and the clickable flight pad.
+var caption_label: Label
+var orient_active := false
+var orient_t := 0.0
+var orient_from := Vector3.ZERO
+var fly_flags := {}              # flight-pad verb -> held (set by on-screen buttons)
+var full_lines := false          # R-11 quiet HUD: key L toggles every brigade line
+
 var benchmark := false
 var screenshot_mode := false
 var shot_frames := 0
@@ -87,6 +96,7 @@ func _ready() -> void:
 	_build_ui()
 	if not benchmark and not screenshot_mode:
 		_open_tape()
+		_start_orientation()
 	if benchmark:
 		_setup_benchmark()
 	print("RENDERER video adapter: ", RenderingServer.get_video_adapter_name(), " | API: ", RenderingServer.get_video_adapter_api_version())
@@ -1032,7 +1042,7 @@ func _reset_agency() -> void:
 		if agency_button:
 			agency_button.disabled = false
 		if agency_label:
-			agency_label.text = "Agency: one decision — delay Barksdale's step-off by 2 minutes (key D), before 18:28. Logged on the tape as a director action."
+			agency_label.text = "Agency: one decision — delay Barksdale's step-off by 2 minutes (key B), before 18:28. Logged on the tape as a director action."
 	beat_fired.clear()
 	_tape({"type": "replay", "agency_reset": true})
 
@@ -1164,7 +1174,7 @@ func _build_ui() -> void:
 	agency_button.pressed.connect(_apply_agency_delay)
 	vbox.add_child(agency_button)
 	agency_label = Label.new()
-	agency_label.text = "Agency: one decision — delay Barksdale's step-off by 2 minutes (key D), before 18:28. Logged on the tape as a director action."
+	agency_label.text = "Agency: one decision — delay Barksdale's step-off by 2 minutes (key B), before 18:28. Logged on the tape as a director action."
 	agency_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	agency_label.custom_minimum_size = Vector2(430, 0)
 	agency_label.add_theme_font_size_override("font_size", 11)
@@ -1178,26 +1188,190 @@ func _build_ui() -> void:
 	fps_label.add_theme_font_size_override("font_size", 12)
 	vbox.add_child(fps_label)
 	var hint := Label.new()
-	hint.text = "Click scene to capture mouse - WASD/QE fly, Shift fast, Esc release"
+	hint.text = "Click the field to fly — every verb is on the orders board (top right)."
 	hint.add_theme_font_size_override("font_size", 12)
 	vbox.add_child(hint)
+	_build_orders_board(layer)
+	# Orientation caption: one line, bottom centre, only while the
+	# opening flight is showing the visitor how this place works.
+	caption_label = Label.new()
+	caption_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	caption_label.offset_left = 60
+	caption_label.offset_right = -60
+	caption_label.offset_top = -96
+	caption_label.offset_bottom = -36
+	caption_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	caption_label.add_theme_font_size_override("font_size", 24)
+	caption_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	caption_label.add_theme_constant_override("outline_size", 10)
+	caption_label.visible = false
+	layer.add_child(caption_label)
 	if benchmark:
 		layer.visible = false
 
 
+## The headquarters orders board (R-10): every verb the visit has,
+## in-world, readable at a glance, with buttons for the verbs a cold
+## visitor is likeliest to want before they know any keys exist.
+func _build_orders_board(layer: CanvasLayer) -> void:
+	var card := PanelContainer.new()
+	card.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	card.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	card.offset_left = -452
+	card.offset_right = -12
+	card.offset_top = 12
+	card.offset_bottom = 12
+	layer.add_child(card)
+	var v := VBoxContainer.new()
+	card.add_child(v)
+	var title := Label.new()
+	title.text = "HEADQUARTERS — ORDERS BOARD"
+	title.add_theme_font_size_override("font_size", 16)
+	v.add_child(title)
+	var fly := Label.new()
+	fly.text = "FLY — click the field to take the reins: mouse looks, W A S D move, Q down, E up, Shift fast, wheel sets speed, Esc lets go."
+	fly.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	fly.custom_minimum_size = Vector2(424, 0)
+	fly.add_theme_font_size_override("font_size", 12)
+	v.add_child(fly)
+	var go_row := HBoxContainer.new()
+	v.add_child(go_row)
+	var go_lab := Label.new()
+	go_lab.text = "GO TO:"
+	go_lab.add_theme_font_size_override("font_size", 12)
+	go_row.add_child(go_lab)
+	for place in ["Little Round Top", "Peach Orchard", "Cemetery Hill"]:
+		var b := Button.new()
+		b.text = place
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(_fly_to.bind(place))
+		go_row.add_child(b)
+	var pad_lab := Label.new()
+	pad_lab.text = "OR HOLD A BUTTON TO FLY:"
+	pad_lab.add_theme_font_size_override("font_size", 12)
+	v.add_child(pad_lab)
+	var pad := GridContainer.new()
+	pad.columns = 3
+	v.add_child(pad)
+	for spec in [["Rise (E)", "rise"], ["Forward (W)", "fwd"], ["Sink (Q)", "sink"], ["Left (A)", "left"], ["Back (S)", "back"], ["Right (D)", "right"]]:
+		pad.add_child(_pad_button(spec[0], spec[1]))
+	var rest := Label.new()
+	rest.text = "TIME — Play/Pause, the scrub line and speed sit on the clock panel (top left).\nDECIDE — before 18:28 you may hold Barksdale's brigade back 2 minutes: the button on the clock panel, or key B. It is written on the record.\nASK — the Narrator answers questions at the station page http://thor.local:8101/talk — he is not inside this scene yet."
+	rest.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rest.custom_minimum_size = Vector2(424, 0)
+	rest.add_theme_font_size_override("font_size", 12)
+	v.add_child(rest)
+
+
+func _pad_button(text: String, verb: String) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(136, 34)
+	b.focus_mode = Control.FOCUS_NONE
+	b.button_down.connect(func() -> void: fly_flags[verb] = true)
+	b.button_up.connect(func() -> void: fly_flags[verb] = false)
+	return b
+
+
+## One click and the visitor is somewhere that matters — the flight
+## taught by arrival, before any key is learned.
+func _fly_to(place: String) -> void:
+	var target := Vector3.ZERO
+	match place:
+		"Little Round Top":
+			target = latlon_to_world(39.7920, -77.2364)
+		"Peach Orchard":
+			target = latlon_to_world(39.8003, -77.2503)
+		"Cemetery Hill":
+			target = latlon_to_world(39.8213, -77.2294)
+	if orient_active:
+		_end_orientation()
+	camera.position = target + Vector3(300, 130, 380)
+	camera.look_at(target + Vector3(0, 8, 0), Vector3.UP)
+	var basis := camera.transform.basis
+	cam_yaw = basis.get_euler().y
+	cam_pitch = basis.get_euler().x
+
+
+# ------------------------------------------------------- orientation
+
+## The opening beat (APPLICATION §1.3, compressed to what this build
+## can honestly show): the camera flies itself — one flight, shown not
+## told — while four captions name the ground, the race, the reins and
+## the decision. Any input ends it; the visitor's first click or key
+## is the handover.
+const ORIENT_CAPTIONS := [
+	[0.0, "2 July 1863 — the afternoon is already moving. Nine brigades are on this field."],
+	[6.0, "Hood's men are stepping off below — and Vincent's brigade is racing for that hill: Little Round Top."],
+	[12.0, "You can fly this field. Click it to take the reins: mouse looks, W A S D move — or hold the buttons on the orders board."],
+	[18.0, "One decision is yours: hold Barksdale back two minutes (key B, before 18:28). Then ask the Narrator anything."],
+]
+
+func _start_orientation() -> void:
+	orient_active = true
+	orient_t = 0.0
+	orient_from = camera.position
+	caption_label.visible = true
+	caption_label.text = ORIENT_CAPTIONS[0][1]
+
+
+func _end_orientation() -> void:
+	orient_active = false
+	caption_label.visible = false
+	var basis := camera.transform.basis
+	cam_yaw = basis.get_euler().y
+	cam_pitch = basis.get_euler().x
+
+
+func _orientation_step(delta: float) -> void:
+	orient_t += delta
+	var lrt := latlon_to_world(39.7920, -77.2364)
+	var close := lrt + Vector3(150, 55, 215)
+	var vantage := lrt + Vector3(430, 200, 540)
+	if orient_t < 11.0:
+		var f := smoothstep(0.0, 1.0, orient_t / 11.0)
+		camera.position = orient_from.lerp(close, f)
+	else:
+		var f2 := smoothstep(0.0, 1.0, clampf((orient_t - 11.0) / 13.0, 0.0, 1.0))
+		camera.position = close.lerp(vantage, f2)
+	camera.look_at(lrt + Vector3(0, 10, 0), Vector3.UP)
+	for cap in ORIENT_CAPTIONS:
+		if orient_t >= float(cap[0]):
+			caption_label.text = cap[1]
+	if orient_t >= 24.0:
+		_end_orientation()
+
+
 func _current_lines() -> String:
-	var out: Array = []
+	# R-11 (run 02): the old label re-served every brigade's line at
+	# every step — news once, noise forever after, and it drowned a
+	# 32k-context player in 24 actions. Default is now the quiet HUD:
+	# only the freshest beat is news, plus a count. Key L asks for
+	# every line, and gets them.
+	var all: Array = []
+	var latest := ""
+	var latest_t := -1.0
 	for u in units:
 		var kfs: Array = u["keyframes"]
 		if sim_minutes < float(kfs[0]["t"]):
 			continue
 		var s := ""
+		var s_t := -1.0
 		for bl in u["lines"]:
 			if sim_minutes >= float(bl["t"]):
 				s = "%s — %s" % [u["short"], str(bl["comment"]).substr(0, 72)]
+				s_t = float(bl["t"])
 		if s != "":
-			out.append(s)
-	return "\n".join(out)
+			all.append(s)
+			if s_t > latest_t:
+				latest = s
+				latest_t = s_t
+	if full_lines:
+		return "\n".join(all)
+	if all.size() > 1:
+		return latest + "\n(+%d more movements under way — key L for every line)" % (all.size() - 1)
+	return latest
 
 
 func _process(delta: float) -> void:
@@ -1241,7 +1415,10 @@ func _process(delta: float) -> void:
 		sim_minutes = minf(sim_minutes + delta * speed_mult / 60.0, WINDOW_END)
 	_update_units(delta)
 	_update_sun()
-	_update_camera(delta)
+	if orient_active:
+		_orientation_step(delta)
+	else:
+		_update_camera(delta)
 	_tape_beats()
 	_agency_window_check()
 	# UI
@@ -1255,21 +1432,30 @@ func _process(delta: float) -> void:
 
 
 func _update_camera(delta: float) -> void:
-	if Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
+	var pad_held := false
+	for v in fly_flags.values():
+		if v:
+			pad_held = true
+	# Keys need the mouse captured; the on-screen pad does not — that
+	# asymmetry is the point of the pad (R-10).
+	if Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED and not pad_held:
 		return
 	var mv := Vector3.ZERO
-	if Input.is_key_pressed(KEY_W): mv.z -= 1.0
-	if Input.is_key_pressed(KEY_S): mv.z += 1.0
-	if Input.is_key_pressed(KEY_A): mv.x -= 1.0
-	if Input.is_key_pressed(KEY_D): mv.x += 1.0
-	if Input.is_key_pressed(KEY_E): mv.y += 1.0
-	if Input.is_key_pressed(KEY_Q): mv.y -= 1.0
+	if Input.is_key_pressed(KEY_W) or fly_flags.get("fwd", false): mv.z -= 1.0
+	if Input.is_key_pressed(KEY_S) or fly_flags.get("back", false): mv.z += 1.0
+	if Input.is_key_pressed(KEY_A) or fly_flags.get("left", false): mv.x -= 1.0
+	if Input.is_key_pressed(KEY_D) or fly_flags.get("right", false): mv.x += 1.0
+	if Input.is_key_pressed(KEY_E) or fly_flags.get("rise", false): mv.y += 1.0
+	if Input.is_key_pressed(KEY_Q) or fly_flags.get("sink", false): mv.y -= 1.0
 	var sp := cam_speed * (4.0 if Input.is_key_pressed(KEY_SHIFT) else 1.0)
 	if mv != Vector3.ZERO:
 		camera.position += camera.transform.basis * mv.normalized() * sp * delta
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# The orientation flight hands over at the visitor's first input.
+	if orient_active and not benchmark and ((event is InputEventMouseButton and event.pressed) or (event is InputEventKey and event.pressed)):
+		_end_orientation()
 	if event is InputEventMouseButton and event.pressed and not benchmark:
 		if Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
 			Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -1279,8 +1465,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			cam_speed /= 1.2
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-	if event is InputEventKey and event.pressed and event.keycode == KEY_D and not benchmark:
+	# B, not D: D is strafe-right. Until run 03 the decision shared a
+	# key with flying sideways, so a first-minute strafe would have
+	# fired the irreversible director action by accident.
+	if event is InputEventKey and event.pressed and event.keycode == KEY_B and not benchmark:
 		_apply_agency_delay()
+	if event is InputEventKey and event.pressed and event.keycode == KEY_L and not benchmark:
+		full_lines = not full_lines
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		cam_yaw -= event.relative.x * 0.0022
 		cam_pitch = clampf(cam_pitch - event.relative.y * 0.0022, -1.4, 1.4)
