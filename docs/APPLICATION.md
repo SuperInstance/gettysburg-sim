@@ -708,6 +708,42 @@ computed again.**
   what the boundary protocol passes it — which is exactly what a
   corps headquarters could see. §4.2's information model is not a
   feature bolted on; it is what tile sovereignty means.
+- **The room contract is a record, not a metaphor.** Adopted from
+  `holodeck-core`'s `Room` struct (April 2026 prior art —
+  `src/room.rs`), a tile-room is the fixed-shape record
+  `{address, exits, gauges/state, min_permission, booted,
+  data_source, history}` — April's room with tonight's address and
+  ledger grafted on, and small enough to stay a tile
+  (holodeck-cuda's ~256-byte room record is the family's scale
+  proof). Three of its fields are ones this design needs by name:
+  - **`min_permission` — the rank gate.** A tile declares the
+    lowest rank that may enter and work in it. Nor is §10.2's
+    rank ladder tonight's invention: it descends from
+    holodeck-core's six-rung verb-gated enum (Greenhorn → Crew →
+    Officer → Captain → Commander → Architect,
+    `src/permission.rs`), whose top two rungs already separate
+    *managing rooms* (Captain) from *remaking the world that
+    holds them* (Architect) — the inside loop's nudge/build
+    distinction, drawn in April.
+  - **`booted` — a tile is an address until it is booted.** The
+    family's rooms have a boot lifecycle (`boot()` /
+    `shutdown()`): unbooted, a room is an address, not a place.
+    That is crystallisation's lifecycle state wearing its working
+    name — a fluid tile is an address plus a score-resolution
+    promise; booting is the act that makes it a place with state,
+    and a crystallised tile is a booted room whose content
+    resolves from the address alone.
+  - **`data_source ∈ {Real, Sim, Mixed}` — per-tile epistemics,
+    as a field of the tile.** Every tile declares whether what it
+    shows is the record (Real), a reconstruction (Sim), or a
+    blend (Mixed). This absorbs, as one field, what §10.6's
+    provenance bookkeeping and the Eden-skin guardrail (a skin is
+    a rendering, never a memory) previously handled as
+    side-notes: skins and spectator fill-ins must *set* the
+    field — a skinned tile is Mixed at best, and says so in its
+    own record — and the Narrator's context packs (§5.1) *read*
+    it, so a docent answer weighs a tile's testimony by the
+    tile's own declared epistemics, not by a note beside it.
 - **The address is the references.** Put-Away Computing and the
   tensor-address line, applied as the substrate's addressing law: a
   tile is *put away* in a form whose address carries what is needed
@@ -733,6 +769,30 @@ computed again.**
   crystallisation gate; and Foundry's doctrine that the seed and
   parameters are the asset and geometry is a cache — a tile is that
   doctrine with an address.
+
+**Lineage, recorded plainly (2026-12-27, holodeck backbone
+survey).** The pattern this whole application is built around —
+stand inside the program, vibe an order, take the controls or
+give them back, close with a debrief — was specified in April
+2026 in `holodeck-studio/PLATO-PROTOCOL.md`, with a graded
+intervention ladder (Command → Vibe → Demonstrate → Take
+Controls → Debrief) and per-room scoring (quality, speed,
+autonomy, accuracy). Tonight's design descends from it; what
+tonight adds is the record discipline — tape, double-entry,
+scars — the protocol never had. The same family carries the
+collective-fiction rule this substrate runs on, in its git-native
+answer (`holodeck-studio`'s GIT-NATIVE-MUD.md, kin to the
+`git-native-mud` repo): **git is the consensus layer; divergence
+gets an address, never a branch.** And the mapping runs in
+reverse at one point, worth stating: the holodeck family never
+built a live-merge protocol — one server, or one git repo, was
+always the single trunk — and that missing piece is exactly what
+the fabric's δ=2 deadband-sync now supplies, measured on real
+links tonight (δ=2 survives at a 64.8× byte reduction, 100%
+delivery both WiFi directions). Trunk discipline from
+git-native, scoped divergence from the studio, live
+reconciliation from deadband-sync: three ancestors, three
+layers, none of them interchangeable.
 
 **What this means concretely for the sim:** one substrate serves all
 three faces of the application. Spectator fill-in (§10.1) is the
