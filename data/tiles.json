@@ -1,0 +1,398 @@
+{
+ "root": "gb",
+ "doctrine": "docs/APPLICATION.md S10.3 -- the battlefield is a tree of tiles; a tile's address is its references.",
+ "extent": {
+  "lat_min": 39.75,
+  "lat_max": 39.88,
+  "lon_min": -77.29,
+  "lon_max": -77.17,
+  "size_x_m": 10274.9,
+  "size_z_m": 14434.0,
+  "source": "USGS 3DEP 1 arc-second DEM (n40w078 GeoTIFF), via gdal_translate -projwin crop"
+ },
+ "tile_scheme": {
+  "form": "gb/q<digits>",
+  "digits": "one per quadtree level: 0=NW 1=NE 2=SW 3=SE",
+  "anchor": "NW corner of DEM extent",
+  "side_m": 14434.0,
+  "depth": 5,
+  "leaf_size_m": 451.0625
+ },
+ "rooms": [
+  {
+   "address": "gb/room/cemetery-hill",
+   "name": "Cemetery Hill",
+   "kind": "feature",
+   "lat": 39.822,
+   "lon": -77.2297,
+   "tile": "gb/q03231",
+   "neighbours": [
+    "gb/room/cemetery-ridge"
+   ],
+   "references": [
+    "data/meta.json features"
+   ],
+   "note": "meta.json feature"
+  },
+  {
+   "address": "gb/room/cemetery-ridge",
+   "name": "Cemetery Ridge",
+   "kind": "feature",
+   "lat": 39.806,
+   "lon": -77.2328,
+   "tile": "gb/q21030",
+   "neighbours": [
+    "gb/room/cemetery-hill",
+    "gb/room/trostle-farm",
+    "gb/room/wheatfield-road"
+   ],
+   "references": [
+    "data/meta.json features"
+   ],
+   "note": "meta.json feature"
+  },
+  {
+   "address": "gb/room/little-round-top",
+   "name": "Little Round Top",
+   "kind": "feature",
+   "lat": 39.792,
+   "lon": -77.2364,
+   "tile": "gb/q21212",
+   "neighbours": [
+    "gb/room/big-round-top",
+    "gb/room/valley-of-death",
+    "gb/room/devils-den"
+   ],
+   "references": [
+    "blocking/vincent_lrt.blocking",
+    "blocking/maine20.blocking"
+   ],
+   "note": "meta.json feature"
+  },
+  {
+   "address": "gb/room/big-round-top",
+   "name": "Big Round Top",
+   "kind": "feature",
+   "lat": 39.7862,
+   "lon": -77.2394,
+   "tile": "gb/q21223",
+   "neighbours": [
+    "gb/room/little-round-top"
+   ],
+   "references": [
+    "data/meta.json features"
+   ],
+   "note": "meta.json feature"
+  },
+  {
+   "address": "gb/room/seminary-ridge",
+   "name": "Seminary Ridge",
+   "kind": "feature",
+   "lat": 39.816,
+   "lon": -77.2465,
+   "tile": "gb/q03222",
+   "neighbours": [
+    "gb/room/pitzers-woods",
+    "gb/room/warfield-ridge"
+   ],
+   "references": [
+    "data/meta.json features"
+   ],
+   "note": "meta.json feature"
+  },
+  {
+   "address": "gb/room/devils-den",
+   "name": "Devil's Den",
+   "kind": "feature",
+   "lat": 39.7913,
+   "lon": -77.2424,
+   "tile": "gb/q21203",
+   "neighbours": [
+    "gb/room/houcks-ridge",
+    "gb/room/plum-run",
+    "gb/room/wheatfield"
+   ],
+   "references": [
+    "blocking/ward.blocking",
+    "blocking/robertson.blocking",
+    "blocking/law.blocking"
+   ],
+   "note": "meta.json feature"
+  },
+  {
+   "address": "gb/room/peach-orchard",
+   "name": "The Peach Orchard",
+   "kind": "feature",
+   "lat": 39.7993,
+   "lon": -77.2497,
+   "tile": "gb/q20133",
+   "neighbours": [
+    "gb/room/emmitsburg-road",
+    "gb/room/wheatfield",
+    "gb/room/trostle-farm"
+   ],
+   "references": [
+    "blocking/barksdale.blocking"
+   ],
+   "note": "meta.json feature (Sherfy farm)"
+  },
+  {
+   "address": "gb/room/plum-run",
+   "name": "Plum Run",
+   "kind": "feature",
+   "lat": 39.7948,
+   "lon": -77.2398,
+   "tile": "gb/q21201",
+   "neighbours": [
+    "gb/room/devils-den",
+    "gb/room/valley-of-death",
+    "gb/room/wheatfield"
+   ],
+   "references": [
+    "data/meta.json features"
+   ],
+   "note": "meta.json feature"
+  },
+  {
+   "address": "gb/room/wheatfield",
+   "name": "The Wheatfield",
+   "kind": "field",
+   "lat": 39.7955,
+   "lon": -77.241,
+   "tile": "gb/q21201",
+   "neighbours": [
+    "gb/room/rose-woods",
+    "gb/room/devils-den",
+    "gb/room/stony-hill",
+    "gb/room/peach-orchard"
+   ],
+   "references": [
+    "blocking/kershaw.blocking",
+    "blocking/semmes.blocking",
+    "blocking/caldwell.blocking"
+   ],
+   "note": "Research report S1: ~20-acre wheat field (Rose farm) between Peach Orchard ridge and Houck's Ridge/Stony Hill; Wheatfield Road crosses Plum Run at 39.7969,-77.2390. Centre placed from report geography -- first cut."
+  },
+  {
+   "address": "gb/room/rose-woods",
+   "name": "Rose Woods",
+   "kind": "woodlot",
+   "lat": 39.7945,
+   "lon": -77.2445,
+   "tile": "gb/q21202",
+   "neighbours": [
+    "gb/room/wheatfield",
+    "gb/room/stony-hill"
+   ],
+   "references": [
+    "blocking/kershaw.blocking",
+    "blocking/semmes.blocking"
+   ],
+   "note": "Research report S1 named woodlot, Wheatfield sector. Centre placed from report geography -- first cut."
+  },
+  {
+   "address": "gb/room/stony-hill",
+   "name": "Stony Hill",
+   "kind": "feature",
+   "lat": 39.7975,
+   "lon": -77.244,
+   "tile": "gb/q21200",
+   "neighbours": [
+    "gb/room/rose-woods",
+    "gb/room/wheatfield"
+   ],
+   "references": [
+    "blocking/kershaw.blocking"
+   ],
+   "note": "Research report S1 named feature, Wheatfield sector. First cut."
+  },
+  {
+   "address": "gb/room/houcks-ridge",
+   "name": "Houck's Ridge",
+   "kind": "feature",
+   "lat": 39.7925,
+   "lon": -77.2405,
+   "tile": "gb/q21203",
+   "neighbours": [
+    "gb/room/devils-den",
+    "gb/room/plum-run"
+   ],
+   "references": [
+    "blocking/ward.blocking",
+    "blocking/law.blocking"
+   ],
+   "note": "Research report S1: Devil's Den / Houck's Ridge, elev 561 ft. First cut."
+  },
+  {
+   "address": "gb/room/valley-of-death",
+   "name": "Valley of Death",
+   "kind": "feature",
+   "lat": 39.7935,
+   "lon": -77.2385,
+   "tile": "gb/q21203",
+   "neighbours": [
+    "gb/room/plum-run",
+    "gb/room/little-round-top"
+   ],
+   "references": [],
+   "note": "Research report S1: Plum Run valley below Little Round Top. First cut."
+  },
+  {
+   "address": "gb/room/trostle-farm",
+   "name": "Trostle Farm",
+   "kind": "farm",
+   "lat": 39.8002,
+   "lon": -77.2378,
+   "tile": "gb/q21023",
+   "neighbours": [
+    "gb/room/peach-orchard",
+    "gb/room/cemetery-ridge",
+    "gb/room/wheatfield-road"
+   ],
+   "references": [
+    "blocking/barksdale.blocking"
+   ],
+   "note": "Sickles wounded near Trostle barn ~19:00-19:30 (research report S3). Centre placed from report geography -- first cut."
+  },
+  {
+   "address": "gb/room/pitzers-woods",
+   "name": "Pitzer's Woods",
+   "kind": "woodlot",
+   "lat": 39.8055,
+   "lon": -77.2525,
+   "tile": "gb/q20131",
+   "neighbours": [
+    "gb/room/seminary-ridge"
+   ],
+   "references": [
+    "blocking/barksdale.blocking",
+    "blocking/kershaw.blocking"
+   ],
+   "note": "Research report S1/S3: Barksdale's jump-off. First cut."
+  },
+  {
+   "address": "gb/room/warfield-ridge",
+   "name": "Warfield Ridge",
+   "kind": "feature",
+   "lat": 39.7985,
+   "lon": -77.251,
+   "tile": "gb/q20311",
+   "neighbours": [
+    "gb/room/seminary-ridge",
+    "gb/room/peach-orchard"
+   ],
+   "references": [
+    "blocking/law.blocking",
+    "blocking/robertson.blocking"
+   ],
+   "note": "Research report S1: southern extension of Seminary Ridge; Hood/McLaws jump-off line. First cut."
+  },
+  {
+   "address": "gb/room/emmitsburg-road",
+   "name": "Emmitsburg Road",
+   "kind": "road",
+   "lat": 39.802,
+   "lon": -77.243,
+   "tile": "gb/q21022",
+   "neighbours": [
+    "gb/room/peach-orchard",
+    "gb/room/pitzers-woods"
+   ],
+   "references": [
+    "blocking/barksdale.blocking",
+    "blocking/kershaw.blocking"
+   ],
+   "note": "Research report S1: runs between the armies along the Peach Orchard ridge; post-and-rail fences its obstacle. Centre is a point on the line -- first cut."
+  },
+  {
+   "address": "gb/room/taneytown-road",
+   "name": "Taneytown Road",
+   "kind": "road",
+   "lat": 39.8008,
+   "lon": -77.2298,
+   "tile": "gb/q21033",
+   "neighbours": [
+    "gb/room/cemetery-ridge",
+    "gb/room/wheatfield-road"
+   ],
+   "references": [
+    "blocking/vincent_lrt.blocking"
+   ],
+   "note": "Vincent ENTER point stands on it (blocking file). Centre is a point on the line -- first cut."
+  },
+  {
+   "address": "gb/room/wheatfield-road",
+   "name": "Wheatfield Road",
+   "kind": "road",
+   "lat": 39.7969,
+   "lon": -77.239,
+   "tile": "gb/q21201",
+   "neighbours": [
+    "gb/room/wheatfield",
+    "gb/room/taneytown-road",
+    "gb/room/trostle-farm"
+   ],
+   "references": [
+    "blocking/caldwell.blocking"
+   ],
+   "note": "Research report S1: crosses Plum Run at 39.7969,-77.2390; Peach Orchard to Plum Run crossing = 1,100 yd. Centre is the sourced crossing point."
+  }
+ ],
+ "units": [
+  {
+   "address": "gb/unit/usa/v-corps/barnes/vincent",
+   "name": "Vincent's Brigade (lead regiment blocked)",
+   "side": "USA",
+   "blocking": "blocking/vincent_lrt.blocking"
+  },
+  {
+   "address": "gb/unit/usa/v-corps/barnes/vincent/20th-maine",
+   "name": "20th Maine Infantry",
+   "side": "USA",
+   "blocking": "blocking/maine20.blocking"
+  },
+  {
+   "address": "gb/unit/usa/iii-corps/birney/ward",
+   "name": "Ward's Brigade",
+   "side": "USA",
+   "blocking": "blocking/ward.blocking"
+  },
+  {
+   "address": "gb/unit/usa/ii-corps/caldwell",
+   "name": "Caldwell's Division (brigades blocked as one actor)",
+   "side": "USA",
+   "blocking": "blocking/caldwell.blocking"
+  },
+  {
+   "address": "gb/unit/csa/longstreet/hood/law",
+   "name": "Law's Brigade (AL)",
+   "side": "CSA",
+   "blocking": "blocking/law.blocking"
+  },
+  {
+   "address": "gb/unit/csa/longstreet/hood/robertson",
+   "name": "Robertson's Brigade (TX/AR)",
+   "side": "CSA",
+   "blocking": "blocking/robertson.blocking"
+  },
+  {
+   "address": "gb/unit/csa/longstreet/mclaws/kershaw",
+   "name": "Kershaw's Brigade (SC)",
+   "side": "CSA",
+   "blocking": "blocking/kershaw.blocking"
+  },
+  {
+   "address": "gb/unit/csa/longstreet/mclaws/semmes",
+   "name": "Semmes' Brigade (GA)",
+   "side": "CSA",
+   "blocking": "blocking/semmes.blocking"
+  },
+  {
+   "address": "gb/unit/csa/longstreet/mclaws/barksdale",
+   "name": "Barksdale's Brigade (MS)",
+   "side": "CSA",
+   "blocking": "blocking/barksdale.blocking"
+  }
+ ],
+ "generated_by": "tools/build_tiles.py -- regenerate, do not hand-edit; --check verifies blocking annotations"
+}

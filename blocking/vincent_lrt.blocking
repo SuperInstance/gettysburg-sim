@@ -4,6 +4,19 @@
 # blocking still holds. (Mechanic stolen from the SCUMM line's puppet.js,
 # via synergy NOTES/2026-12-27-scumm-line.md.)
 #
+# UNIT: Vincent's Brigade — lead regiment (Barnes' Division, V Corps)
+# SIDE: USA
+# FIGURES: 500
+# ROOM: gb/unit/usa/v-corps/barnes/vincent
+# DESTINATION ROOM: gb/room/little-round-top
+#
+# Tile addresses (docs/APPLICATION.md S10.3, data/tiles.json): each beat
+# is annotated @gb/q<digits> — the depth-5 quadtree tile (~451 m leaf)
+# holding the beat's position, recomputed and verified by
+# tools/build_tiles.py --check. A FACE beat carries the tile of the
+# position the formation is standing on. Coordinates are checkable;
+# the annotation is not decoration.
+#
 # Movement source: research report timeline (gettysburg-simulation-research):
 # Warren finds Little Round Top held only by signalmen ~15:30-16:00;
 # Vincent's brigade reaches the hill ~16:15-16:30, ~10 minutes ahead of the
@@ -18,9 +31,9 @@
 # FACE (turn formation front to compass azimuth), HALT (stop; with FORM LINE
 # deploy from column of fours into two-rank line of battle).
 
-16:16 ENTER 39.8008 -77.2298 COLUMN FACE 180   # Taneytown Road, NE of Little Round Top — Warren's diversion
-16:19 MOVE  39.7970 -77.2330                    # west, crossing the Wheatfield Road line
-16:23 MOVE  39.7928 -77.2352                    # the saddle south of the hill, turning up the slope
-16:26 MOVE  39.7898 -77.2362 FORM LINE          # climb the southern slope, deploying as they come
-16:28 FACE  225                                 # front to the southwest, toward Big Round Top
-16:30 HALT  39.7883 -77.2364 FORM LINE          # southern crest of Little Round Top — the line stands
+16:16 ENTER 39.8008 -77.2298 COLUMN FACE 180 @gb/q21033   # Taneytown Road, NE of Little Round Top — Warren's diversion
+16:19 MOVE  39.7970 -77.2330 @gb/q21210                    # west, crossing the Wheatfield Road line
+16:23 MOVE  39.7928 -77.2352 @gb/q21212                    # the saddle south of the hill, turning up the slope
+16:26 MOVE  39.7898 -77.2362 FORM LINE @gb/q21230          # climb the southern slope, deploying as they come
+16:28 FACE  225 @gb/q21230                                 # front to the southwest, toward Big Round Top
+16:30 HALT  39.7883 -77.2364 FORM LINE @gb/q21230          # southern crest of Little Round Top — the line stands
