@@ -29,8 +29,9 @@ var cam_pitch := -0.32
 var cam_speed := 120.0
 
 var units: Array = []            # unit dicts, see _load_unit
-var figure_mesh: Mesh = null     # built by _make_figure_mesh (figures increment swaps the capsule for the minted soldier)
-var figure_y := 0.87             # instance origin height above ground for figure_mesh
+var figure_mesh: Mesh = null     # capsule fallback, built by _make_figure_mesh
+var soldier_meshes := {}         # side -> minted soldier Mesh (assets/, tools/mint_assets.py)
+var figure_y := 0.87             # instance origin height above ground (0.0 for the minted soldier: origin at its feet)
 var figure_tinted := true        # capsule takes side colours per instance; a minted mesh carries its own palette
 
 var sim_minutes := WINDOW_START
@@ -62,6 +63,7 @@ func _ready() -> void:
 	_make_figure_mesh()
 	_load_score()
 	_build_landscape()
+	_build_guns()
 	_build_camera()
 	_build_ui()
 	if benchmark:
@@ -291,9 +293,46 @@ func _blocking_files() -> Array:
 	return out
 
 
+func _mesh_from_glb(path: String) -> Mesh:
+	if not ResourceLoader.exists(path):
+		return null
+	var ps := load(path) as PackedScene
+	if ps == null:
+		return null
+	var root := ps.instantiate()
+	var mi := _find_mesh_instance(root)
+	var m: Mesh = null
+	if mi != null:
+		m = mi.mesh
+	root.free()
+	return m
+
+
+func _find_mesh_instance(n: Node) -> MeshInstance3D:
+	if n is MeshInstance3D:
+		return n
+	for c in n.get_children():
+		var r := _find_mesh_instance(c)
+		if r != null:
+			return r
+	return null
+
+
 func _make_figure_mesh() -> void:
-	# Placeholder body until the figures increment mints the soldier:
-	# the original test's capsule, tinted per side by instance colour.
+	# The figures increment's minted soldiers (tools/mint_assets.py,
+	# Blender on the Thor; provenance in docs/SCORE.md and the mint
+	# script). If the assets are absent, fall back to the original
+	# test's capsule, tinted per side by instance colour.
+	for side in ["USA", "CSA"]:
+		var path := "res://assets/soldier_%s.glb" % ("usa" if side == "USA" else "confederate")
+		var m := _mesh_from_glb(path)
+		if m != null:
+			soldier_meshes[side] = m
+	if soldier_meshes.size() == 2:
+		figure_tinted = false
+		figure_y = 0.0
+		print("Figures: minted soldiers in use (assets/soldier_usa.glb, assets/soldier_confederate.glb)")
+		return
 	var cap := CapsuleMesh.new()
 	cap.radius = 0.17
 	cap.height = 1.72
@@ -306,6 +345,7 @@ func _make_figure_mesh() -> void:
 	figure_mesh = cap
 	figure_y = 0.87
 	figure_tinted = true
+	print("Figures: minted soldiers NOT found — capsule fallback in use")
 
 
 func _load_score() -> void:
@@ -391,7 +431,7 @@ func _build_unit_figures(u: Dictionary) -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
-	mm.mesh = figure_mesh
+	mm.mesh = soldier_meshes.get(str(u["side"]), figure_mesh)
 	mm.instance_count = count
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 18630702 + count
@@ -828,6 +868,43 @@ func _add_farm(feat: Dictionary) -> void:
 	lab.outline_modulate = Color(0.08, 0.08, 0.06, 0.9)
 	lab.position = c + Vector3(0, 12, 0)
 	add_child(lab)
+
+
+# -------------------------------------------------------------------- guns
+
+func _build_guns() -> void:
+	if not FileAccess.file_exists("res://data/guns.json"):
+		print("Guns: data/guns.json not present — batteries not placed")
+		return
+	var mesh := _mesh_from_glb("res://assets/cannon.glb")
+	if mesh == null:
+		print("Guns: assets/cannon.glb not loaded — batteries not placed")
+		return
+	var data: Dictionary = JSON.parse_string(FileAccess.open("res://data/guns.json", FileAccess.READ).get_as_text())
+	var batteries: Array = data.get("batteries", [])
+	var xforms: Array = []
+	for bat in batteries:
+		var at: Array = bat["at"]
+		var c := latlon_to_world(float(at[0]), float(at[1]))
+		var az := deg_to_rad(float(bat["facing"]))
+		var dir := Vector3(sin(az), 0, -cos(az))
+		var right := Vector3(-dir.z, 0, dir.x)
+		var n := int(bat["guns"])
+		for g in n:
+			var off := (float(g) - float(n - 1) * 0.5) * 13.0
+			var p := c + right * off
+			p.y = ground_height(p.x, p.z)
+			xforms.append(Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.z)), p))
+	var node := MultiMeshInstance3D.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xforms.size()
+	for i in xforms.size():
+		mm.set_instance_transform(i, xforms[i])
+	node.multimesh = mm
+	add_child(node)
+	print("Guns placed: %d pieces in %d batteries (data/guns.json; Napoleon-class model for every battery — substitution on the record in guns.json)" % [xforms.size(), batteries.size()])
 
 
 # ------------------------------------------------------------------ stage
