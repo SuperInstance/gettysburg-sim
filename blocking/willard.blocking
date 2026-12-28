@@ -1,0 +1,27 @@
+# PUPPET-SCRIPT BLOCKING — Willard's Brigade (New York), Hays' Division, II Corps
+# Battle of Gettysburg, 2 July 1863. One line = one beat of the play.
+#
+# UNIT: Willard's Brigade (39th, 111th, 125th, 126th New York) — Hays' Division, II Corps
+# SIDE: USA
+# FIGURES: 520
+# ROOM: gb/unit/usa/ii-corps/hays/willard
+#
+# Sourcing: research report (gettysburg-simulation-research) S2 OOB and
+# S3 timeline. Willard's brigade — the Harper's Ferry brigade — lies
+# in reserve behind Cemetery Ridge until the breakthrough. As
+# Barksdale's advance spends itself near Plum Run, Hays sends Willard
+# forward: the report's S3 places the counterattack against Barksdale
+# near Plum Run at ~19:00, and docs/AGENCY.md puts Willard and the
+# Plum Run gun line in the same beat cluster that receives the
+# advance. The brigade comes down off the ridge, crosses Plum Run
+# and drives the Mississippians back across it; Willard is killed in
+# the counterattack (report S2 marks him (k)) — the fall is noted
+# at the beat whose ground it happened on. The brigade holds the
+# Trostle lane line at last light; the recall to the ridge comes
+# after dark, outside the window. Strength ~1,550; figures at 1 per
+# 3 men. Times +-20-30 min by source.
+
+18:56 ENTER 39.8028 -77.2344 COLUMN FACE 235 @gb/q21032  # coming forward off Cemetery Ridge from the II Corps reserve line
+19:06 MOVE  39.8012 -77.2372 FORM LINE @gb/q21032  # down to the Trostle lane, deploying
+19:16 MOVE  39.8002 -77.2394 @gb/q21023  # across Plum Run into Barksdale's spent advance — Willard falls in this ground
+19:40 HALT  39.8006 -77.2376 FORM LINE @gb/q21023  # holding the Trostle lane line west of Plum Run at last light

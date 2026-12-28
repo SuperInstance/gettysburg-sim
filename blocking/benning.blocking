@@ -1,0 +1,26 @@
+# PUPPET-SCRIPT BLOCKING — Benning's Brigade (Georgia), Hood's Division
+# Battle of Gettysburg, 2 July 1863. One line = one beat of the play.
+#
+# UNIT: Benning's Brigade (2nd, 15th, 17th, 20th Georgia) — Hood's Division, Longstreet's Corps
+# SIDE: CSA
+# FIGURES: 470
+# ROOM: gb/unit/csa/longstreet/hood/benning
+#
+# Sourcing: research report (gettysburg-simulation-research) S2 OOB and
+# S3 timeline. Benning is Hood's second line, in support of Robertson:
+# he follows Robertson in from Warfield Ridge and fights on his left
+# (Robertson's and Ward's files record the pairing from both sides).
+# The report's S3 puts "Benning/G. T. Anderson into Houck's Ridge/Plum
+# Run" and the Den's fall in the ~16:30-17:00 window to Robertson and
+# Benning together. Benning's Georgians then fight up Houck's Ridge
+# into the Valley of Death along Plum Run and hold the ridge line
+# into the evening. Strength ~1,400; figures at 1 per 3 men.
+# Times +-20-30 min by source.
+
+16:02 ENTER 39.7958 -77.2522 COLUMN FACE 95 @gb/q20311  # Warfield Ridge — stepping off in Robertson's support
+16:16 MOVE  39.7948 -77.2472 @gb/q21200  # east across the Bushman farm ground, closing on Robertson's left
+16:34 MOVE  39.7928 -77.2436 @gb/q21202  # Houck's Ridge south end, coming up on the Den fight
+16:50 MOVE  39.7918 -77.2422 FORM LINE @gb/q21203  # Devil's Den taken in this window, Benning on Robertson's left
+17:30 MOVE  39.7934 -77.2402 @gb/q21203  # up Houck's Ridge into the Valley of Death, along Plum Run
+18:10 FACE  55 @gb/q21203  # front northeast, toward Little Round Top
+18:45 HALT  39.7940 -77.2396 FORM LINE @gb/q21203  # holding the ridge / Plum Run line into the evening

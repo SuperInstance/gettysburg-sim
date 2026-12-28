@@ -266,6 +266,10 @@ measurement: **the director descopes some or all of the eight in
 writing, or the world lane blocks them.** Owner: the director
 (descope) / world lane (blocking).
 
+**Settled 2026-12-28:** the director's standing direction is the full
+afternoon, so the world lane blocked all eight — docs/D7-BLOCKING.md.
+Score: 17 actors, 8,377 figures; `build_tiles.py --check` clean.
+
 ---
 
 ## Pending items (not executed, owners and blockers named)

@@ -8,7 +8,7 @@
   "lon_max": -77.17,
   "size_x_m": 10274.9,
   "size_z_m": 14434.0,
-  "source": "USGS 3DEP 1 arc-second DEM (n40w078 GeoTIFF), via gdal_translate -projwin crop"
+  "source": "USGS 3DEP 1 m DEM (PA_17County_D24, four tiles x30y441/x30y442/x31y441/x31y442), mosaicked and block-averaged onto the grid; corrected 2026-12-28 under Duet R5 test D2 (was: USGS 3DEP 1 arc-second 30 m DEM)"
  },
  "tile_scheme": {
   "form": "gb/q<digits>",
@@ -115,7 +115,8 @@
    "references": [
     "blocking/ward.blocking",
     "blocking/robertson.blocking",
-    "blocking/law.blocking"
+    "blocking/law.blocking",
+    "blocking/benning.blocking"
    ],
    "note": "meta.json feature"
   },
@@ -132,7 +133,8 @@
     "gb/room/trostle-farm"
    ],
    "references": [
-    "blocking/barksdale.blocking"
+    "blocking/barksdale.blocking",
+    "blocking/graham.blocking"
    ],
    "note": "meta.json feature (Sherfy farm)"
   },
@@ -169,7 +171,8 @@
    "references": [
     "blocking/kershaw.blocking",
     "blocking/semmes.blocking",
-    "blocking/caldwell.blocking"
+    "blocking/caldwell.blocking",
+    "blocking/wofford.blocking"
    ],
    "note": "Research report S1: ~20-acre wheat field (Rose farm) between Peach Orchard ridge and Houck's Ridge/Stony Hill; Wheatfield Road crosses Plum Run at 39.7969,-77.2390. Centre placed from report geography -- first cut."
   },
@@ -219,7 +222,8 @@
    ],
    "references": [
     "blocking/ward.blocking",
-    "blocking/law.blocking"
+    "blocking/law.blocking",
+    "blocking/benning.blocking"
    ],
    "note": "Research report S1: Devil's Den / Houck's Ridge, elev 561 ft. First cut."
   },
@@ -250,7 +254,8 @@
     "gb/room/wheatfield-road"
    ],
    "references": [
-    "blocking/barksdale.blocking"
+    "blocking/barksdale.blocking",
+    "blocking/willard.blocking"
    ],
    "note": "Sickles wounded near Trostle barn ~19:00-19:30 (research report S3). Centre placed from report geography -- first cut."
   },
@@ -386,6 +391,54 @@
    "name": "Semmes' Brigade (GA)",
    "side": "CSA",
    "blocking": "blocking/semmes.blocking"
+  },
+  {
+   "address": "gb/unit/usa/iii-corps/birney/graham",
+   "name": "Graham's Brigade (PA)",
+   "side": "USA",
+   "blocking": "blocking/graham.blocking"
+  },
+  {
+   "address": "gb/unit/usa/iii-corps/humphreys",
+   "name": "Humphreys' Division (brigades blocked as one actor)",
+   "side": "USA",
+   "blocking": "blocking/humphreys.blocking"
+  },
+  {
+   "address": "gb/unit/usa/ii-corps/hays/willard",
+   "name": "Willard's Brigade (NY)",
+   "side": "USA",
+   "blocking": "blocking/willard.blocking"
+  },
+  {
+   "address": "gb/unit/usa/artillery-reserve/mcgilvery",
+   "name": "McGilvery's Artillery Line (Plum Run gun line)",
+   "side": "USA",
+   "blocking": "blocking/mcgilvery.blocking"
+  },
+  {
+   "address": "gb/unit/usa/ii-corps/gibbon/harrow/1st-minnesota",
+   "name": "1st Minnesota Infantry",
+   "side": "USA",
+   "blocking": "blocking/minnesota1.blocking"
+  },
+  {
+   "address": "gb/unit/csa/longstreet/hood/benning",
+   "name": "Benning's Brigade (GA)",
+   "side": "CSA",
+   "blocking": "blocking/benning.blocking"
+  },
+  {
+   "address": "gb/unit/csa/longstreet/hood/gt-anderson",
+   "name": "G. T. Anderson's Brigade (GA)",
+   "side": "CSA",
+   "blocking": "blocking/gt_anderson.blocking"
+  },
+  {
+   "address": "gb/unit/csa/longstreet/mclaws/wofford",
+   "name": "Wofford's Brigade (GA)",
+   "side": "CSA",
+   "blocking": "blocking/wofford.blocking"
   },
   {
    "address": "gb/unit/csa/longstreet/mclaws/barksdale",

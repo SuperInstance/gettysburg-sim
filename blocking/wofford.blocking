@@ -1,0 +1,29 @@
+# PUPPET-SCRIPT BLOCKING — Wofford's Brigade (Georgia), McLaws' Division
+# Battle of Gettysburg, 2 July 1863. One line = one beat of the play.
+#
+# UNIT: Wofford's Brigade (16th, 18th, 24th Georgia; Cobb's Legion; Phillips Legion; 3rd Georgia Sharpshooter Battalion) — McLaws' Division, Longstreet's Corps
+# SIDE: CSA
+# FIGURES: 470
+# ROOM: gb/unit/csa/longstreet/mclaws/wofford
+#
+# Sourcing: research report (gettysburg-simulation-research) S2 OOB and
+# S3 timeline. Wofford is McLaws' last brigade — the division reserve
+# behind the Peach Orchard sector while Kershaw, Semmes and Barksdale
+# go in (Kershaw's file notes Wofford coming up on his left late in
+# the fight). In the evening Wofford advances over the Emmitsburg
+# Road and down the Wheatfield Road, strikes Caldwell's division in
+# flank in the Wheatfield — Caldwell's file records the same blow
+# from the receiving side, and the report's S3 has Wofford flanking
+# Caldwell in the ~17:00-18:00 Wheatfield fighting, read here on
+# Caldwell's later timing — and drives it back to the Wheatfield
+# Road line, pushing on to Plum Run: the deepest Confederate advance
+# in this sector. Strength ~1,400; figures at 1 per 3 men.
+# Times +-20-30 min by source.
+
+18:02 ENTER 39.8062 -77.2522 COLUMN FACE 95 @gb/q20131  # Seminary Ridge at Pitzer's Woods' north edge — McLaws' reserve, finally released
+18:18 MOVE  39.8038 -77.2478 @gb/q21020  # crossing the Emmitsburg Road north of the Peach Orchard
+18:34 MOVE  39.8002 -77.2438 FORM LINE @gb/q21022  # down the Wheatfield Road, deploying
+18:52 MOVE  39.7976 -77.2414 @gb/q21201  # into Caldwell's flank in the Wheatfield — the division gives way
+19:08 MOVE  39.7969 -77.2392 @gb/q21201  # to Plum Run at the Wheatfield Road crossing — the advance's edge
+19:22 FACE  50 @gb/q21201  # front northeast, toward Cemetery Ridge
+19:40 HALT  39.7974 -77.2394 FORM LINE @gb/q21201  # holding at Plum Run as the light goes; the recall comes after dark, outside the window

@@ -1,0 +1,32 @@
+# PUPPET-SCRIPT BLOCKING — McGilvery's Artillery Line (the Plum Run gun line)
+# Battle of Gettysburg, 2 July 1863. One line = one beat of the play.
+#
+# UNIT: McGilvery's Brigade, Artillery Reserve — the Plum Run gun line (batteries assembled in the valley)
+# SIDE: USA
+# FIGURES: 230
+# ROOM: gb/unit/usa/artillery-reserve/mcgilvery
+#
+# Sourcing: research report (gettysburg-simulation-research) S2 OOB and
+# S3 timeline. S2 puts McGilvery in command of a volunteer brigade of
+# Tyler's Artillery Reserve — the army's central mass of guns under
+# Hunt. As Barksdale drives east across the Trostle farm, S3 has
+# "McGilvery forms a ~30+ gun Plum Run artillery line"; docs/AGENCY.md
+# puts that line receiving Barksdale's advance at ~19:12. The line is
+# assembled in the Plum Run valley astride the Wheatfield Road from
+# reserve and corps batteries — Bigelow's 9th Massachusetts, after
+# its prolonge retreat from the Trostle lane (data/guns.json), among
+# them — and it is the wall the afternoon ends against: behind it
+# the Ayres and Caldwell remnants withdraw and the new Little Round
+# Top → Cemetery Ridge line forms by dark (S3).
+# FIGURES NOTE: the score's figure convention is infantry at 1 per 3
+# men; an artillery actor has no infantry body, so this count carries
+# the line's GUN CREWS AND DRIVERS — ~30 guns at a 6-gun battery's
+# ~150 officers and men ≈ 700-750 men, at 1 per 3 — an estimate,
+# labelled as such. The guns themselves are the guns layer's business
+# (data/guns.json); this actor carries the line's timing and crews,
+# not new gun models. Times +-20-30 min by source.
+
+18:52 ENTER 39.8008 -77.2352 COLUMN FACE 250 @gb/q21032  # batteries coming down off Cemetery Ridge into the Plum Run valley
+19:03 MOVE  39.7982 -77.2386 FORM LINE @gb/q21201  # unlimbering along the Plum Run line, astride the Wheatfield Road
+19:12 FACE  245 @gb/q21201  # the line receives Barksdale's advance (docs/AGENCY.md's beat) — canister range across the valley
+19:35 HALT  39.7982 -77.2386 FORM LINE @gb/q21201  # the line stands; the afternoon ends behind it

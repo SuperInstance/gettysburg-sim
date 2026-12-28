@@ -1,0 +1,28 @@
+# PUPPET-SCRIPT BLOCKING — Graham's Brigade (Pennsylvania), Birney's Division, III Corps
+# Battle of Gettysburg, 2 July 1863. One line = one beat of the play.
+#
+# UNIT: Graham's Brigade (57th, 63rd, 68th, 105th, 114th, 141st Pennsylvania) — Birney's Division, III Corps
+# SIDE: USA
+# FIGURES: 500
+# ROOM: gb/unit/usa/iii-corps/birney/graham
+#
+# Sourcing: research report (gettysburg-simulation-research) S2 OOB and
+# S3 timeline. Graham holds the Peach Orchard angle — the salient's
+# corner — placed during Sickles' ~14:00-15:30 advance, so the
+# brigade is already in position when the window opens (ENTER here
+# means "on stage, in line", not an arrival — the Ward convention).
+# His line runs from the orchard north along the Emmitsburg Road at
+# the Wentz farm, Thompson's battery at the angle (data/guns.json).
+# The report's S3: "Barksdale's Mississippi brigade (~18:30, from
+# Pitzer's Woods) smashes Graham at the Peach Orchard" — Barksdale's
+# file blocks the break at 18:48 from the attacker's side. Graham is
+# wounded and captured in the Wentz farm ground as the angle goes;
+# the brigade's remnants fall back across the Trostle lane and rally
+# behind the Plum Run gun line. Strength ~1,500; figures at 1 per 3
+# men. Times +-20-30 min by source.
+
+15:55 ENTER 39.8002 -77.2470 FORM LINE FACE 265 @gb/q21022  # in line at the Peach Orchard angle, along the Emmitsburg Road — the salient's corner
+17:40 FACE  250 @gb/q21022  # front west-southwest, dressing under the artillery preparation
+18:48 MOVE  39.7998 -77.2446 @gb/q21022  # the angle breaks under Barksdale — falling back east across the Sherfy farm ground; Graham falls, wounded and captured, in this ground
+19:12 MOVE  39.8002 -77.2408 @gb/q21023  # remnants crossing the Trostle lane toward Plum Run
+19:32 HALT  39.8008 -77.2384 FORM LINE @gb/q21023  # rallying behind the Plum Run gun line (McGilvery's actor holds the line itself)

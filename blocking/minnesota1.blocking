@@ -1,0 +1,26 @@
+# PUPPET-SCRIPT BLOCKING — 1st Minnesota Infantry, Harrow's Brigade, II Corps
+# Battle of Gettysburg, 2 July 1863. One line = one beat of the play.
+#
+# UNIT: 1st Minnesota Infantry (Col. William Colvill) — Harrow's Brigade, Gibbon's Division, II Corps
+# SIDE: USA
+# FIGURES: 87
+# ROOM: gb/unit/usa/ii-corps/gibbon/harrow/1st-minnesota
+#
+# Sourcing: research report (gettysburg-simulation-research) S2 OOB and
+# S3 timeline. The regiment lies on Cemetery Ridge at the II Corps'
+# left-centre when the centre-left gives way. Hancock, riding to the
+# gap, orders it forward alone to buy time — the report's S3: "1st
+# Minnesota's charge (~19:00, Hancock's order, 262 men, ~82%
+# casualties) buys ~15 minutes at Plum Run". It charges down into
+# the Plum Run bottom against the breakthrough's northern edge,
+# strikes, and the remnant falls back to the ridge and holds there.
+# THE STRENGTH IS THE REGIMENT'S OWN — 262 men in, on the report's
+# number, not a brigade average; figures 87 at 1 per 3 men. The score
+# does not adjudicate casualties: the ~82% rides here, in the
+# header, not in the beats. Times +-20-30 min by source.
+
+19:00 ENTER 39.8032 -77.2344 COLUMN FACE 240 @gb/q21030  # on Cemetery Ridge at the II Corps' left-centre — Hancock's order arrives
+19:05 MOVE  39.8018 -77.2368 FORM LINE @gb/q21032  # down the slope at the double-quick, deploying as it comes
+19:10 MOVE  39.8008 -77.2384 @gb/q21023  # into the Plum Run bottom — the charge strikes the breakthrough's edge
+19:26 MOVE  39.8024 -77.2354 @gb/q21032  # the remnant falling back to the ridge
+19:40 HALT  39.8030 -77.2346 FORM LINE @gb/q21030  # back on the ridge; what is left holds with the II Corps line

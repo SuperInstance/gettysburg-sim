@@ -1,0 +1,29 @@
+# PUPPET-SCRIPT BLOCKING — Humphreys' Division, III Corps (the Emmitsburg Road line)
+# Battle of Gettysburg, 2 July 1863. One line = one beat of the play.
+#
+# UNIT: Humphreys' Division (Carr's, Brewster's, Burling's Brigades) — III Corps
+# SIDE: USA
+# FIGURES: 700
+# ROOM: gb/unit/usa/iii-corps/humphreys
+#
+# Sourcing: research report (gettysburg-simulation-research) S2 OOB and
+# S3 timeline. Humphreys' three brigades are blocked as ONE ACTOR — a
+# simplification, recorded here on the Caldwell precedent: the
+# division held one continuous line and was rolled up along it, so a
+# single actor carries its centre of mass while the brigades' separate
+# fights go unblocked inside it. Placed during Sickles' ~14:00-15:30
+# advance: the line runs along the Emmitsburg Road from the Peach
+# Orchard shoulder north past the Rogers farm, facing west, too long
+# and both flanks in the air (S3). It stands under the artillery
+# preparation; when the salient breaks at its left, the division is
+# rolled up northward in succession — the report's S3: "Humphreys is
+# rolled up N along Emmitsburg Road" — and driven back to Cemetery
+# Ridge, reforming at the II Corps' left shoulder by dark. Division
+# strength ~4,900; figures at 1 per 3 men, capped.
+# Times +-20-30 min by source.
+
+15:55 ENTER 39.8068 -77.2446 FORM LINE FACE 265 @gb/q21020  # in line along the Emmitsburg Road, Rogers farm ground — Sickles' right-centre (ENTER = on stage, in line: the Ward convention)
+17:45 FACE  255 @gb/q21020  # dressing south under the preparation as the salient fight builds
+18:52 MOVE  39.8060 -77.2422 @gb/q21021  # the left gives way — echeloning back off the road toward the ridge
+19:15 MOVE  39.8062 -77.2378 @gb/q21021  # falling back across the swale, brigade by brigade
+19:40 HALT  39.8062 -77.2348 FORM LINE @gb/q21030  # on Cemetery Ridge at the II Corps' left shoulder, holding at dark

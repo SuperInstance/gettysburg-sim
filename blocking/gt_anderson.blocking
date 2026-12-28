@@ -1,0 +1,25 @@
+# PUPPET-SCRIPT BLOCKING — G. T. Anderson's Brigade (Georgia), Hood's Division
+# Battle of Gettysburg, 2 July 1863. One line = one beat of the play.
+#
+# UNIT: G. T. Anderson's Brigade (7th, 8th, 9th, 11th, 59th Georgia) — Hood's Division, Longstreet's Corps
+# SIDE: CSA
+# FIGURES: 480
+# ROOM: gb/unit/csa/longstreet/hood/gt-anderson
+#
+# Sourcing: research report (gettysburg-simulation-research) S2 OOB and
+# S3 timeline. Anderson is Hood's second line on the division's left,
+# in support of Law; the report's S3 puts "Benning/G. T. Anderson into
+# Houck's Ridge/Plum Run". His Georgians come up the Plum Run valley
+# toward the Wheatfield's southern edge and the foot of Little Round
+# Top, fighting in Law's support through the afternoon. Anderson is
+# wounded in the evening fighting (report S2 marks him (w)); the
+# brigade fights on under its colonels — the fall is noted at the
+# beat whose ground it happened on, as in Semmes' file.
+# Strength ~1,450; figures at 1 per 3 men. Times +-20-30 min by source.
+
+16:08 ENTER 39.7992 -77.2512 COLUMN FACE 95 @gb/q20133  # Warfield Ridge — stepping off in Law's support
+16:28 MOVE  39.7972 -77.2462 @gb/q21200  # east across the Bushman farm ground
+16:52 MOVE  39.7952 -77.2418 FORM LINE @gb/q21201  # into the Plum Run valley, south of the Wheatfield
+17:35 MOVE  39.7944 -77.2390 @gb/q21203  # up the valley toward the foot of Little Round Top
+18:15 FACE  45 @gb/q21203  # front northeast, up toward the hill
+18:45 HALT  39.7950 -77.2384 FORM LINE @gb/q21201  # holding along Plum Run below the hill — Anderson down in this ground, in this window
