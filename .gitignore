@@ -3,3 +3,6 @@ data/*.tif
 *.hgt.gz
 .godot/
 dem_fetch.log
+
+# narrator runtime state
+narrator/data/

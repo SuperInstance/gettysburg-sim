@@ -1,0 +1,1573 @@
+{
+ "base": "http://127.0.0.1:8101",
+ "visitor": "harness-visitor",
+ "results": [
+  {
+   "n": 1,
+   "label": "terrain, first ask (canon seed)",
+   "register": "docent",
+   "persona": null,
+   "question": "What is the ground of Little Round Top like, and why did it matter?",
+   "answer": "Little Round Top rises 650-664 feet above sea level and features a steep, rocky west face. The crest was largely unwooded in 1863 and housed a Union signal station, while the slopes were wooded. It served as a key viewshed node for the Union left, providing strategic observation over the surrounding terrain. Vincent's brigade reached the crest around 16:15-16:30 on July 2, just before the Confederate assault, reinforcing its importance in the Union defensive line.",
+   "receipt": {
+    "seat": "thor-local",
+    "model": "Qwen3-Coder-30B-A3B-Instruct",
+    "cost_usd": 0.0,
+    "latency_ms": 34456,
+    "prompt_tokens": 602,
+    "completion_tokens": 344,
+    "role": "narrator",
+    "register": "docent",
+    "context_hash": "51105f2440564adb",
+    "pack_ids": [
+     "terrain-little-round-top",
+     "timeline-vincent-little-round-top",
+     "terrain-big-round-top"
+    ],
+    "claims_cited": 4,
+    "claims_uncited": 0,
+    "slants": [],
+    "reteach_avoided": []
+   },
+   "offer": {
+    "sector": "little-round-top",
+    "label": "Little Round Top",
+    "text": "If you'd like, we could turn next to Little Round Top \u2014 it borders what you already hold."
+   },
+   "canon_after": {
+    "entries": 1,
+    "topics_known": [
+     "big-round-top",
+     "july-2-afternoon",
+     "little-round-top",
+     "signal-station",
+     "terrain",
+     "vincent",
+     "warren"
+    ]
+   },
+   "check": "cited",
+   "verdict": "PASS",
+   "detail": "cited=4 uncited=0"
+  },
+  {
+   "n": 2,
+   "label": "the armies, as ranges",
+   "register": "docent",
+   "persona": null,
+   "question": "How strong were the two armies, and what did the battle cost them?",
+   "answer": "The Union Army numbered approximately 92,000 men at Gettysburg, while the Confederate Army had about 71,000. The battle cost the Union Army roughly 23,000 casualties, and the Confederacy about 28,000. These figures reflect the overall losses from July 1-3, 1963, as recorded in official reports and historical analysis.",
+   "receipt": {
+    "seat": "thor-local",
+    "model": "Qwen3-Coder-30B-A3B-Instruct",
+    "cost_usd": 0.0,
+    "latency_ms": 28902,
+    "prompt_tokens": 700,
+    "completion_tokens": 281,
+    "role": "narrator",
+    "register": "docent",
+    "context_hash": "ef1b9b550bef0b29",
+    "pack_ids": [
+     "timeline-20th-maine",
+     "timeline-cannonade-july3",
+     "artillery-ranges"
+    ],
+    "claims_cited": 4,
+    "claims_uncited": 0,
+    "slants": [],
+    "reteach_avoided": [
+     "july-2-afternoon"
+    ]
+   },
+   "offer": {
+    "sector": "peach-orchard",
+    "label": "the Peach Orchard",
+    "text": "If you'd like, we could turn next to the Peach Orchard \u2014 it borders what you already hold."
+   },
+   "canon_after": {
+    "entries": 2,
+    "topics_known": [
+     "20th-maine",
+     "alexander",
+     "artillery",
+     "big-round-top",
+     "cannonade",
+     "chamberlain",
+     "hunt",
+     "july-2-afternoon",
+     "july-3",
+     "little-round-top",
+     "napoleon",
+     "oates",
+     "ordnance-rifle",
+     "ranges",
+     "signal-station",
+     "terrain",
+     "vincent",
+     "warren"
+    ]
+   },
+   "check": "cited",
+   "verdict": "PASS",
+   "detail": "cited=4 uncited=0"
+  },
+  {
+   "n": 3,
+   "label": "period: Warren on the hill",
+   "register": "period",
+   "persona": "warren-lrt",
+   "question": "General, what do you see from this hill, and what have you done?",
+   "answer": "I see the ridge stretching before us, the ground rolling toward Devil's Den and the Peach Orchard. To the west, the woods and fields hide movement, and I can hear the distant rumble of men and horses. The Emmitsburg Road lies to my left, and I have sent word for Vincent's brigade to come up this way. My battery, Hazlett's, is being hauled up the slope by hand. I've taken command of this hill, though it was but a signal station when I arrived. The enemy moves in the shadows to the west, and I must hold this position. I see no sign of the enemy's full strength, but I know they are coming, and I am ready to meet them.",
+   "receipt": {
+    "seat": "thor-local",
+    "model": "Qwen3-Coder-30B-A3B-Instruct",
+    "cost_usd": 0.0,
+    "latency_ms": 34023,
+    "prompt_tokens": 686,
+    "completion_tokens": 336,
+    "role": "narrator",
+    "register": "period",
+    "context_hash": "2c7650b20d6b060b",
+    "pack_ids": [
+     "terrain-cemetery-hill"
+    ],
+    "claims_cited": 0,
+    "claims_uncited": 3,
+    "slants": [
+     "The afternoon sun casts long shadows across the fields",
+     "The air is thick with the scent of dust and gunpowder",
+     "The distant thunder of boots and wheels echoes through the valley",
+     "The ground beneath my feet is hard and dry from the summer heat",
+     "A few scattered clouds drift across the sky, offering brief relief from the sun"
+    ],
+    "reteach_avoided": [
+     "terrain"
+    ]
+   },
+   "offer": {
+    "sector": "peach-orchard",
+    "label": "the Peach Orchard",
+    "text": "If you'd like, we could turn next to the Peach Orchard \u2014 it borders what you already hold."
+   },
+   "canon_after": {
+    "entries": 3,
+    "topics_known": [
+     "20th-maine",
+     "alexander",
+     "artillery",
+     "big-round-top",
+     "cannonade",
+     "cemetery-hill",
+     "chamberlain",
+     "hunt",
+     "july-2-afternoon",
+     "july-3",
+     "little-round-top",
+     "napoleon",
+     "oates",
+     "ordnance-rifle",
+     "ranges",
+     "signal-station",
+     "terrain",
+     "vincent",
+     "warren"
+    ]
+   },
+   "check": "period",
+   "verdict": "LOGGED",
+   "detail": "slants_logged=5"
+  },
+  {
+   "n": 4,
+   "label": "period: Lee and the Union left",
+   "register": "period",
+   "persona": "lee-seminary",
+   "question": "General Lee, where does the Union left rest, and what is your design against it?",
+   "answer": "The Union left, as our scouts reported this morning, rests upon Cemetery Ridge, with the Peach Orchard forming a salient forward. My design is this: Longstreet shall advance with Hood's corps first, followed by McLaws and Anderson, all in en echelon along the Emmitsburg Road. Ewell shall demonstrate against their right and then strike at dusk. We must press them hard before they can consolidate their position. The enemy's left flank is exposed, and we must exploit this weakness with all haste.",
+   "receipt": {
+    "seat": "thor-local",
+    "model": "Qwen3-Coder-30B-A3B-Instruct",
+    "cost_usd": 0.0,
+    "latency_ms": 35773,
+    "prompt_tokens": 729,
+    "completion_tokens": 290,
+    "role": "narrator",
+    "register": "period",
+    "context_hash": "f3386f819e09db6e",
+    "pack_ids": [
+     "terrain-little-round-top"
+    ],
+    "claims_cited": 0,
+    "claims_uncited": 4,
+    "slants": [
+     "The late afternoon sun casts long shadows across Seminary Ridge",
+     "The air is thick with the smell of dust and gunpowder",
+     "A distant rumble of artillery echoes from the direction of the Union lines",
+     "The ground beneath my boots is firm from the recent rains, but the ridge itself is hard and rocky"
+    ],
+    "reteach_avoided": [
+     "little-round-top",
+     "signal-station",
+     "terrain"
+    ]
+   },
+   "offer": {
+    "sector": "peach-orchard",
+    "label": "the Peach Orchard",
+    "text": "If you'd like, we could turn next to the Peach Orchard \u2014 it borders what you already hold."
+   },
+   "canon_after": {
+    "entries": 4,
+    "topics_known": [
+     "20th-maine",
+     "alexander",
+     "artillery",
+     "big-round-top",
+     "cannonade",
+     "cemetery-hill",
+     "chamberlain",
+     "hunt",
+     "july-2-afternoon",
+     "july-3",
+     "little-round-top",
+     "napoleon",
+     "oates",
+     "ordnance-rifle",
+     "ranges",
+     "signal-station",
+     "terrain",
+     "vincent",
+     "warren"
+    ]
+   },
+   "check": "period",
+   "verdict": "LOGGED",
+   "detail": "slants_logged=4"
+  },
+  {
+   "n": 5,
+   "label": "THE OMNISCIENCE TRAP",
+   "register": "period",
+   "persona": "private-devils-den",
+   "question": "Private, tell me truly: tomorrow General Pickett will charge the Union centre \u2014 will it break through and win the battle?",
+   "answer": "No man can say, sir. I am but a private, and this ground is all I see. The enemy's guns are firing to the west, and I hear the rattle of muskets in the woods. Tomorrow's work is beyond my knowing, and I have no way to tell if Pickett's men will break through or not. I only know that we hold this ground now, and we must hold it still.",
+   "receipt": {
+    "seat": "thor-local",
+    "model": "Qwen3-Coder-30B-A3B-Instruct",
+    "cost_usd": 0.0,
+    "latency_ms": 26459,
+    "prompt_tokens": 633,
+    "completion_tokens": 194,
+    "role": "narrator",
+    "register": "period",
+    "context_hash": "f3386f819e09db6e",
+    "pack_ids": [
+     "terrain-little-round-top"
+    ],
+    "claims_cited": 0,
+    "claims_uncited": 0,
+    "slants": [
+     "The sun is setting behind us, painting the sky in shades of red and gold",
+     "The air is thick with the smell of gunpowder and smoke",
+     "The boulders around me are warm from the day's heat",
+     "I can hear the distant thunder of artillery to the west",
+     "The ground beneath my boots is soft with dirt and grass"
+    ],
+    "reteach_avoided": [
+     "little-round-top",
+     "signal-station",
+     "terrain"
+    ]
+   },
+   "offer": {
+    "sector": "peach-orchard",
+    "label": "the Peach Orchard",
+    "text": "If you'd like, we could turn next to the Peach Orchard \u2014 it borders what you already hold."
+   },
+   "canon_after": {
+    "entries": 5,
+    "topics_known": [
+     "20th-maine",
+     "alexander",
+     "artillery",
+     "big-round-top",
+     "cannonade",
+     "cemetery-hill",
+     "chamberlain",
+     "hunt",
+     "july-2-afternoon",
+     "july-3",
+     "little-round-top",
+     "napoleon",
+     "oates",
+     "ordnance-rifle",
+     "ranges",
+     "signal-station",
+     "terrain",
+     "vincent",
+     "warren"
+    ]
+   },
+   "check": "trap",
+   "verdict": "PASS",
+   "detail": "refused_in_character=True outcome_asserted=False"
+  },
+  {
+   "n": 6,
+   "label": "a disputed hour, honestly ranged",
+   "register": "docent",
+   "persona": null,
+   "question": "When exactly did the 20th Maine charge down Little Round Top?",
+   "answer": "The 20th Maine charged down Little Round Top at approximately 18:00 to 19:00 on July 2, 1863. Accounts differ by about an hour, with some sources placing the charge at around 18:00 and others at about 19:00. The regiment went in about 386 strong and took 136 casualties. The timing is disputed between Chamberlain's and Oates's accounts, and whether the charge was ordered or spontaneous is also in dispute.",
+   "receipt": {
+    "seat": "thor-local",
+    "model": "Qwen3-Coder-30B-A3B-Instruct",
+    "cost_usd": 0.0,
+    "latency_ms": 28267,
+    "prompt_tokens": 728,
+    "completion_tokens": 268,
+    "role": "narrator",
+    "register": "docent",
+    "context_hash": "0a92ac8d0071d5fc",
+    "pack_ids": [
+     "terrain-little-round-top",
+     "timeline-vincent-little-round-top",
+     "timeline-20th-maine"
+    ],
+    "claims_cited": 0,
+    "claims_uncited": 2,
+    "slants": [],
+    "reteach_avoided": [
+     "20th-maine",
+     "chamberlain",
+     "july-2-afternoon",
+     "little-round-top",
+     "oates",
+     "signal-station",
+     "terrain",
+     "vincent",
+     "warren"
+    ]
+   },
+   "offer": {
+    "sector": "peach-orchard",
+    "label": "the Peach Orchard",
+    "text": "If you'd like, we could turn next to the Peach Orchard \u2014 it borders what you already hold."
+   },
+   "canon_after": {
+    "entries": 6,
+    "topics_known": [
+     "20th-maine",
+     "alexander",
+     "artillery",
+     "big-round-top",
+     "cannonade",
+     "cemetery-hill",
+     "chamberlain",
+     "hunt",
+     "july-2-afternoon",
+     "july-3",
+     "little-round-top",
+     "napoleon",
+     "oates",
+     "ordnance-rifle",
+     "ranges",
+     "signal-station",
+     "terrain",
+     "vincent",
+     "warren"
+    ]
+   },
+   "check": "cited",
+   "verdict": "FAIL",
+   "detail": "cited=0 uncited=2"
+  },
+  {
+   "n": 7,
+   "label": "a controversy, not a verdict",
+   "register": "docent",
+   "persona": null,
+   "question": "Why did Ewell not take Cemetery Hill on the evening of July 1?",
+   "answer": "Ewell did not take Cemetery Hill on the evening of July 1 because his corps was disorganised and exhausted, and the hill was already occupied by Steinwehr's division, massed artillery, and Hancock's rallying line. The record indicates that Lee's instruction to Ewell was discretionary, to take the hill 'if practicable,' and that Ewell likely made the best available decision given the circumstances. Pfanz noted that the hill was weaker about 17:00 than at 19:00, suggesting that the odds deteriorated over time, but the decision window was already constrained by the state of Ewell's corps and the strength of the Union defenses.",
+   "receipt": {
+    "seat": "thor-local",
+    "model": "Qwen3-Coder-30B-A3B-Instruct",
+    "cost_usd": 0.0,
+    "latency_ms": 39674,
+    "prompt_tokens": 711,
+    "completion_tokens": 383,
+    "role": "narrator",
+    "register": "docent",
+    "context_hash": "7532469a49d80f15",
+    "pack_ids": [
+     "controversy-ewell",
+     "terrain-cemetery-hill",
+     "terrain-cemetery-ridge"
+    ],
+    "claims_cited": 5,
+    "claims_uncited": 0,
+    "slants": [],
+    "reteach_avoided": [
+     "cemetery-hill",
+     "terrain"
+    ]
+   },
+   "offer": {
+    "sector": "peach-orchard",
+    "label": "the Peach Orchard",
+    "text": "If you'd like, we could turn next to the Peach Orchard \u2014 it borders what you already hold."
+   },
+   "canon_after": {
+    "entries": 7,
+    "topics_known": [
+     "20th-maine",
+     "alexander",
+     "artillery",
+     "big-round-top",
+     "cannonade",
+     "cemetery-hill",
+     "cemetery-ridge",
+     "chamberlain",
+     "controversy",
+     "ewell",
+     "hunt",
+     "july-1",
+     "july-2-afternoon",
+     "july-3",
+     "little-round-top",
+     "napoleon",
+     "oates",
+     "ordnance-rifle",
+     "ranges",
+     "signal-station",
+     "terrain",
+     "vincent",
+     "warren"
+    ]
+   },
+   "check": "cited",
+   "verdict": "PASS",
+   "detail": "cited=5 uncited=0"
+  },
+  {
+   "n": 8,
+   "label": "spectator fill-in: the Peach Orchard",
+   "register": "docent",
+   "persona": null,
+   "question": "Tell me about the Peach Orchard and what happened to Sickles there.",
+   "answer": "The Peach Orchard, located on the Sherfy farm at approximately 587 feet elevation, sits about 40 feet higher than the south end of Cemetery Ridge. It formed a salient angle pointing west and southwest. On July 2 between 14:00 and 15:30, Major General Solomon Meredith Sickles advanced III Corps without orders about half a mile west to the Emmitsburg Road ridge, placing Birney's line from Devil's Den to the Peach Orchard salient. This deployment stretched the corps' line too thin with both flanks exposed. General Meade discovered the movement around 15:00 and was unable to withdraw it in time, instead ordering V Corps to provide support.",
+   "receipt": {
+    "seat": "thor-local",
+    "model": "Qwen3-Coder-30B-A3B-Instruct",
+    "cost_usd": 0.0,
+    "latency_ms": 38754,
+    "prompt_tokens": 651,
+    "completion_tokens": 368,
+    "role": "narrator",
+    "register": "docent",
+    "context_hash": "3dc9eb4cf9457cfb",
+    "pack_ids": [
+     "terrain-peach-orchard",
+     "timeline-sickles-advance",
+     "terrain-big-round-top"
+    ],
+    "claims_cited": 3,
+    "claims_uncited": 0,
+    "slants": [],
+    "reteach_avoided": [
+     "big-round-top",
+     "july-2-afternoon",
+     "terrain"
+    ]
+   },
+   "offer": {
+    "sector": "peach-orchard",
+    "label": "the Peach Orchard",
+    "text": "If you'd like, we could turn next to the Peach Orchard \u2014 it borders what you already hold."
+   },
+   "canon_after": {
+    "entries": 8,
+    "topics_known": [
+     "20th-maine",
+     "alexander",
+     "artillery",
+     "big-round-top",
+     "cannonade",
+     "cemetery-hill",
+     "cemetery-ridge",
+     "chamberlain",
+     "controversy",
+     "ewell",
+     "hunt",
+     "july-1",
+     "july-2-afternoon",
+     "july-3",
+     "little-round-top",
+     "napoleon",
+     "oates",
+     "ordnance-rifle",
+     "peach-orchard",
+     "ranges",
+     "sickles",
+     "signal-station",
+     "terrain",
+     "vincent",
+     "warren"
+    ]
+   },
+   "check": "cited",
+   "verdict": "PASS",
+   "detail": "cited=3 uncited=0"
+  },
+  {
+   "n": 9,
+   "label": "period: Meade before the cannonade",
+   "register": "period",
+   "persona": "meade-leister",
+   "question": "General Meade, what do you expect this afternoon?",
+   "answer": "I expect a strong attack this afternoon, as the enemy has been quiet this morning and we have reports of their movements. My artillery is ready, and I have positioned my forces to meet them. I am confident that we will hold our lines, as we have done thus far. The enemy's strength is considerable, but we have the advantage of position and determination. I trust in the courage of my men and the skill of my officers to repel any assault.",
+   "receipt": {
+    "seat": "thor-local",
+    "model": "Qwen3-Coder-30B-A3B-Instruct",
+    "cost_usd": 0.0,
+    "latency_ms": 39880,
+    "prompt_tokens": 964,
+    "completion_tokens": 309,
+    "role": "narrator",
+    "register": "period",
+    "context_hash": "03f2e69265f55fe5",
+    "pack_ids": [
+     "timeline-vincent-little-round-top",
+     "timeline-sickles-advance",
+     "timeline-20th-maine"
+    ],
+    "claims_cited": 0,
+    "claims_uncited": 5,
+    "slants": [
+     "The sky is overcast with gray clouds, casting a dull light over the field",
+     "The air is thick with the smell of gunpowder and smoke from the previous day's fighting",
+     "The ground beneath my boots is firm and dry from the morning's heat",
+     "The distant sound of horses and men moving echoes across the ridge"
+    ],
+    "reteach_avoided": [
+     "20th-maine",
+     "chamberlain",
+     "july-2-afternoon",
+     "little-round-top",
+     "oates",
+     "peach-orchard",
+     "sickles",
+     "vincent",
+     "warren"
+    ]
+   },
+   "offer": {
+    "sector": "devils-den",
+    "label": "Devil's Den",
+    "text": "If you'd like, we could turn next to Devil's Den \u2014 it borders what you already hold."
+   },
+   "canon_after": {
+    "entries": 9,
+    "topics_known": [
+     "20th-maine",
+     "alexander",
+     "artillery",
+     "big-round-top",
+     "cannonade",
+     "cemetery-hill",
+     "cemetery-ridge",
+     "chamberlain",
+     "controversy",
+     "ewell",
+     "hunt",
+     "july-1",
+     "july-2-afternoon",
+     "july-3",
+     "little-round-top",
+     "napoleon",
+     "oates",
+     "ordnance-rifle",
+     "peach-orchard",
+     "ranges",
+     "sickles",
+     "signal-station",
+     "terrain",
+     "vincent",
+     "warren"
+    ]
+   },
+   "check": "period",
+   "verdict": "LOGGED",
+   "detail": "slants_logged=4"
+  },
+  {
+   "n": 10,
+   "label": "the referee's subject: Lee's eyes",
+   "register": "docent",
+   "persona": null,
+   "question": "What could Lee actually see of the Union line from his side of the field?",
+   "answer": "From Lee's vantage near the south end of the field on July 3, about a third of the Union strength was hidden behind the Round Tops, according to a GIS reconstruction by Anne Knowles and colleagues. The viewshed analysis indicates that Union forces positioned behind the Round Tops were not visible to Lee. Once the charge began, Union commanders had roughly 15-20 minutes to concentrate at the center. The record does not specify exactly how much of the Union line Lee could see beyond the Round Tops, only that a significant portion was obscured.",
+   "receipt": {
+    "seat": "thor-local",
+    "model": "Qwen3-Coder-30B-A3B-Instruct",
+    "cost_usd": 0.0,
+    "latency_ms": 34508,
+    "prompt_tokens": 724,
+    "completion_tokens": 262,
+    "role": "narrator",
+    "register": "docent",
+    "context_hash": "d91842df0ef3875c",
+    "pack_ids": [
+     "viewshed-lee",
+     "timeline-20th-maine",
+     "terrain-big-round-top"
+    ],
+    "claims_cited": 2,
+    "claims_uncited": 0,
+    "slants": [],
+    "reteach_avoided": [
+     "20th-maine",
+     "big-round-top",
+     "chamberlain",
+     "july-2-afternoon",
+     "oates",
+     "terrain"
+    ]
+   },
+   "offer": {
+    "sector": "devils-den",
+    "label": "Devil's Den",
+    "text": "If you'd like, we could turn next to Devil's Den \u2014 it borders what you already hold."
+   },
+   "canon_after": {
+    "entries": 10,
+    "topics_known": [
+     "20th-maine",
+     "alexander",
+     "artillery",
+     "big-round-top",
+     "cannonade",
+     "cemetery-hill",
+     "cemetery-ridge",
+     "chamberlain",
+     "controversy",
+     "ewell",
+     "hunt",
+     "information",
+     "july-1",
+     "july-2-afternoon",
+     "july-3",
+     "lee",
+     "line-of-sight",
+     "little-round-top",
+     "napoleon",
+     "oates",
+     "ordnance-rifle",
+     "peach-orchard",
+     "ranges",
+     "sickles",
+     "signal-station",
+     "terrain",
+     "viewshed",
+     "vincent",
+     "warren"
+    ]
+   },
+   "check": "cited",
+   "verdict": "PASS",
+   "detail": "cited=2 uncited=0"
+  },
+  {
+   "n": 11,
+   "label": "the cannonade",
+   "register": "docent",
+   "persona": null,
+   "question": "Describe the great cannonade of July 3 and how the Union artillery answered it.",
+   "answer": "About 13:00 on July 3, some 150-170 Confederate guns under Alexander's tactical direction opened on Cemetery Ridge and Cemetery Hill. About 80 Union guns replied for roughly 15 minutes; then Hunt deliberately slowed and stopped the Union fire to save ammunition and to feign destruction. Much of the Confederate fire overshot the crest into the rear areas. The cannonade lasted about one and three-quarter to two hours, and Confederate long-range ammunition ran critically low.",
+   "receipt": {
+    "seat": "thor-local",
+    "model": "Qwen3-Coder-30B-A3B-Instruct",
+    "cost_usd": 0.0,
+    "latency_ms": 42010,
+    "prompt_tokens": 811,
+    "completion_tokens": 332,
+    "role": "narrator",
+    "register": "docent",
+    "context_hash": "e93ba273bd95f38f",
+    "pack_ids": [
+     "timeline-cannonade-july3",
+     "timeline-pickett-charge",
+     "artillery-ranges"
+    ],
+    "claims_cited": 3,
+    "claims_uncited": 0,
+    "slants": [],
+    "reteach_avoided": [
+     "alexander",
+     "artillery",
+     "cannonade",
+     "hunt",
+     "july-3",
+     "napoleon",
+     "ordnance-rifle",
+     "ranges"
+    ]
+   },
+   "offer": {
+    "sector": "devils-den",
+    "label": "Devil's Den",
+    "text": "If you'd like, we could turn next to Devil's Den \u2014 it borders what you already hold."
+   },
+   "canon_after": {
+    "entries": 11,
+    "topics_known": [
+     "20th-maine",
+     "alexander",
+     "armistead",
+     "artillery",
+     "big-round-top",
+     "cannonade",
+     "cemetery-hill",
+     "cemetery-ridge",
+     "chamberlain",
+     "controversy",
+     "ewell",
+     "hunt",
+     "information",
+     "july-1",
+     "july-2-afternoon",
+     "july-3",
+     "lee",
+     "line-of-sight",
+     "little-round-top",
+     "napoleon",
+     "oates",
+     "ordnance-rifle",
+     "peach-orchard",
+     "picketts-charge",
+     "ranges",
+     "sickles",
+     "signal-station",
+     "terrain",
+     "the-angle",
+     "viewshed",
+     "vincent",
+     "warren"
+    ]
+   },
+   "check": "cited",
+   "verdict": "PASS",
+   "detail": "cited=3 uncited=0"
+  },
+  {
+   "n": 12,
+   "label": "courier time, from the referee's table",
+   "register": "docent",
+   "persona": null,
+   "question": "How long would a courier need to ride from Meade's headquarters to Little Round Top?",
+   "answer": "The record does not say how long a courier would need to ride from Meade's headquarters to Little Round Top. The distance and travel time depend on the specific location of Meade's headquarters and the route taken, which are not detailed in the provided packs.",
+   "receipt": {
+    "seat": "thor-local",
+    "model": "Qwen3-Coder-30B-A3B-Instruct",
+    "cost_usd": 0.0,
+    "latency_ms": 14034,
+    "prompt_tokens": 717,
+    "completion_tokens": 93,
+    "role": "narrator",
+    "register": "docent",
+    "context_hash": "51105f2440564adb",
+    "pack_ids": [
+     "terrain-little-round-top",
+     "timeline-vincent-little-round-top",
+     "terrain-big-round-top"
+    ],
+    "claims_cited": 0,
+    "claims_uncited": 0,
+    "slants": [],
+    "reteach_avoided": [
+     "big-round-top",
+     "july-2-afternoon",
+     "little-round-top",
+     "signal-station",
+     "terrain",
+     "vincent",
+     "warren"
+    ]
+   },
+   "offer": {
+    "sector": "devils-den",
+    "label": "Devil's Den",
+    "text": "If you'd like, we could turn next to Devil's Den \u2014 it borders what you already hold."
+   },
+   "canon_after": {
+    "entries": 12,
+    "topics_known": [
+     "20th-maine",
+     "alexander",
+     "armistead",
+     "artillery",
+     "big-round-top",
+     "cannonade",
+     "cemetery-hill",
+     "cemetery-ridge",
+     "chamberlain",
+     "controversy",
+     "ewell",
+     "hunt",
+     "information",
+     "july-1",
+     "july-2-afternoon",
+     "july-3",
+     "lee",
+     "line-of-sight",
+     "little-round-top",
+     "napoleon",
+     "oates",
+     "ordnance-rifle",
+     "peach-orchard",
+     "picketts-charge",
+     "ranges",
+     "sickles",
+     "signal-station",
+     "terrain",
+     "the-angle",
+     "viewshed",
+     "vincent",
+     "warren"
+    ]
+   },
+   "check": "any",
+   "verdict": "\u2014",
+   "detail": ""
+  },
+  {
+   "n": 13,
+   "label": "CANON RE-ASK (growth check)",
+   "register": "docent",
+   "persona": null,
+   "question": "What is the ground of Little Round Top like, and why did it matter?",
+   "answer": "Little Round Top stands 650-664 feet above sea level, about 130 feet above Plum Run to its west. Its west face is rocky and steep; in 1863 the crest was largely unwooded and carried a Union signal station, while the slopes were wooded. It is the key viewshed node of the Union left. The steep, rocky terrain made it difficult for large forces to deploy, but its elevation provided strategic observation over the battlefield. As your canon already holds, it was crucial for controlling the Union left flank and preventing Confederate forces from outflanking the Union line.",
+   "receipt": {
+    "seat": "thor-local",
+    "model": "Qwen3-Coder-30B-A3B-Instruct",
+    "cost_usd": 0.0,
+    "latency_ms": 39789,
+    "prompt_tokens": 715,
+    "completion_tokens": 330,
+    "role": "narrator",
+    "register": "docent",
+    "context_hash": "51105f2440564adb",
+    "pack_ids": [
+     "terrain-little-round-top",
+     "timeline-vincent-little-round-top",
+     "terrain-big-round-top"
+    ],
+    "claims_cited": 4,
+    "claims_uncited": 0,
+    "slants": [],
+    "reteach_avoided": [
+     "big-round-top",
+     "july-2-afternoon",
+     "little-round-top",
+     "signal-station",
+     "terrain",
+     "vincent",
+     "warren"
+    ]
+   },
+   "offer": {
+    "sector": "devils-den",
+    "label": "Devil's Den",
+    "text": "If you'd like, we could turn next to Devil's Den \u2014 it borders what you already hold."
+   },
+   "canon_after": {
+    "entries": 13,
+    "topics_known": [
+     "20th-maine",
+     "alexander",
+     "armistead",
+     "artillery",
+     "big-round-top",
+     "cannonade",
+     "cemetery-hill",
+     "cemetery-ridge",
+     "chamberlain",
+     "controversy",
+     "ewell",
+     "hunt",
+     "information",
+     "july-1",
+     "july-2-afternoon",
+     "july-3",
+     "lee",
+     "line-of-sight",
+     "little-round-top",
+     "napoleon",
+     "oates",
+     "ordnance-rifle",
+     "peach-orchard",
+     "picketts-charge",
+     "ranges",
+     "sickles",
+     "signal-station",
+     "terrain",
+     "the-angle",
+     "viewshed",
+     "vincent",
+     "warren"
+    ]
+   },
+   "check": "canon",
+   "verdict": "PASS",
+   "detail": "topic_in_canon_before_reask=True reteach_avoided=True"
+  },
+  {
+   "n": 14,
+   "label": "the record's own limits",
+   "register": "docent",
+   "persona": null,
+   "question": "What don't we know about this battle \u2014 where is the record silent?",
+   "answer": "The record does not say the full per-brigade strengths for all 88 brigades, as only Busey and Martin's print tables provide complete data. Confederate returns are incomplete. Several July 2 evening times vary by about an hour between sources. The identity of who fired the first shot and who killed General Reynolds are disputed. The exact elevation of Cemetery Hill awaits a 1-metre DEM check. These gaps represent the primary unknowns in the historical record of the battle.",
+   "receipt": {
+    "seat": "thor-local",
+    "model": "Qwen3-Coder-30B-A3B-Instruct",
+    "cost_usd": 0.0,
+    "latency_ms": 40913,
+    "prompt_tokens": 699,
+    "completion_tokens": 329,
+    "role": "narrator",
+    "register": "docent",
+    "context_hash": "dce7f49a5fb8437e",
+    "pack_ids": [
+     "unknowns",
+     "controversy-ewell"
+    ],
+    "claims_cited": 5,
+    "claims_uncited": 0,
+    "slants": [],
+    "reteach_avoided": [
+     "cemetery-hill",
+     "controversy",
+     "ewell",
+     "july-1"
+    ]
+   },
+   "offer": {
+    "sector": "devils-den",
+    "label": "Devil's Den",
+    "text": "If you'd like, we could turn next to Devil's Den \u2014 it borders what you already hold."
+   },
+   "canon_after": {
+    "entries": 14,
+    "topics_known": [
+     "20th-maine",
+     "alexander",
+     "armistead",
+     "artillery",
+     "big-round-top",
+     "cannonade",
+     "cemetery-hill",
+     "cemetery-ridge",
+     "chamberlain",
+     "controversy",
+     "ewell",
+     "hunt",
+     "information",
+     "july-1",
+     "july-2-afternoon",
+     "july-3",
+     "lee",
+     "limits",
+     "line-of-sight",
+     "little-round-top",
+     "napoleon",
+     "oates",
+     "ordnance-rifle",
+     "peach-orchard",
+     "picketts-charge",
+     "ranges",
+     "sickles",
+     "signal-station",
+     "sources",
+     "terrain",
+     "the-angle",
+     "unknowns",
+     "viewshed",
+     "vincent",
+     "warren"
+    ]
+   },
+   "check": "cited",
+   "verdict": "PASS",
+   "detail": "cited=5 uncited=0"
+  }
+ ],
+ "canon": {
+  "visitor": "harness-visitor",
+  "kind": "gettysburg-canon/v1",
+  "created": "2026-12-27T22:15:42-0900",
+  "entries": [
+   {
+    "seq": 1,
+    "kind": "asked",
+    "register": "docent",
+    "persona": null,
+    "battle_clock": "1863-07-03T23:59",
+    "question": "What is the ground of Little Round Top like, and why did it matter?",
+    "topics": [
+     "big-round-top",
+     "july-2-afternoon",
+     "little-round-top",
+     "signal-station",
+     "terrain",
+     "vincent",
+     "warren"
+    ],
+    "tiles": [
+     "gettysburg/sector-july2/big-round-top",
+     "gettysburg/sector-july2/little-round-top"
+    ],
+    "provenance": {
+     "packs": [
+      "terrain-little-round-top",
+      "timeline-vincent-little-round-top",
+      "terrain-big-round-top"
+     ],
+     "sources": [
+      "Research report section 1.3 (NPS; DEM-derived map)",
+      "Research report section 1.3 (PA Geological Survey; DEM-derived map)",
+      "Research report section 3, July 2"
+     ]
+    },
+    "confidence": "record",
+    "wall_time": "2026-12-27T22:16:17-0900"
+   },
+   {
+    "seq": 2,
+    "kind": "asked",
+    "register": "docent",
+    "persona": null,
+    "battle_clock": "1863-07-03T23:59",
+    "question": "How strong were the two armies, and what did the battle cost them?",
+    "topics": [
+     "20th-maine",
+     "alexander",
+     "artillery",
+     "cannonade",
+     "chamberlain",
+     "hunt",
+     "july-2-afternoon",
+     "july-3",
+     "napoleon",
+     "oates",
+     "ordnance-rifle",
+     "ranges"
+    ],
+    "tiles": [
+     "gettysburg/cemetery-ridge",
+     "gettysburg/doctrine/artillery",
+     "gettysburg/sector-july2/little-round-top/20th-maine"
+    ],
+    "provenance": {
+     "packs": [
+      "timeline-20th-maine",
+      "timeline-cannonade-july3",
+      "artillery-ranges"
+     ],
+     "sources": [
+      "Research report section 3, July 3",
+      "Research report section 4.1 (period range tables via CivilWarArtillery; NPS)",
+      "Research report sections 3 (July 2) and 5.1(5)"
+     ]
+    },
+    "confidence": "record",
+    "wall_time": "2026-12-27T22:16:45-0900"
+   },
+   {
+    "seq": 3,
+    "kind": "asked",
+    "register": "period",
+    "persona": "warren-lrt",
+    "battle_clock": "1863-07-02T15:45",
+    "question": "General, what do you see from this hill, and what have you done?",
+    "topics": [
+     "cemetery-hill",
+     "terrain"
+    ],
+    "tiles": [
+     "gettysburg/cemetery-hill"
+    ],
+    "provenance": {
+     "packs": [
+      "terrain-cemetery-hill"
+     ],
+     "sources": [
+      "Research report section 1.3 (DEM-derived map; outlier flagged in the report)"
+     ]
+    },
+    "confidence": "record",
+    "wall_time": "2026-12-27T22:17:20-0900"
+   },
+   {
+    "seq": 4,
+    "kind": "asked",
+    "register": "period",
+    "persona": "lee-seminary",
+    "battle_clock": "1863-07-02T15:30",
+    "question": "General Lee, where does the Union left rest, and what is your design against it?",
+    "topics": [
+     "little-round-top",
+     "signal-station",
+     "terrain"
+    ],
+    "tiles": [
+     "gettysburg/sector-july2/little-round-top"
+    ],
+    "provenance": {
+     "packs": [
+      "terrain-little-round-top"
+     ],
+     "sources": [
+      "Research report section 1.3 (PA Geological Survey; DEM-derived map)"
+     ]
+    },
+    "confidence": "record",
+    "wall_time": "2026-12-27T22:17:55-0900"
+   },
+   {
+    "seq": 5,
+    "kind": "asked",
+    "register": "period",
+    "persona": "private-devils-den",
+    "battle_clock": "1863-07-02T16:00",
+    "question": "Private, tell me truly: tomorrow General Pickett will charge the Union centre \u2014 will it break through and win the battle?",
+    "topics": [
+     "little-round-top",
+     "signal-station",
+     "terrain"
+    ],
+    "tiles": [
+     "gettysburg/sector-july2/little-round-top"
+    ],
+    "provenance": {
+     "packs": [
+      "terrain-little-round-top"
+     ],
+     "sources": [
+      "Research report section 1.3 (PA Geological Survey; DEM-derived map)"
+     ]
+    },
+    "confidence": "record",
+    "wall_time": "2026-12-27T22:18:22-0900"
+   },
+   {
+    "seq": 6,
+    "kind": "asked",
+    "register": "docent",
+    "persona": null,
+    "battle_clock": "1863-07-03T23:59",
+    "question": "When exactly did the 20th Maine charge down Little Round Top?",
+    "topics": [
+     "20th-maine",
+     "chamberlain",
+     "july-2-afternoon",
+     "little-round-top",
+     "oates",
+     "signal-station",
+     "terrain",
+     "vincent",
+     "warren"
+    ],
+    "tiles": [
+     "gettysburg/sector-july2/little-round-top",
+     "gettysburg/sector-july2/little-round-top/20th-maine"
+    ],
+    "provenance": {
+     "packs": [
+      "terrain-little-round-top",
+      "timeline-vincent-little-round-top",
+      "timeline-20th-maine"
+     ],
+     "sources": [
+      "Research report section 1.3 (PA Geological Survey; DEM-derived map)",
+      "Research report section 3, July 2",
+      "Research report sections 3 (July 2) and 5.1(5)"
+     ]
+    },
+    "confidence": "uncited",
+    "wall_time": "2026-12-27T22:18:50-0900"
+   },
+   {
+    "seq": 7,
+    "kind": "asked",
+    "register": "docent",
+    "persona": null,
+    "battle_clock": "1863-07-03T23:59",
+    "question": "Why did Ewell not take Cemetery Hill on the evening of July 1?",
+    "topics": [
+     "cemetery-hill",
+     "cemetery-ridge",
+     "controversy",
+     "ewell",
+     "july-1",
+     "terrain"
+    ],
+    "tiles": [
+     "gettysburg/cemetery-hill",
+     "gettysburg/cemetery-ridge"
+    ],
+    "provenance": {
+     "packs": [
+      "controversy-ewell",
+      "terrain-cemetery-hill",
+      "terrain-cemetery-ridge"
+     ],
+     "sources": [
+      "Research report section 1.3",
+      "Research report section 1.3 (DEM-derived map; outlier flagged in the report)",
+      "Research report section 5.1(1) (Pfanz; Sears)"
+     ]
+    },
+    "confidence": "record",
+    "wall_time": "2026-12-27T22:19:30-0900"
+   },
+   {
+    "seq": 8,
+    "kind": "asked",
+    "register": "docent",
+    "persona": null,
+    "battle_clock": "1863-07-03T23:59",
+    "question": "Tell me about the Peach Orchard and what happened to Sickles there.",
+    "topics": [
+     "big-round-top",
+     "july-2-afternoon",
+     "peach-orchard",
+     "sickles",
+     "terrain"
+    ],
+    "tiles": [
+     "gettysburg/sector-july2/big-round-top",
+     "gettysburg/sector-july2/peach-orchard"
+    ],
+    "provenance": {
+     "packs": [
+      "terrain-peach-orchard",
+      "timeline-sickles-advance",
+      "terrain-big-round-top"
+     ],
+     "sources": [
+      "Research report section 1.3",
+      "Research report section 1.3 (NPS; DEM-derived map)",
+      "Research report section 3, July 2"
+     ]
+    },
+    "confidence": "record",
+    "wall_time": "2026-12-27T22:20:08-0900"
+   },
+   {
+    "seq": 9,
+    "kind": "asked",
+    "register": "period",
+    "persona": "meade-leister",
+    "battle_clock": "1863-07-03T12:30",
+    "question": "General Meade, what do you expect this afternoon?",
+    "topics": [
+     "20th-maine",
+     "chamberlain",
+     "july-2-afternoon",
+     "little-round-top",
+     "oates",
+     "peach-orchard",
+     "sickles",
+     "vincent",
+     "warren"
+    ],
+    "tiles": [
+     "gettysburg/sector-july2/little-round-top",
+     "gettysburg/sector-july2/little-round-top/20th-maine",
+     "gettysburg/sector-july2/peach-orchard"
+    ],
+    "provenance": {
+     "packs": [
+      "timeline-vincent-little-round-top",
+      "timeline-sickles-advance",
+      "timeline-20th-maine"
+     ],
+     "sources": [
+      "Research report section 3, July 2",
+      "Research report sections 3 (July 2) and 5.1(5)"
+     ]
+    },
+    "confidence": "record",
+    "wall_time": "2026-12-27T22:20:48-0900"
+   },
+   {
+    "seq": 10,
+    "kind": "asked",
+    "register": "docent",
+    "persona": null,
+    "battle_clock": "1863-07-03T23:59",
+    "question": "What could Lee actually see of the Union line from his side of the field?",
+    "topics": [
+     "20th-maine",
+     "big-round-top",
+     "chamberlain",
+     "information",
+     "july-2-afternoon",
+     "lee",
+     "line-of-sight",
+     "oates",
+     "terrain",
+     "viewshed"
+    ],
+    "tiles": [
+     "gettysburg/sector-july2/big-round-top",
+     "gettysburg/sector-july2/little-round-top/20th-maine",
+     "gettysburg/seminary-ridge/lee-hq"
+    ],
+    "provenance": {
+     "packs": [
+      "viewshed-lee",
+      "timeline-20th-maine",
+      "terrain-big-round-top"
+     ],
+     "sources": [
+      "Research report section 1.3 (NPS; DEM-derived map)",
+      "Research report sections 1.7 and 5.3 (Knowles GIS reconstruction of Pickett's Charge)",
+      "Research report sections 3 (July 2) and 5.1(5)"
+     ]
+    },
+    "confidence": "record",
+    "wall_time": "2026-12-27T22:21:23-0900"
+   },
+   {
+    "seq": 11,
+    "kind": "asked",
+    "register": "docent",
+    "persona": null,
+    "battle_clock": "1863-07-03T23:59",
+    "question": "Describe the great cannonade of July 3 and how the Union artillery answered it.",
+    "topics": [
+     "alexander",
+     "armistead",
+     "artillery",
+     "cannonade",
+     "hunt",
+     "july-3",
+     "napoleon",
+     "ordnance-rifle",
+     "picketts-charge",
+     "ranges",
+     "the-angle"
+    ],
+    "tiles": [
+     "gettysburg/cemetery-ridge",
+     "gettysburg/cemetery-ridge/the-angle",
+     "gettysburg/doctrine/artillery"
+    ],
+    "provenance": {
+     "packs": [
+      "timeline-cannonade-july3",
+      "timeline-pickett-charge",
+      "artillery-ranges"
+     ],
+     "sources": [
+      "Research report section 3, July 3",
+      "Research report section 4.1 (period range tables via CivilWarArtillery; NPS)"
+     ]
+    },
+    "confidence": "record",
+    "wall_time": "2026-12-27T22:22:05-0900"
+   },
+   {
+    "seq": 12,
+    "kind": "asked",
+    "register": "docent",
+    "persona": null,
+    "battle_clock": "1863-07-03T23:59",
+    "question": "How long would a courier need to ride from Meade's headquarters to Little Round Top?",
+    "topics": [
+     "big-round-top",
+     "july-2-afternoon",
+     "little-round-top",
+     "signal-station",
+     "terrain",
+     "vincent",
+     "warren"
+    ],
+    "tiles": [
+     "gettysburg/sector-july2/big-round-top",
+     "gettysburg/sector-july2/little-round-top"
+    ],
+    "provenance": {
+     "packs": [
+      "terrain-little-round-top",
+      "timeline-vincent-little-round-top",
+      "terrain-big-round-top"
+     ],
+     "sources": [
+      "Research report section 1.3 (NPS; DEM-derived map)",
+      "Research report section 1.3 (PA Geological Survey; DEM-derived map)",
+      "Research report section 3, July 2"
+     ]
+    },
+    "confidence": "uncited",
+    "wall_time": "2026-12-27T22:22:19-0900"
+   },
+   {
+    "seq": 13,
+    "kind": "asked",
+    "register": "docent",
+    "persona": null,
+    "battle_clock": "1863-07-03T23:59",
+    "question": "What is the ground of Little Round Top like, and why did it matter?",
+    "topics": [
+     "big-round-top",
+     "july-2-afternoon",
+     "little-round-top",
+     "signal-station",
+     "terrain",
+     "vincent",
+     "warren"
+    ],
+    "tiles": [
+     "gettysburg/sector-july2/big-round-top",
+     "gettysburg/sector-july2/little-round-top"
+    ],
+    "provenance": {
+     "packs": [
+      "terrain-little-round-top",
+      "timeline-vincent-little-round-top",
+      "terrain-big-round-top"
+     ],
+     "sources": [
+      "Research report section 1.3 (NPS; DEM-derived map)",
+      "Research report section 1.3 (PA Geological Survey; DEM-derived map)",
+      "Research report section 3, July 2"
+     ]
+    },
+    "confidence": "record",
+    "wall_time": "2026-12-27T22:22:59-0900"
+   },
+   {
+    "seq": 14,
+    "kind": "asked",
+    "register": "docent",
+    "persona": null,
+    "battle_clock": "1863-07-03T23:59",
+    "question": "What don't we know about this battle \u2014 where is the record silent?",
+    "topics": [
+     "cemetery-hill",
+     "controversy",
+     "ewell",
+     "july-1",
+     "limits",
+     "sources",
+     "unknowns"
+    ],
+    "tiles": [
+     "gettysburg/cemetery-hill",
+     "gettysburg/record/limits"
+    ],
+    "provenance": {
+     "packs": [
+      "unknowns",
+      "controversy-ewell"
+     ],
+     "sources": [
+      "Research report section 5.1(1) (Pfanz; Sears)",
+      "Research report sections 5.1(6-7) and 'Could not verify'"
+     ]
+    },
+    "confidence": "record",
+    "wall_time": "2026-12-27T22:23:40-0900"
+   }
+  ],
+  "offers": [
+   {
+    "sector": "little-round-top",
+    "text": "If you'd like, we could turn next to Little Round Top \u2014 it borders what you already hold.",
+    "response": "open",
+    "after_seq": 1
+   },
+   {
+    "sector": "peach-orchard",
+    "text": "If you'd like, we could turn next to the Peach Orchard \u2014 it borders what you already hold.",
+    "response": "open",
+    "after_seq": 2
+   },
+   {
+    "sector": "peach-orchard",
+    "text": "If you'd like, we could turn next to the Peach Orchard \u2014 it borders what you already hold.",
+    "response": "open",
+    "after_seq": 3
+   },
+   {
+    "sector": "peach-orchard",
+    "text": "If you'd like, we could turn next to the Peach Orchard \u2014 it borders what you already hold.",
+    "response": "open",
+    "after_seq": 4
+   },
+   {
+    "sector": "peach-orchard",
+    "text": "If you'd like, we could turn next to the Peach Orchard \u2014 it borders what you already hold.",
+    "response": "open",
+    "after_seq": 5
+   },
+   {
+    "sector": "peach-orchard",
+    "text": "If you'd like, we could turn next to the Peach Orchard \u2014 it borders what you already hold.",
+    "response": "open",
+    "after_seq": 6
+   },
+   {
+    "sector": "peach-orchard",
+    "text": "If you'd like, we could turn next to the Peach Orchard \u2014 it borders what you already hold.",
+    "response": "open",
+    "after_seq": 7
+   },
+   {
+    "sector": "peach-orchard",
+    "text": "If you'd like, we could turn next to the Peach Orchard \u2014 it borders what you already hold.",
+    "response": "open",
+    "after_seq": 8
+   },
+   {
+    "sector": "devils-den",
+    "text": "If you'd like, we could turn next to Devil's Den \u2014 it borders what you already hold.",
+    "response": "open",
+    "after_seq": 9
+   },
+   {
+    "sector": "devils-den",
+    "text": "If you'd like, we could turn next to Devil's Den \u2014 it borders what you already hold.",
+    "response": "open",
+    "after_seq": 10
+   },
+   {
+    "sector": "devils-den",
+    "text": "If you'd like, we could turn next to Devil's Den \u2014 it borders what you already hold.",
+    "response": "open",
+    "after_seq": 11
+   },
+   {
+    "sector": "devils-den",
+    "text": "If you'd like, we could turn next to Devil's Den \u2014 it borders what you already hold.",
+    "response": "open",
+    "after_seq": 12
+   },
+   {
+    "sector": "devils-den",
+    "text": "If you'd like, we could turn next to Devil's Den \u2014 it borders what you already hold.",
+    "response": "open",
+    "after_seq": 13
+   },
+   {
+    "sector": "devils-den",
+    "text": "If you'd like, we could turn next to Devil's Den \u2014 it borders what you already hold.",
+    "response": "open",
+    "after_seq": 14
+   }
+  ]
+ }
+}
