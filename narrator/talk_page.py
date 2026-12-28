@@ -11,7 +11,9 @@ trip is part of the record, not a spinner.
 
 Secure-context note, stated on the page itself: browser microphone
 access requires a secure context (https, or localhost). Served over
-plain LAN http the page loads and the text harness still works, but
+plain LAN http the page loads and its own typing box still works
+(typed questions are answered in text, and the spoken reply can be
+played from the answer), but
 the talk button cannot open the mic — that is a browser rule, not a
 service fault, and it is the one remaining step between this page
 and the iPad (see 10.11).
@@ -48,6 +50,10 @@ background:#3a3524;color:#f2ead6;touch-action:none;user-select:none;-webkit-user
 #talk:disabled{opacity:.45}
 #fs{font:inherit;padding:0 1em;border-radius:12px;border:1px solid #554e3a;background:#2a271e;color:#ece5d3}
 #status{min-height:1.2em;color:#a99f86;font-size:.9em;padding-bottom:.4em}
+#typerow{display:flex;gap:.6em;padding-bottom:.6em}
+#qtext{flex:1;font:inherit;font-size:1em;padding:.7em;border-radius:10px;border:1px solid #554e3a;background:#262319;color:#ece5d3;min-width:0}
+#askbtn{font:inherit;padding:0 1.1em;border-radius:10px;border:1px solid #6b6248;background:#3a3524;color:#f2ead6}
+.a audio{width:100%;margin-top:.45em}
 </style></head><body>
 <header>
 <h1>Gettysburg — the Narrator</h1>
@@ -60,6 +66,7 @@ background:#3a3524;color:#f2ead6;touch-action:none;user-select:none;-webkit-user
 </header>
 <main id="main"><div id="log"></div></main>
 <div id="status">Hold the button and speak. Release to send.</div>
+<div id="typerow"><input id="qtext" type="text" placeholder="\u2026or type a question here" autocomplete="off"><button id="askbtn">Ask</button></div>
 <footer>
 <button id="talk">🎙 Hold to talk</button>
 <button id="fs" title="Fullscreen">⛶</button>
@@ -69,10 +76,10 @@ const $=id=>document.getElementById(id);
 const talk=$('talk'), statusEl=$('status'), log=$('log');
 let rec=null, chunks=[], stream=null;
 const secure = window.isSecureContext;
-if(!secure){ statusEl.textContent='Note: this page was served over plain http, so the browser will not open the microphone. The voice station needs its https/tunnel route (see APPLICATION.md 10.11). Text still works at the / harness.'; }
+if(!secure){ statusEl.textContent='Voice needs the secure (https) address: this page arrived over plain http, and browsers keep the microphone shut on http pages \u2014 nothing here is broken. Typing works right here, below.'; talk.textContent='\U0001F399 Hold to talk (needs https)'; }
 async function ensureStream(){
   if(stream) return stream;
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw new Error('no mic API in this context');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw new Error('the browser will not open the microphone on a plain-http page \u2014 it needs the secure https address. Type your question below instead.');
   stream = await navigator.mediaDevices.getUserMedia({audio:true});
   return stream;
 }
@@ -114,6 +121,30 @@ async function send(){
     if(d.voice&&d.voice.url){ const a=new Audio(d.voice.url); a.play().catch(()=>{}); }
   }catch(err){ statusEl.textContent='Request failed: '+err.message; }
 }
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function askText(){
+  const q=$('qtext').value.trim(); if(!q) return;
+  $('qtext').value='';
+  log.insertAdjacentHTML('afterbegin','<div class="q"><b>You asked:</b> '+esc(q)+'</div>');
+  statusEl.textContent='Asking\u2026';
+  const body={visitor:'talk-visitor',question:q,register:$('register').value,persona:$('persona').value||null,voice:true};
+  const t0=performance.now();
+  try{
+    const r=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json();
+    if(d.error){ statusEl.textContent='Error: '+d.error; return; }
+    const wall=Math.round(performance.now()-t0);
+    let h='<div class="a"><b>'+(d.register==='period'?'Period voice':'Docent')+':</b> '+esc(d.answer);
+    if(d.voice&&d.voice.url){ h+='<br><small>voice: '+d.voice.source+' \u00b7 '+(d.voice.voice||'')+'</small><audio controls preload="none" src="'+d.voice.url+'"></audio>'; }
+    h+='<br><small>round trip '+(wall/1000).toFixed(1)+' s</small></div>';
+    log.insertAdjacentHTML('afterbegin',h);
+    $('main').scrollTop=0;
+    statusEl.textContent='Answered in '+(wall/1000).toFixed(1)+' s. Type another, or hold to talk.';
+    if(d.voice&&d.voice.url){ const a=new Audio(d.voice.url); a.play().catch(()=>{}); }
+  }catch(err){ statusEl.textContent='Request failed: '+err.message; }
+}
+$('askbtn').addEventListener('click',askText);
+$('qtext').addEventListener('keydown',e=>{ if(e.key==='Enter') askText(); });
 $('fs').addEventListener('click', ()=>{
   if(document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(()=>{ statusEl.textContent='Fullscreen not available in this browser/context.'; });
@@ -132,7 +163,7 @@ MANIFEST = """{
 }"""
 
 SW = """// Gettysburg station shell: cache the /talk page, never cache the record.
-const C='gb-talk-v1';
+const C='gb-talk-v2';
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(C).then(c=>c.add('/talk'))); self.skipWaiting(); });
 self.addEventListener('activate',e=>{ e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch',e=>{
