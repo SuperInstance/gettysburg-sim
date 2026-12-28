@@ -9,12 +9,12 @@
  "size_z_m": 14434.0,
  "m_per_deg_lat": 111031.05,
  "m_per_deg_lon": 85623.94,
- "elev_min_m": 100.1,
- "elev_max_m": 235.9,
+ "elev_min_m": 100.2,
+ "elev_max_m": 237.5,
  "grid_spacing_x_m": 20.11,
  "grid_spacing_z_m": 28.25,
- "source": "USGS 3DEP 1 arc-second DEM (n40w078 GeoTIFF), via gdal_translate -projwin crop",
- "native_resolution_m": 30.0,
+ "source": "USGS 3DEP 1 m DEM (PA_17County_D24, four tiles x30y441/x30y442/x31y441/x31y442), mosaicked and block-averaged onto the grid; corrected 2026-12-28 under Duet R5 test D2 (was: USGS 3DEP 1 arc-second 30 m DEM)",
+ "native_resolution_m": 1.0,
  "features": [
   {
    "name": "Cemetery Hill",
@@ -22,7 +22,7 @@
    "lon": -77.2297,
    "x_m": 5163.123534940752,
    "z_m": 6439.800971627241,
-   "elev_m": 182.6
+   "elev_m": 187.2
   },
   {
    "name": "Cemetery Ridge",
@@ -30,7 +30,7 @@
    "lon": -77.2328,
    "x_m": 4897.68932335981,
    "z_m": 8216.297791387078,
-   "elev_m": 166.0
+   "elev_m": 170.8
   },
   {
    "name": "Little Round Top",
@@ -38,7 +38,7 @@
    "lon": -77.2364,
    "x_m": 4589.443142168881,
    "z_m": 9770.73250867595,
-   "elev_m": 200.9
+   "elev_m": 202.2
   },
   {
    "name": "Big Round Top",
@@ -46,7 +46,7 @@
    "lon": -77.2394,
    "x_m": 4332.57132451018,
    "z_m": 10414.712605838753,
-   "elev_m": 228.3
+   "elev_m": 237.5
   },
   {
    "name": "Seminary Ridge",
@@ -54,7 +54,7 @@
    "lon": -77.2465,
    "x_m": 3724.6413560517803,
    "z_m": 7105.987279036983,
-   "elev_m": 169.7
+   "elev_m": 170.8
   },
   {
    "name": "Devil's Den",
@@ -62,7 +62,7 @@
    "lon": -77.2424,
    "x_m": 4075.6995068514784,
    "z_m": 9848.45424454063,
-   "elev_m": 156.3
+   "elev_m": 165.5
   },
   {
    "name": "The Peach Orchard",
@@ -70,7 +70,7 @@
    "lon": -77.2497,
    "x_m": 3450.6447505485976,
    "z_m": 8960.205834660712,
-   "elev_m": 171.3
+   "elev_m": 174.0
   },
   {
    "name": "Plum Run",
@@ -78,8 +78,9 @@
    "lon": -77.2398,
    "x_m": 4298.321748822434,
    "z_m": 9459.845565218018,
-   "elev_m": 161.3
+   "elev_m": 163.8
   }
  ],
- "artefact_note": "153 DEM cells below 100 m (edge artefact in the 3DEP tile) were replaced by neighbour means before meshing."
+ "artefact_note": "144 cells in the 1 m mosaic read below 100 m in one interior patch (a tile void, Rock Creek bottomland east of Cemetery Hill); filled by iterative neighbour-mean diffusion from the patch boundary, the pipeline's artefact rule applied until no cell remains below the surrounding ground. Big Round Top reads 779 ft as a grid max within 100 m: its native 1 m summit sample is 239.3 m = 785 ft, 27 m from the mapped point; the residual 6 ft is the 20x28 m output cell averaging the summit cone, a stated bound of the 512x512 grid.",
+ "feature_elev_method": "grid max within 100 m of the mapped point (the D2 method); previously a bilinear point sample, which understated Big Round Top by 25 ft"
 }

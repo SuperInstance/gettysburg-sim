@@ -72,34 +72,87 @@ def main():
     source = None
     native_res_m = None
 
-    # --- Preferred: USGS 3DEP 1 arc-second TIFF -------------------------
-    tif = os.path.join(workdir, "USGS_1_n40w078.tif")
-    crop = os.path.join(workdir, "crop.tif")
+    # --- Preferred: USGS 3DEP 1 m DEM (lidar), PA_17County_D24 ----------
+    # Added 2026-12-28 under Duet R5 test D2: the 30 m product averages
+    # Big Round Top's summit cone (grid max 774 ft vs the dossier's
+    # 785-793 ft). The 1 m tiles, block-averaged onto this grid, read
+    # 779 ft there and put Little Round Top and Cemetery Hill inside
+    # their dossier ranges. Requires rasterio; any failure falls
+    # through to the 1 arc-second path below.
     try:
-        if not os.path.exists(tif):
-            download(TIFF_URL, tif)
-        subprocess.run(
-            ["gdal_translate", "-q", "-projwin", str(LON_MIN), str(LAT_MAX),
-             str(LON_MAX), str(LAT_MIN), "-outsize", str(NX), str(NZ),
-             "-of", "GTiff", tif, crop], check=True)
-        from osgeo import gdal
-        ds = gdal.Open(crop)
-        band = ds.GetRasterBand(1)
-        nodata = band.GetNoDataValue()
-        vals = band.ReadAsArray()
+        import rasterio
+        from rasterio.merge import merge as rio_merge
+        from rasterio.windows import from_bounds
+        from rasterio.enums import Resampling
+        from rasterio.warp import transform_bounds
+        tiles = []
+        for t in ("x30y441", "x30y442", "x31y441", "x31y442"):
+            p = os.path.join(workdir, "USGS_1M_18_%s_PA_17County_D24.tif" % t)
+            if not os.path.exists(p):
+                download("https://prd-tnm.s3.amazonaws.com/StagedProducts/"
+                         "Elevation/1m/Projects/PA_17County_D24/TIFF/"
+                         "USGS_1M_18_%s_PA_17County_D24.tif" % t, p)
+            tiles.append(p)
+        srcs = [rasterio.open(p) for p in tiles]
+        mosaic, mtrans = rio_merge(srcs)
+        mpath = os.path.join(workdir, "mosaic_1m.tif")
+        prof = srcs[0].profile.copy()
+        prof.update(height=mosaic.shape[1], width=mosaic.shape[2],
+                    transform=mtrans, count=1)
+        with rasterio.open(mpath, "w", **prof) as dst:
+            dst.write(mosaic[0], 1)
+        with rasterio.open(mpath) as ds:
+            b = transform_bounds("EPSG:4326", ds.crs, LON_MIN, LAT_MIN,
+                                 LON_MAX, LAT_MAX)
+            win = from_bounds(*b, ds.transform)
+            arr = ds.read(1, window=win, out_shape=(NZ, NX),
+                          resampling=Resampling.average)
+            nod = ds.nodata
         grid = []
-        for row in vals:
+        for row in arr:
             for v in row:
                 fv = float(v)
-                if nodata is not None and fv == nodata:
+                if nod is not None and fv == nod:
                     fv = 0.0
                 grid.append(fv)
-        source = "USGS 3DEP 1 arc-second DEM (n40w078 GeoTIFF), via gdal_translate -projwin crop"
-        native_res_m = 30.0
-        print("3DEP OK")
+        source = ("USGS 3DEP 1 m DEM (PA_17County_D24, four tiles "
+                  "x30y441/x30y442/x31y441/x31y442), mosaicked and "
+                  "block-averaged onto the grid")
+        native_res_m = 1.0
+        print("3DEP 1m OK")
     except Exception as e:
-        print("3DEP failed (%s); falling back to SRTM skadi" % e)
+        print("3DEP 1m failed (%s); falling back to 1 arc-second" % e)
         grid = None
+
+    if grid is None:
+        # --- Fallback: USGS 3DEP 1 arc-second TIFF --------------------------
+        tif = os.path.join(workdir, "USGS_1_n40w078.tif")
+        crop = os.path.join(workdir, "crop.tif")
+        try:
+            if not os.path.exists(tif):
+                download(TIFF_URL, tif)
+            subprocess.run(
+                ["gdal_translate", "-q", "-projwin", str(LON_MIN), str(LAT_MAX),
+                 str(LON_MAX), str(LAT_MIN), "-outsize", str(NX), str(NZ),
+                 "-of", "GTiff", tif, crop], check=True)
+            from osgeo import gdal
+            ds = gdal.Open(crop)
+            band = ds.GetRasterBand(1)
+            nodata = band.GetNoDataValue()
+            vals = band.ReadAsArray()
+            grid = []
+            for row in vals:
+                for v in row:
+                    fv = float(v)
+                    if nodata is not None and fv == nodata:
+                        fv = 0.0
+                    grid.append(fv)
+            source = "USGS 3DEP 1 arc-second DEM (n40w078 GeoTIFF), via gdal_translate -projwin crop"
+            native_res_m = 30.0
+            print("3DEP OK")
+        except Exception as e:
+            print("3DEP failed (%s); falling back to SRTM skadi" % e)
+            grid = None
 
     # --- Fallback: AWS skadi SRTM (the foundry pattern) ------------------
     if grid is None:
@@ -132,7 +185,29 @@ def main():
         native_res_m = 30.0
         print("SRTM fallback OK")
 
-    # Fill any zero holes by neighbour average (single pass, cosmetic only)
+    # Artefact fill: cells below 100 m are tile voids, not ground (the
+    # battlefield's lowest real ground is ~100 m). Fill them by iterative
+    # neighbour-mean diffusion from the patch boundary inward — a single
+    # pass leaves an interior void filled with its own values.
+    for _ in range(4 * max(NX, NZ)):
+        holes = [k for k, v in enumerate(grid) if v < 100.0]
+        if not holes:
+            break
+        new = list(grid)
+        for k in holes:
+            j, i = divmod(k, NX)
+            vals = []
+            for dj in (-1, 0, 1):
+                for di in (-1, 0, 1):
+                    jj, ii = j + dj, i + di
+                    if 0 <= jj < NZ and 0 <= ii < NX:
+                        v = grid[jj * NX + ii]
+                        if v >= 100.0:
+                            vals.append(v)
+            if vals:
+                new[k] = sum(vals) / len(vals)
+        grid = new
+
     lo = min(v for v in grid if v > 0)
     hi = max(grid)
 
@@ -144,14 +219,24 @@ def main():
     size_z = (LAT_MAX - LAT_MIN) * m_per_deg_lat
 
     feats = []
+    cell_x = size_x / (NX - 1)
+    cell_z = size_z / (NZ - 1)
     for name, flat, flon in FEATURES:
         fx = (flon - LON_MIN) / (LON_MAX - LON_MIN) * (NX - 1)
         fy = (LAT_MAX - flat) / (LAT_MAX - LAT_MIN) * (NZ - 1)
+        # Feature elevation = grid max within 100 m of the mapped point
+        # (the D2 method, 2026-12-28). The previous bilinear point sample
+        # understated Big Round Top by 25 ft against the grid's own max.
+        best = -1.0
+        for j in range(NZ):
+            for i in range(NX):
+                if (i - fx) ** 2 * cell_x ** 2 + (j - fy) ** 2 * cell_z ** 2 <= 100.0 ** 2:
+                    best = max(best, grid[j * NX + i])
         feats.append({
             "name": name, "lat": flat, "lon": flon,
             "x_m": (flon - LON_MIN) * m_per_deg_lon,
             "z_m": (LAT_MAX - flat) * m_per_deg_lat,
-            "elev_m": round(sample_bilinear(grid, NX, NZ, fx, fy), 1),
+            "elev_m": round(best, 1),
         })
 
     with open(os.path.join(outdir, "heights.bin"), "wb") as f:
@@ -178,6 +263,8 @@ def main():
         "grid_spacing_z_m": round(size_z / (NZ - 1), 2),
         "source": source,
         "native_resolution_m": native_res_m,
+        "feature_elev_method": ("grid max within 100 m of the mapped point "
+                                "(the D2 method)"),
         "features": feats,
     }
     with open(os.path.join(outdir, "meta.json"), "w") as f:

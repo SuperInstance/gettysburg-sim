@@ -71,9 +71,13 @@ something.
   no vertical exaggeration), resampled to a 512×512 grid (~20 × 28 m
   postings). Fetch: `tools/fetch_dem_gettysburg.py` (3DEP preferred;
   SRTM via AWS skadi is the labelled fallback, after the Foundry pattern).
-  DEM spot-checks against the research table: Little Round Top 659 ft
-  (report 650–664), Cemetery Hill 599 ft (report ~610), Big Round Top
-  749 ft (report 785–793 — point-sampling on a boulder summit reads low).
+  DEM spot-checks against the research table (grid max within 100 m of
+  each mapped point, the D2 method): Little Round Top 663 ft
+  (report 650–664), Cemetery Hill 614 ft (report ~610–627), Big Round
+  Top 779 ft (report 785–793 — the 1 m lidar ground, corrected
+  2026-12-28 under Duet R5 test D2; the native 1 m summit sample is
+  785 ft and the residual is the output cells averaging the cone —
+  full record in docs/DUET-R5-DLIST-RESULTS.md).
 - **The ground is named in-world.** Labelled from the research, not vibes:
   Cemetery Hill, Cemetery Ridge, Little Round Top, Big Round Top,
   Seminary Ridge, Devil's Den, the Peach Orchard, Plum Run.
