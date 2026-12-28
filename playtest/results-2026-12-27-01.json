@@ -1,0 +1,106 @@
+{
+  "run_id": "2026-12-27-01",
+  "probe": {
+    "blocking": {
+      "beats": 6,
+      "verbs": [
+        "ENTER",
+        "FACE",
+        "HALT",
+        "MOVE"
+      ],
+      "monotonic": true,
+      "span_min": 14.0
+    },
+    "godot": {
+      "ran": true,
+      "avg_fps": 162.8,
+      "min_fps": 97.0,
+      "mode": "xvfb-run headless, 1280x720, --benchmark"
+    },
+    "note": "span_min corrected by hand: run 01 computed it with a unit bug (14 min reported as 0.233); blocking times are 16:16->16:30. Harness fixed for future runs."
+  },
+  "criteria": [
+    {
+      "id": 1,
+      "criterion": "Reach Little Round Top with Vincent's regiment in 10 min and say why it had to hurry",
+      "status": "PARTIAL",
+      "basis": "The movement IS the build and plays end-to-end (probe: blocking 6 beats, godot ran=True). But 'say why' needs the telling — in-app there is only a clock and a beat label; the reason lives in the blocking file's comments and the README, not in the visitor's ear."
+    },
+    {
+      "id": 2,
+      "criterion": "Ask three unanticipated questions in voice; answers right from the record or honestly unknown",
+      "status": "NOT TESTABLE",
+      "basis": "No narrator and no voice route in the build (manifest.absent: narrator, voice)."
+    },
+    {
+      "id": 3,
+      "criterion": "Take headquarters stance, issue a different order, be shown belief vs truth",
+      "status": "NOT TESTABLE",
+      "basis": "No stances, orders, or decision points in the build (manifest.absent: stances, decision_points)."
+    },
+    {
+      "id": 4,
+      "criterion": "Rewind any moment and rewatch from another stance without the battle changing",
+      "status": "PARTIAL PASS",
+      "basis": "Pause/scrub/replay are built and the blocking is deterministic (same steps every replay). 'Another stance' is only the free camera — stances absent."
+    },
+    {
+      "id": 5,
+      "criterion": "Leave able to state one source disagreement and its range",
+      "status": "PARTIAL",
+      "basis": "The +/-20-30 min variance is documented in the blocking header and README; in-app surfacing is the beat label only. No narrator/docent to state it in the visit."
+    }
+  ],
+  "personas": {
+    "buff": {
+      "seat": "cheap",
+      "verdict": {
+        "return": "NO - the persona explicitly states they would not come back and calls the application a fraud with no educational value",
+        "linger": "NONE",
+        "stall": "The final complaint — the persona's quoted sentence is incoherent and self-contradictory (\"a prettier film that treats the Gettysburg battle with the care and accuracy that the actual fighting demanded\"), suggesting either a dropped negation or a breakdown in articulation at the moment of judgment",
+        "learned": "NONE",
+        "capture": "WARNING - the persona was thoroughly engaged, emotionally reactive, and produced detailed historical claims throughout, yet explicitly states they learned nothing; engagement without canon growth",
+        "complaint": "\"This application is a prettier film that treats the Gettysburg battle with the care and accuracy that the actual fighting demanded.\"",
+        "raw": "RETURN: NO - the persona explicitly states they would not come back and calls the application a fraud with no educational value\nLINGER: NONE\nSTALL: The final complaint — the persona's quoted sentence is incoherent and self-contradictory (\"a prettier film that treats the Gettysburg battle with the care and accuracy that the actual fighting demanded\"), suggesting either a dropped negation or a breakdown in articulation at the moment of judgment\nLEARNED: NONE\nCAPTURE: WARNING - the persona was thoroughly engaged, emotionally reactive, and produced detailed historical claims throughout, yet explicitly states they learned nothing; engagement without canon growth\nCOMPLAINT: \"This application is a prettier film that treats the Gettysburg battle with the care and accuracy that the actual fighting demanded.\""
+      }
+    },
+    "wanderer": {
+      "seat": "cheap",
+      "verdict": {
+        "return": "NO — the persona never identified who the column was, what battle they were in, or what any of the labeled terrain meant; engagement was passive and produced no actionable knowledge",
+        "linger": "the looped column climb and the inability to interact or issue orders",
+        "stall": "the moment they realized there was no way to ask a question or participate — \"I feel utterly useless\" — they stalled there and never recovered agency",
+        "learned": "NONE — the persona's only stated fact is that a battle occurred on July 2, 1863 near Gettysburg, which was printed on the screen before they clicked anything",
+        "capture": "WARNING — the persona was held by the spectacle (\"mesmerized,\" \"like a movie in a language I don't know\") but absorbed zero canon: no unit names, no commander names, no tactical significance, no causal chain",
+        "complaint": "\"The worst part is that I was completely powerless and couldn't even talk to anyone or understand anything about why these people were doing what they were doing.\"",
+        "raw": "RETURN: NO — the persona never identified who the column was, what battle they were in, or what any of the labeled terrain meant; engagement was passive and produced no actionable knowledge\nLINGER: the looped column climb and the inability to interact or issue orders\nSTALL: the moment they realized there was no way to ask a question or participate — \"I feel utterly useless\" — they stalled there and never recovered agency\nLEARNED: NONE — the persona's only stated fact is that a battle occurred on July 2, 1863 near Gettysburg, which was printed on the screen before they clicked anything\nCAPTURE: WARNING — the persona was held by the spectacle (\"mesmerized,\" \"like a movie in a language I don't know\") but absorbed zero canon: no unit names, no commander names, no tactical significance, no causal chain\nCOMPLAINT: \"The worst part is that I was completely powerless and couldn't even talk to anyone or understand anything about why these people were doing what they were doing.\""
+      }
+    },
+    "rank-climber": {
+      "seat": "cheap",
+      "verdict": {
+        "return": "NO — persona explicitly states \"No, I wouldn't come back\" and cites lack of hands-on work, real posts, and actual tasks with consequences",
+        "linger": "the scrub slider and replay at 16:19, repeatedly dragging back and watching the same regimental climb step for step",
+        "stall": "the final turn where the persona tried to issue orders, serve a gun, carry a litter, and survey a road — found none existed and declared \"I'm done with this\"",
+        "learned": "a regiment moves in column formation; it shakes out into two ranks; it climbs a hill at the end of a road; the time is 16:16 on July 2nd and the clock stops at 16:30",
+        "capture": "WARNING — the persona engaged repeatedly with the scrub slider and replay controls, performing physical actions each turn, yet extracted only four surface-level facts about formation and clock time with no tactical, strategic, or human knowledge of the battle",
+        "complaint": "\"This is just a flyover dressed up as a simulation, with no actual work to be done or ranks to climb.\"",
+        "raw": "RETURN: NO — persona explicitly states \"No, I wouldn't come back\" and cites lack of hands-on work, real posts, and actual tasks with consequences\nLINGER: the scrub slider and replay at 16:19, repeatedly dragging back and watching the same regimental climb step for step\nSTALL: the final turn where the persona tried to issue orders, serve a gun, carry a litter, and survey a road — found none existed and declared \"I'm done with this\"\nLEARNED: a regiment moves in column formation; it shakes out into two ranks; it climbs a hill at the end of a road; the time is 16:16 on July 2nd and the clock stops at 16:30\nCAPTURE: WARNING — the persona engaged repeatedly with the scrub slider and replay controls, performing physical actions each turn, yet extracted only four surface-level facts about formation and clock time with no tactical, strategic, or human knowledge of the battle\nCOMPLAINT: \"This is just a flyover dressed up as a simulation, with no actual work to be done or ranks to climb.\""
+      }
+    },
+    "skeptic": {
+      "seat": "canary",
+      "verdict": {
+        "return": "NO - no orders, no role, no consequence; \"interactive\" means choosing where to look, not changing what happens",
+        "linger": "the formation thinning from column to two-rank on the climb — the one emergent rule that surprised them",
+        "stall": "the final answer cuts off mid-list; questions (2) and (3) are never delivered",
+        "learned": "NONE",
+        "capture": "WARNING — the skeptic stayed engaged across six exchanges but extracted zero battle canon; the only \"fact\" is a UI mechanic (depth shrinks on a slope), not a fact about Gettysburg",
+        "complaint": "NONE — the transcript is truncated before the skeptic delivers their final quotable complaint",
+        "raw": "RETURN: NO - no orders, no role, no consequence; \"interactive\" means choosing where to look, not changing what happens\nLINGER: the formation thinning from column to two-rank on the climb — the one emergent rule that surprised them\nSTALL: the final answer cuts off mid-list; questions (2) and (3) are never delivered\nLEARNED: NONE\nCAPTURE: WARNING — the skeptic stayed engaged across six exchanges but extracted zero battle canon; the only \"fact\" is a UI mechanic (depth shrinks on a slope), not a fact about Gettysburg\nCOMPLAINT: NONE — the transcript is truncated before the skeptic delivers their final quotable complaint"
+      }
+    }
+  },
+  "readjudicated": true
+}
