@@ -1,0 +1,25 @@
+# Standing playtest schedule for gettysburg-sim — playtester plan.
+# Run from this folder:  playtester schedule plan.toml --yes
+# (the game folder is the repo root, one level up).
+# Full method + verdicts: RUN-2026-12-27-02.md. Scores from every run
+# join ROCKS.md as standing columns beside the persona verdicts.
+
+parallel = 1
+
+[[playtest]]
+game = ".."
+name = "crash-sweep"
+agents = ["random"]
+runs = 1
+max_actions = 60
+
+# The seeing seat: any OpenAI-compatible vision endpoint. On the Thor:
+#   OPENAI_BASE_URL=http://127.0.0.1:8002/v1 OPENAI_API_KEY=local \
+#   playtester schedule plan.toml --yes
+# A text-only seat cannot play (run 02, run 2: 500 image-not-supported).
+[[playtest]]
+game = ".."
+name = "seeing-player"
+agents = ["openai:qwen3-vl-30b-a3b"]
+runs = 1
+max_actions = 30

@@ -43,3 +43,38 @@ cleared rocks stay on the chart, marked cleared-with-conditions.
 - **Big Round Top reads low.** DEM spot-check 749 ft vs the research table's 785–793 ft — point-sampling on a boulder summit (README, honest gaps). The buff will find it; it is charted before he does.
 - **The 1863 landscape is absent.** No fences, woodlots, farms, or orchard trees — the terrain is the modern park's shape (APPLICATION §9.3 step 3). Every persona sees 2026's ground wearing 1863's labels.
 - **Cheap-seat confabulation (seat rock, run 2026-12-27-01).** The buff persona, played by the cheap seat, invented the facts it then scoffed at (a different corps, a different place, a pace computed from the 30x playback speed). Its structural strikes (no narrator) stand; its factual scoffs FAIL verification against the record. Rule adopted: a persona's factual claims are checked against the research before anything is charted as a build rock — personas are witnesses, and witnesses confabulate.
+
+## Struck — run 2026-12-27-02 (playtester: a playing agent, see RUN-2026-12-27-02.md)
+
+### R-10 — The controls that exist are undiscoverable
+- **Scene:** First minute, any stance
+- **Tile:** `sector/* (the whole visit)`
+- **Conditions:** A cold player, human or agent, meeting the build without game habits. The only control hint is one line of small text ("Click scene to capture mouse - WASD/QE fly, Shift fast, Esc release"); mouse-capture flight is a gamer's convention, not a discoverable one.
+- **Evidence (measured, not inferred):** Qwen3-VL first-timer, 24 actions: confusion 0.6–0.8 at every feelings check, the same sentence five times — "Still no clear way to interact or see what is happening." It clicked mid-screen four times, never pressed WASD, never touched a button, then waited 16 actions in a row (tool finding f1: stuck).
+- **Safe water:** APPLICATION §9.2(1) cold-visitor test — the first ten minutes are scripted; the visit itself must teach its verbs in its first minute, in the scene, not in a hint line.
+- **Struck by:** playtester seeing-player (run 02). Run 01's personas inferred its cousin (R-3); this is the measured strike.
+
+### R-11 — The screen's text firehose exhausts an agent player
+- **Scene:** Every step of a playtester session
+- **Tile:** `sector/* (UI layer)`
+- **Conditions:** Every place label and every brigade status line is re-served in full at every step. A 32k-context vision player filled its memory and ended at action 24 without ever playing. Human visitors meet the same wall as clutter, not exhaustion — same rock, softer landing.
+- **Safe water:** serve state as deltas; a label or status line is news once, then only on change (the fleet's own deadband discipline, applied to our own UI).
+- **Struck by:** playtester seeing-player (run 02).
+
+### R-12 — Playtester's pictures are the software build's, not the shipped look's
+- **Scene:** Any playtester Godot session on Linux
+- **Tile:** `harness/playtester`
+- **Conditions:** The hidden screen renders Compatibility on llvmpipe (~15 fps in run 02's frames) — no Forward+, no Thor GPU. Frame-rate or look claims from a playtester run describe the software renderer only; never compare them with the GPU numbers (162.8 headless / 194.6 desktop).
+- **Safe water:** use playtester for behaviour, crashes and confusion — never for rendering verdicts. Rendering is judged from GPU captures (the first-look lane's method).
+- **Struck by:** run 02 measurement (frame text: "FPS 15 — llvmpipe").
+
+### Standing columns — playtester scores (append every run)
+
+| Run | Player | Enjoyment | Confusion | Ended |
+|---|---|---|---|---|
+| 2026-12-27-02 | random | — (no opinion) | — | 40 actions, no crash |
+| 2026-12-27-02 | Qwen3-Coder-30B (:8001) | — | — | 0 actions: 500 image input not supported |
+| 2026-12-27-02 | Qwen3-VL-30B (:8002) | 0.467 | 0.733 | 24 actions: context exhausted; finding f1 stuck |
+
+### R-2 status after run 02 — reshaped, not cleared
+The build now carries nine blocked movements and the player's screen showed Law, Robertson and Ward stepping off — the content R-2 demanded exists. The player never reached any of it (see R-10). R-2's remaining form: *the battle is there and nothing routes a cold player to it.* Cleared only when a cold player, agent or human, actually arrives at a second movement unaided.
