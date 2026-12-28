@@ -1,0 +1,599 @@
+# Gettysburg — The Application
+
+**Status:** design document, 2026-12-27. The blocking test is built and
+measured (see `README.md`); this document designs the application that
+grows out of it. It is a design, not code. Every capability claimed below
+is either proven on this fleet tonight, cited to where it was proven, or
+labelled as design.
+
+**Doctrine (Casey, 2026-12-27):** *gaming engines are really just
+simulation engines built to be worth playing.* The corollary this
+document is built on: **first we make a great application.** One
+complete, single-player, single-station experience that a cold visitor
+can sit down at and judge. Multiplayer, the glasses bridge, and
+fine-tuning are named and bounded at the end — and Phase 1's only duty
+to them is to not foreclose them.
+
+**What "great" means here, in one sentence:** a person who knows nothing
+about Gettysburg leaves understanding why the afternoon of July 2 turned
+out the way it did — and a person who knows the battle well leaves
+respecting how honestly it was told.
+
+---
+
+## 0. What is already proven (the ground this stands on)
+
+Measured in the blocking test, this repo, tonight:
+
+- Godot 4.4.1 native ARM64 on the Thor, Vulkan Forward+, **194.6 fps
+  average / 174 min at 1280×720** over the full terrain with 500
+  instanced figures and shadows. The engine route is not a hope; it is
+  a number.
+- **Real terrain:** USGS 3DEP 1 arc-second DEM, true scale, no vertical
+  exaggeration; eight named features labelled in-world from the
+  research (Cemetery Hill, Cemetery Ridge, both Round Tops, Seminary
+  Ridge, Devil's Den, the Peach Orchard, Plum Run).
+- **Puppet-script blocking works:** one regiment's recorded movement
+  (Vincent's brigade's lead regiment to Little Round Top, 16:16–16:30
+  on 2 July) written as `ENTER / MOVE / FACE / HALT` lines, re-performed
+  by the engine, with pause, scrub-rewind, and replay. Implied pace
+  119 yd/min — inside period drill rates, checked against the research.
+- **The sun is the battle's clock:** directional light computed from
+  date, latitude, and time of day.
+
+Proven elsewhere on the fleet, cited where used below:
+
+- **Voice loop, end-to-end:** Radio Room v1 (ProArt + Thor) — hold-to-
+  talk → faster-whisper transcription → brain → Piper TTS dressed as
+  radio audio, half-duplex enforced, per-stage receipts. Its placement
+  verdict is a standing rule of this design: *topology is a wash;
+  contention decides* — voice components go where the GPU is idle, not
+  where the diagram looks tidy.
+- **Thor model seats, live:** Qwen3-Coder-30B-A3B (structure and code),
+  Qwen3-VL-30B-A3B (vision — it can describe what a camera is looking
+  at), Qwen4-35B-A3B via ollama (quality language seat; as a stage seat
+  it out-reasoned the incumbent in tonight's cast session), plus small
+  fast models, Parakeet STT, ComfyUI, and the jev-rack sensors.
+- **Tiny decision models under a contract:** the embedded decision
+  fabric's cell contract (a personal model may *decide* a refusal or an
+  abstention; an allow is never its decision alone) and the S5-scale
+  student (1,360 parameters, bit-exact on an STM32U5 inside a measured
+  ~128 KB ceiling) — proof that fleet decision models can be genuinely
+  tiny, trained on Thor + ProArt, and replayable bit-for-bit.
+- **The stage's GM doctrine:** a narrator/director who knows the record,
+  may slant only into untested regions, and logs every slant; a tape
+  that records every call with provenance; replay that re-emits the
+  record rather than re-rolling the dice.
+
+---
+
+## 1. The human layer — what a person actually does
+
+The visitor is never "the player of a wargame." They hold one of four
+stances, and may move between them at any moment without restarting
+anything. The stances are the interface; everything else in this
+document exists to serve them.
+
+### 1.1 The four stances
+
+- **Director** (the default). You watch the play from wherever you want
+  — god view, hilltop, behind a regiment's colours — and you conduct
+  time: pause, scrub, slow the cannonade to watch a battery work, jump
+  to the next beat. You are the audience and the projectionist. This is
+  the stance the first ten minutes are built in.
+- **Headquarters.** You stand where a commander stood and see *only
+  what he could see and know only what had reached him* — the
+  headquarters view (§4.2). You may issue the orders he issued, or
+  different ones, and the record will show you what your information
+  was worth. This is the stance that makes the sim honest: the god
+  view is labelled as a privilege, never passed off as the battle.
+- **Rider.** You attach to one regiment — ride at its colonel's
+  shoulder, hear its band of the noise, feel its pace and its pauses.
+  You do not steer it (its script and its tiny mind do, §2–3); you
+  witness it, and you may interrogate it afterwards: *why did you halt
+  there?* — and get an answer from its own decision receipts.
+- **Interrogator of the record.** At any moment, of anything on screen:
+  *what is that, what happened here, how do we know, what do the
+  sources disagree about?* The narrator answers from the record (§4),
+  with ranges where the sources range and silence where they are
+  silent. Every answer is traceable: the record is the application's
+  memory, and the visitor can always ask it to show its work.
+
+### 1.2 The core loop
+
+> **Watch a beat → feel the question it raises → ask, order, or rewind
+> → watch what the record says happens next.**
+
+One loop, roughly three to eight minutes per turn. Watching is never
+passive for long because the timeline is a score full of marked
+decision points (§2.2): as each approaches, the application tells you
+what is about to be decided, by whom, on what information. The
+visitor's verbs are few and always available: **move** (camera),
+**time** (pause/scrub/speed), **ask** (voice or text), **order**
+(headquarters stance only), **branch** (at a marked decision point,
+try the other order — the original stays on the record as the trunk).
+
+### 1.3 The first ten minutes
+
+Scripted as carefully as any beat in the battle, because a cold
+visitor judges the application here:
+
+1. **0:00 — The ground.** Open on the fishhook from high south at
+   15:30 on July 2, sun already westering. The narrator names the
+   ridges as the camera learns them — the same eight named features
+   the blocking test proved — in one unhurried pass. No menus first;
+   the place is the menu.
+2. **2:00 — The problem.** Drop to Sickles' salient problem in one
+   minute of narration: the Peach Orchard is higher, the orders said
+   the ridge, the corps commander is riding out to look. The visitor
+   sees the geometry that will cause the afternoon.
+3. **3:30 — A regiment.** Ride with Vincent's lead regiment up Little
+   Round Top — the proven blocking, now with the clock audible: they
+   are ten minutes ahead of the Confederates, and the visitor is told
+   that number and its source variance, in the telling.
+4. **6:00 — The first decision point.** Time stops at the marked fork:
+   Warren's call, Vincent's diversion. The visitor is offered the
+   branch — *send them, or hold them for the ridge?* — and whichever
+   they choose, the sim plays it and the record keeps both.
+5. **8:00 — Ask anything.** The narrator explicitly hands over: *ask
+   me anything — about that hill, that regiment, that man.* The first
+   answered question, in voice, from the record, is the moment the
+   application proves it is not a film.
+6. **10:00 — The map of the afternoon.** Pull back: the whole July 2
+   score laid out as beats the visitor can now enter in any order.
+   Onboarding is over; the application has become theirs.
+
+---
+
+## 2. The script layer — what needs no mind at all
+
+The largest part of the battle is *known*: who was where, when, moving
+at what pace, under what orders. That part belongs to scripts, and
+giving it to models would make it worse — slower, dearer, and less
+true. The script layer owns it outright.
+
+### 2.1 Puppet-script blocking
+
+Movements are written as blocking lines — `ENTER / MOVE / FACE / HALT`,
+with clock times, unit, and source — the mechanic proven tonight and
+inherited from the estate's SCUMM line (a scene written as blocking is
+simultaneously human-readable, tape-recordable, and re-performable with
+a different cast). Blocking files are *content*: historians can write
+them, diff them, argue about them in review, exactly like the research
+report they are drawn from. Every line carries its provenance; a line
+without a source is a draft line and renders as one.
+
+### 2.2 The timeline as score
+
+The research report's hour-by-hour timeline becomes the application's
+score: a sequence of beats, each beat a bundle of blocking lines plus
+its decision points. A **decision point** is a marked place where the
+record shows a real choice was made on incomplete information — the
+only places the application ever branches. Between decision points,
+the battle plays as written. This is what keeps branching honest:
+the visitor can change what was *decidable*, never rewrite what was
+*physics* — march rates, ranges, the sun.
+
+### 2.3 Determinism and replay
+
+Same score + same decisions = the same battle, bit-for-bit in
+everything the script layer owns. Replay re-emits the record (the
+stage's tape discipline): a visitor can rewind to any beat, re-perform
+it with a different cast or camera, and the original performance stays
+on the record untouched. Scars persist too — a branch that ended in a
+regiment's destruction is indexed and acknowledged on later visits,
+not silently reset.
+
+### 2.4 What scripts own, exhaustively
+
+Terrain and sun; all recorded movements and their paces; artillery
+ballistics envelopes (period range tables from the research — shot,
+spherical case, canister bands — as physics, not opinion); formation
+geometry (column of fours, two-rank line, skirmish order); the clock;
+the camera's named places. **No model is consulted for any of this,
+ever.** If it is in the record, it is in a script.
+
+---
+
+## 3. Tiny decision models — the herds have small minds
+
+Between the script's certainties live the judgements no record can
+script: does this company hold or waver under *this* fire, does that
+regiment's colonel report or wait, does a battery limber or stay one
+more round. Those judgements are made by tiny decision models — one
+per regiment or battery, running locally, cheap enough to run for
+every unit on the field every tick they are needed.
+
+### 3.1 The cell contract, translated to 1863
+
+The fabric's contract, restated for a regiment:
+
+- A regiment's model may **decide a refusal on its own state**: it may
+  decline an order that its measured condition (cohesion, losses,
+  ammunition, exposure) makes suicidal, and it may **abstain** —
+  hold position and send for orders — when its inputs fall outside
+  what it was trained on.
+- An **advance is never the model's decision alone.** Advancing is
+  always authorised by the score (the recorded order), by the player
+  in headquarters stance, or by its brigade's scripted commander.
+  The model advises with a magnitude — *we can reach that wall with
+  cohesion to spare / we will arrive blown* — and the authority above
+  it decides.
+- Every refusal and abstention is **receipted**: inputs, model version,
+  and the margin go on the record, so the rider stance's *why did you
+  halt there?* is answered from the regiment's own receipts, never
+  improvised after the fact.
+
+This asymmetry is the design's spine: tiny models are trusted most
+where they say *no* — the direction in which a small, inspectable
+model's judgement is most reliable — and never trusted to originate
+aggression.
+
+### 3.2 What the herds are
+
+Companies and regiments are the atoms. A regiment model sees only
+local state: its own strength and cohesion, the fire it is under
+(computed by the script layer's physics), the ground it stands on
+(sampled from the real DEM), its neighbours' visible states, and the
+last order received *and when* — courier delay is an input, not an
+afterthought. Herd behaviour — a line bending, a flank refusing
+itself, a reserve drifting toward the sound of the guns — emerges
+from many small local judgements, none of which knows the battle.
+Brigade-level coherence stays in scripts and in the pluggable-minds
+layer (§5.2); no tiny model ever sees the whole field, because no
+colonel did.
+
+### 3.3 Where they train, how they stay honest
+
+- **Training ground:** the Thor and the ProArt's RTX 4050, per Casey's
+  standing direction — Thor for the distillation runs, the 4050 for
+  proving. Teachers are the Thor's large models generating labelled
+  situations from the record (a position, a fire state, an order —
+  judged hold/waver/refuse by the historical outcome where known);
+  students are S5-class models, small enough to be bit-exact and
+  fully inspectable.
+- **Entrance exam:** a candidate regiment-mind is not cast until it
+  passes a fixed battery — the recorded moments where history knows
+  the answer (Vincent's men hold; the 15th Alabama presses past
+  exhaustion; a green regiment breaks under its first canister) —
+  scored against those outcomes, with its failures filed as scars on
+  its version, exactly as the fabric's adoption gate prescribes.
+- **Inspectability:** a model version is an address, not a blob — its
+  training manifest, battery scores, and scar list resolve from the
+  record. In play, every decision emits its receipt (§3.1); in replay,
+  decisions are re-emitted from receipts, not re-rolled, so a replayed
+  battle cannot quietly become a different one. Live re-decision is a
+  *branch*, and is recorded as one.
+
+---
+
+## 4. Thor models and the Narrator — an evolving storyteller
+
+### 4.1 The Narrator is a seat, not a feature
+
+The Thor hosts the Narrator: a director-seat in the stage's sense. It
+**knows the record** — the research, the score, the receipts, the
+visitor's own path through the afternoon — and it tells the battle
+from that knowledge. It is bound by the GM doctrine:
+
+- **Ground truth is non-negotiable.** The Narrator never contradicts
+  the record; where the sources disagree (and at Gettysburg they
+  disagree about hours, numbers, and motives), it says so, with the
+  range — the research report's own discipline, spoken aloud.
+- **Slants are legal only into untested regions, and always logged.**
+  Where the record is silent — what a climb *felt* like, how a
+  farmyard sounded between batteries — the Narrator may colour, and
+  the tape records that it did. Colour is labelled as colour when
+  asked, and the label is one query away at all times.
+- **It evolves.** The telling adapts to the visitor: what they asked,
+  where they lingered, which regiment they rode with. A visitor who
+  keeps asking about artillery gets the battle as an artilleryman's
+  problem; a visitor who rides with the 20th Maine gets Chamberlain's
+  afternoon. The adaptation is itself recorded (the Narrator's own
+  receipts), so a second visit can be a different telling of the same
+  true battle — the evolution is in the *telling*, never in the facts.
+
+### 4.2 The headquarters view — the Narrator's hardest job
+
+The Narrator maintains, for every headquarters stance, the
+**information state**: what that commander could see (viewshed from
+his ground, computed on the real terrain — the Bachelder GIS finding
+that a third of the Union line was hidden from Lee is a *mechanic*
+here, not a trivia point), what reports had reached him (courier
+travel times over real roads), and what he wrongly believed (the
+record's documented mistakes, entered as his facts until corrected
+by a later report). When the visitor orders from a headquarters, the
+Narrator is the referee of that information: it does not warn, it
+does not hint from the god view; it lets the visitor's information
+be worth exactly what the original's was. Afterwards, in the
+interrogation stance, it shows both maps — what you believed, what
+was true — and that double exposure is the application's deepest
+teaching instrument.
+
+### 4.3 Which Thor models serve which functions
+
+Casting by measured fit, per the playground's rule that a role's real
+character sheet is its accumulated record:
+
+| Narrator function | Seat | Why |
+|---|---|---|
+| Structure: beat selection, branch bookkeeping, keeping the score | Qwen3-Coder-30B | Deterministic-minded, cheap, already the fleet's structure seat |
+| Quality narration: the set-piece tellings, first-ten-minutes script, branch consequences | Qwen4-35B (ollama) | Tonight's cast session: decisively sharper judgement, falsifiable predictions |
+| Eyes: "what am I looking at?" — naming the ground, the unit, the moment in frame | Qwen3-VL-30B | It sees the visitor's actual view, not a description of it |
+| Ambient voices: orderlies, staff chatter, the murmur of a headquarters | Small fast local models | Pennies-tier work; latency matters more than depth |
+| Referee support: checking a drafted telling against the record before it is spoken | The record itself + coder seat | Verification is a lookup before it is a judgement |
+
+No function is hard-wired to its seat. Seats are cast through the
+pluggable-minds interface (§5), and a seat that starts failing its
+receipts gets recast — the chart of its failures travels with the
+role, not the model.
+
+### 4.4 Voices of the Narrator
+
+The Narrator speaks in two registers, and the visitor always knows
+which: **in character** — a staff officer's report, a correspondent's
+dispatch, a sergeant's plain account, each clearly a period voice
+speaking from inside its information — and **the docent**, out of
+character, who cites sources, gives ranges, and says *we don't know*.
+Switching registers is a visitor verb, and the docent can be summoned
+mid-sentence: *stop — how do we know that?* is the most important
+sentence in the application, and it always works.
+
+---
+
+## 5. Pluggable minds — one interface for every intelligence
+
+### 5.1 The interface
+
+Every mind in the application — local Thor model, API model,
+Duet-class frontier seat, tiny regiment model — is reached through
+one contract:
+
+> **A role, a context pack drawn from the record, a declared budget,
+> and a receipt.** The caller names the role (Narrator, Referee,
+> Herd-guide, Interrogator). The context pack is assembled from the
+> record and its provenance travels with it. The budget is declared
+> in the fleet's two currencies — time (hit points: the visitor is
+> waiting) and money (mana: what this answer is allowed to cost).
+> Every call returns its answer *and* its receipt: seat, model,
+> cost, latency, context hash. The receipt goes on the tape.
+
+This is the playground's casting made into plumbing: trying a
+different mind in a role is a casting decision, recorded like one,
+and the accumulated receipts per role are how casting improves.
+
+### 5.2 Two scales of use
+
+- **Direct interaction** — the visitor talking to the Narrator, a
+  headquarters, a colonel. Few calls, high value, quality seats
+  welcome: a Duet-class seat may be cast as the Narrator for a
+  set-piece telling or as the hostile referee of a branch's
+  plausibility, where Claude-strength judgement is the binding
+  constraint. API seats are a budget line, logged per call, never a
+  silent dependency.
+- **Herd guidance** — the same interface at tiny scale and the other
+  end of the ladder: brigade-level guidance for the NPC herds (a
+  division's drift, a reserve's commitment) is asked rarely, of small
+  models, in aggregate — never per-soldier, never per-tick. The tiny
+  regiment models (§3) handle the ticks; the interface handles the
+  occasional *what is this brigade doing?* — and its answer, too, is
+  receipted and replayable.
+
+### 5.3 The offline rule
+
+The application must be fully itself with **no API key and no
+network**: every role has a local cast member (Thor seats, tiny
+models, scripts), and API/Duet casting is an upgrade to a telling,
+never a load-bearing wall. A great application that stops working
+when a subscription lapses is not a great application; it is a demo
+of someone else's service.
+
+---
+
+## 6. Voice — the visitor speaks, the battle answers
+
+### 6.1 The shape: push-to-talk
+
+Voice interaction is **push-to-talk**, inherited from Radio Room v1:
+hold, speak, release. Half-duplex is a feature — it makes the
+interaction a conversation with turns, keeps the Narrator from
+talking over the visitor, and matches the period texture of the
+thing: this is a field telephone, not a chatbot. Text input is
+always available beside it, and everything voice can do, text can
+do — voice is a register, not a gate.
+
+### 6.2 Two routes, one placement rule
+
+| | Local route (default) | API route (cast upgrade) |
+|---|---|---|
+| Speech-to-text | Parakeet v3 / faster-whisper on Thor or ProArt | ElevenLabs STT |
+| Text-to-speech | Piper on the idle GPU | ElevenLabs TTS |
+| Cost | Electricity; proven end-to-end on this fleet | Mana — per-character spend, receipted per call |
+| Character | One good voice per register; dressing (bandpass, room tone) from the Radio Room recipe | Many voices: distinct period voices per character at a quality local TTS can't yet reach |
+
+**Placement rule (measured, Radio Room):** *topology is a wash;
+contention decides.* STT/TTS run wherever the GPU is idle at that
+moment — if the Thor is rendering a set-piece, the ProArt takes the
+voice; the route is chosen per call from load, not fixed by diagram.
+The ElevenLabs route exists for the moments that earn it — a named
+character's set-piece speech, a visitor who wants *that* voice — and
+every ElevenLabs call is a logged mana spend with the local route as
+the automatic fallback when budget or network says no.
+
+### 6.3 What voice is for, in order
+
+1. **Interrogation** — *what am I looking at? how do we know?* (the
+   §1.1 stance, spoken).
+2. **Orders** — in headquarters stance, spoken orders feel like
+   orders; they are parsed to the same order objects text produces,
+   and read back before execution (*"Send Vincent to the hill at the
+   double-quick — confirm?"*), because a misheard order should be a
+   mechanic, not an accident.
+3. **The telling** — the Narrator's voice is the application's
+   atmosphere; ambient headquarters murmur stays local and cheap,
+   set-pieces may spend mana.
+
+---
+
+## 7. The record — the one shared truth
+
+Every layer writes to a single record, in the stage's tape format:
+beats performed, branches taken, orders given, model decisions with
+their receipts, Narrator slants, voice calls with their costs,
+visitor questions and the answers' provenance. The record is:
+
+- **The save file.** A visit is a path through the record; resuming
+  is re-entering it. Nothing about a session lives only in a process.
+- **The replay source.** Replay re-emits the record (§2.3, §3.3).
+- **The audit surface.** Every claim the application makes can be
+  traced to a record entry; every entry names its source.
+- **Station-agnostic.** The record is plain, portable data — no
+  station's local state is load-bearing. This is the Phase-1 duty to
+  every later phase (§8): whatever stations join later, they join
+  *the record*, not a particular machine's memory.
+
+---
+
+## 8. Later phases — named, bounded, not built
+
+These are real and intended. They are also **not Phase 1**, and this
+section exists so Phase 1 can be finished without them and without
+foreclosing them.
+
+### 8.1 LAN multiplayer — every station a headquarters
+
+The iPad, the ProArt laptop, and the Thor are all stations in this
+house. The multiplayer shape follows from the headquarters view
+(§4.2): each station is a *headquarters* — one visitor holds Meade's
+information state, another holds Longstreet's, a third rides with a
+regiment — over the home LAN, all reading and writing the one record.
+Command friction becomes multiplayer truth: your order arrives when
+the courier does. **Phase 1 owes this:** station-agnostic state (§7),
+information states as first-class objects (§4.2), orders as data with
+travel time. **It does not owe:** netcode, session management, or any
+compromise of the single-player experience to make room.
+
+### 8.2 The XREAL glasses — the Aura pattern
+
+The glasses (XREAL Aura, order on its way) are a thin client in the
+fleet's established pattern: the glasses stream camera, microphones,
+and head position to the Thor; the Thor renders and returns the
+labelled world. For Gettysburg that means standing *in* the Peach
+Orchard with the record naming what you look at — the VL seat's
+"what am I looking at?" (§4.3) pointed at a real view of the real
+ground, or at the rendered one. **Phase 1 owes this:** the render
+must be separable from the display (the sim already runs headless-
+capable on the Thor; the blocking test's one unproven item — the
+streaming client — is the bridge's first pier, and it is Phase 2's
+to prove). **It does not owe:** any glasses-specific code.
+
+### 8.3 Fine-tuning passes
+
+Narrator voices tuned on the correspondence of the battle, regiment
+minds distilled from larger corpora of judged situations, a docent
+tuned on the research library itself. All later. **Phase 1 owes
+this:** receipts — the training data fine-tuning will eat is the
+record Phase 1 accumulates, so Phase 1's discipline about receipts
+*is* the fine-tuning programme's foundation. **It does not owe:** a
+single gradient step.
+
+---
+
+## 9. Phase 1 — what "a great application" concretely is
+
+### 9.1 The one complete experience
+
+**"The Afternoon of July 2"** — a single, complete, judged
+experience, roughly ninety minutes at a visitor's pace, infinitely
+re-enterable:
+
+- The full July 2 score for the Little Round Top / Devil's Den /
+  Peach Orchard sector: Sickles' advance, Hood's assault, Warren's
+  discovery, Vincent, the 20th Maine and the 15th Alabama, Barksdale's
+  breakthrough and fall — every beat blocked from the research
+  timeline, on the real terrain, under the real sun.
+- All four stances (§1.1) working over the whole sector; the
+  headquarters view complete for at least two headquarters (Warren/
+  Vincent's sector and Hood's), with documented information states.
+- Regiment-scale herds across the sector — every regiment in the
+  sector present as a formation with a tiny mind under the §3
+  contract; artillery as scripted physics with period envelopes.
+- The Narrator throughout: set-piece tellings at the marked beats,
+  free interrogation at any moment, in voice (local route) and text,
+  in both registers (§4.4).
+- At least three marked decision points with playable branches, each
+  branch's consequences simulated by the same physics and herds, each
+  original preserved as the trunk on the record.
+- A complete record of the visit, replayable end-to-end, exportable
+  as a plain production in the stage's format.
+
+Everything outside that sector and that afternoon — July 1, July 3,
+Pickett's Charge, the cavalry fields — is **content the architecture
+already fits**, added by writing blocking and beats, not by new
+engineering. Phase 1 proves the application on the hardest, best-
+documented afternoon sector there is; the rest of the battle is a
+writing programme, and it is Phase 2's first citizen.
+
+### 9.2 Acceptance criteria — what a cold visitor can judge
+
+Phase 1 is done when a visitor who has never seen the project, given
+no instructions beyond *sit down*, can:
+
+1. Reach the top of Little Round Top with Vincent's regiment inside
+   ten minutes, and afterwards say correctly *why the regiment had to
+   hurry* — the geometry, the clock, and the ten minutes.
+2. Ask three questions the designers did not anticipate, in voice,
+   and get answers that are either right from the record or honestly
+   *unknown* — never fluently wrong. (Judged by sampling the tape
+   against the research afterwards.)
+3. Take the headquarters stance, issue one order different from
+   history's, and afterwards be shown — and be able to explain — the
+   difference between what they believed and what was true.
+4. Rewind any moment and watch it again from another stance without
+   the battle changing under them.
+5. Leave able to say one thing the sources disagree about, and what
+   the range of disagreement is.
+
+And the builders' criteria, judged from the record: every model
+decision in the visit has a receipt; every Narrator slant is logged;
+every external-API spend is itemised; the whole visit runs with the
+network unplugged (§5.3) with no change except cast quality in the
+roles APIs had upgraded.
+
+### 9.3 Build order — from the blocking test to the application
+
+1. **The score.** July 2 sector timeline → beats and decision points,
+   as data, reviewed against the research like a manuscript.
+2. **The cast.** The formation system generalised to every regiment in
+   the sector; blocking written for all trunk beats (the proven
+   mechanic, at content scale).
+3. **The 1863 layer.** Woodlots, fences, roads, farms, the orchard —
+   the landscape the DEM lacks, built by the Foundry/Thor factory
+   route per the engine inventory; without it the terrain is a modern
+   park, and the visitor can tell.
+4. **The herds.** Tiny-mind training pipeline (Thor + 4050), entrance
+   battery from the sector's recorded moments, receipts wired to the
+   record; herds cast into the score.
+5. **The Narrator.** Record-grounded interrogation first (the docent),
+   then set-piece tellings, then register-switching voices; the
+   headquarters information states built alongside, since the
+   Narrator is their referee.
+6. **Voice.** Radio Room route re-pointed at the application: PTT
+   interrogation and orders, local first, ElevenLabs cast for
+   set-pieces behind the budget rule.
+7. **The first ten minutes.** Built last as a build step and tested
+   first in every review: cold visitors, sampled tapes, the §9.2
+   criteria as the checklist.
+8. **The record, throughout.** Every step above lands on the tape
+   from its first day; a step that cannot show its receipts is not
+   done, however good it looks.
+
+---
+
+*Filed with the build it designs for. Companion notes: the engine
+inventory and the deep-research report (fleet research notes), the
+stage schema (SuperInstance/stage), the embedded decision-fabric
+design and the playground casting note (synergy NOTES,
+2026-12-27). Doctrine credit: Casey DiGennaro, 2026-12-27 — the
+layers above are his direction, organised; the errors are the
+document's own.*
