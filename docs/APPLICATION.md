@@ -1047,6 +1047,82 @@ offers the first session could not have made, and no re-teaching of
 the grabbed-and-known — or the tutor claim is unproven.*
 ---
 
+### 10.8 The two bars and the build loop — good at birth, grown into taste
+
+*Casey's fifth direction of the night (22:05 AKST) set the standard
+the application is built to, and the mechanism that lets it keep
+rising to it: "It has to be a good game when it's a game, from the
+get-go — but also grow into the person's taste, which isn't hard
+when everything is decomposed on the backend for coding agents to
+nudge the generation and build along with what engagement is
+like." Two bars, both binding, and one loop.*
+
+**Bar one — good at birth.** The first shipped version must be a
+good *game* on its own, judged cold, by the Phase-1 cold-visitor
+criteria (§9.2, §10.5) — not a platform demo awaiting growth, not a
+substrate with a promise attached. Growth is never an excuse for a
+weak first session: a visitor's first afternoon at Little Round
+Top either holds them or it doesn't, and no roadmap redeems one
+that doesn't. The tutor criterion (§10.7) presupposes this bar — it
+measures how a *second* session differs from a first, which is
+only worth measuring if the first was worth returning from.
+
+**Bar two — grows into taste.** The same build must be able to
+become more itself-*for-this-player* over time: pacing, emphasis,
+which sectors deepen, which ranks get offered, the Narrator's
+register — shaped by the player's canon (§10.4) and engagement,
+not by a settings menu. Taste is not configured; it is read from
+the record of how this person actually plays, and the application
+leans toward it. Two visitors on the same build should, over
+visits, honestly be playing different games — each grown from the
+same record, neither a reskin.
+
+**The loop that makes bar two cheap.** Bar two would be expensive
+against a monolith. Against this backend it is not, because
+everything is already decomposed — the tile tree (§10.3), rooms,
+spells, herds, Narrator packs — into pieces with addresses
+(§10.6). So *coding agents* can nudge the generation, and the
+build itself, along with measured engagement:
+
+- **Engagement is read from the double-entry record.** What
+  players linger on, ask about, re-enter, and abandon is already
+  booked (§10.6) — the loop needs no separate analytics grafted
+  on; it reads the books the game keeps anyway.
+- **Nudges are decomposed changes.** A candidate nudge is built
+  the size of the piece it touches — one tile, one room, one
+  spell, one Narrator pack — never a monolith rewrite. A nudge
+  that cannot be stated at that grain is not ready to ship.
+- **Nudges ship behind the same record discipline** as everything
+  else in this design: booked, inspectable, and reversible against
+  the record they changed.
+
+**Guardrails, stated plainly.** The loop's freedom stops at the
+record's edge:
+
+- **The historical record and the dataset are never nudged.**
+  Facts are not an engagement surface. No engagement signal, from
+  any number of players, moves a date, a strength figure, a
+  position, or an outcome in the dataset (§10.1's rule, restated
+  as the loop's first law).
+- **What may be nudged** is generation, presentation, pacing,
+  emphasis, and mechanics at the edges — how the known is told,
+  ordered, deepened, and played — never what is known.
+- **Every build nudge is itself booked double-entry** (§10.6):
+  what changed, on what engagement evidence, and reversible how.
+  An unbooked nudge is indistinguishable from drift, and drift is
+  what the record exists to prevent.
+- **The tutor criterion still binds.** Growth is judged by
+  §10.7's measure — canon growth — not by engagement alone. The
+  failure mode has a name: **engagement capture** — *growth that
+  merely flatters engagement while the canon stops growing: the
+  application getting better at holding a player without the
+  player knowing the battle any better, success measured on the
+  surface while the purpose quietly starves.* A nudge whose
+  engagement rises while canon growth stalls is not a success to
+  keep; it is capture to revert, and its booking must say so.
+
+---
+
 *Filed with the build it designs for. Companion notes: the engine
 inventory and the deep-research report (fleet research notes), the
 stage schema (SuperInstance/stage), the embedded decision-fabric
