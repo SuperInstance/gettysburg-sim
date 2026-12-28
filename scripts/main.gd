@@ -987,13 +987,13 @@ func _build_smoke() -> void:
 				for i in range(pts.size() - 1):
 					var a: Vector3 = pts[i]
 					var b: Vector3 = pts[i + 1]
-					var steps := int(a.distance_to(b) / 75.0)
+					var steps := int(a.distance_to(b) / 160.0)
 					for s in range(1, steps + 1):
 						var p: Vector3 = a.lerp(b, float(s) / float(steps + 1))
-						p.x += rng_smoke.randf_range(-14.0, 14.0)
-						p.z += rng_smoke.randf_range(-14.0, 14.0)
+						p.x += rng_smoke.randf_range(-30.0, 30.0)
+						p.z += rng_smoke.randf_range(-30.0, 30.0)
 						p.y = ground_height(p.x, p.z) + rng_smoke.randf_range(2.0, 6.0)
-						_spawn_puff(p, Vector3(SMOKE_WIND.x, 0.0, SMOKE_WIND.y) * 0.35, rng_smoke.randf_range(60.0, 120.0), 15.0, 27.0, 0.05, true, rng_smoke.randf_range(0.0, 60.0))
+						_spawn_puff(p, Vector3(SMOKE_WIND.x, 0.0, SMOKE_WIND.y) * 0.35, rng_smoke.randf_range(60.0, 120.0), 13.0, 22.0, 0.04, true, rng_smoke.randf_range(0.0, 60.0))
 	print("Smoke: pool %d puffs, Plum Run haze laid" % SMOKE_MAX)
 
 
@@ -2182,7 +2182,7 @@ func _setup_tape() -> void:
 		"peach":
 			tape_cfg = {"unit": "barksdale", "clock": 18.0 * 60.0 + 27.0, "speed": 60.0, "dur": 42.0, "cam0": Vector3(-330, 95, 190), "cam1": Vector3(-105, 30, 52)}
 		_:
-			tape_cfg = {"unit": "vincent_lrt", "clock": 16.0 * 60.0 + 13.0, "speed": 40.0, "dur": 48.0, "cam0": Vector3(330, 120, 400), "cam1": Vector3(95, 26, 128)}
+			tape_cfg = {"unit": "vincent_lrt", "clock": 16.0 * 60.0 + 13.0, "speed": 40.0, "dur": 48.0, "cam0": Vector3(330, 120, 400), "cam1": Vector3(62, 15, 84)}
 	sim_minutes = float(tape_cfg["clock"])
 	prev_sim = sim_minutes
 	speed_mult = float(tape_cfg["speed"])
