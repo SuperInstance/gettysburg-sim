@@ -396,6 +396,75 @@ func _build_labels() -> void:
 	print("Labels placed: %d named features" % meta["features"].size())
 
 
+## The names of the game's own place labels, so the cutscene can show
+## the one the narrator is naming at that moment.
+func place_label_names() -> Array:
+	var out: Array = []
+	for f in meta.get("features", []):
+		out.append(str(f.get("name", "")))
+	return out
+
+
+## Show the game's own place labels, and only those, while the opening
+## plays: the label for the ground the voice is naming is the one the
+## visitor should see.
+func show_place_labels(names: Array) -> void:
+	var i := 0
+	while i < label_nodes.size():
+		var node: Node = label_nodes[i]
+		var pin: Node = null
+		if i + 1 < label_nodes.size():
+			pin = label_nodes[i + 1]
+		var nm := ""
+		if node is Label3D:
+			nm = str((node as Label3D).text)
+		var on := false
+		for want in names:
+			if nm.to_lower().find(str(want).to_lower()) >= 0:
+				on = true
+		if node is Node3D:
+			(node as Node3D).visible = on
+		if pin != null and pin is Node3D:
+			(pin as Node3D).visible = on
+		i += 2
+
+
+## Every place label visible again, for the rest of the visit.
+func show_all_place_labels() -> void:
+	for node in label_nodes:
+		if node is Node3D:
+			(node as Node3D).visible = true
+			(node as Node3D).scale = Vector3.ONE
+
+
+## Keep the place labels that the opening is showing at a legible size.
+##
+## A Label3D is sized in world units, so a place a kilometre away is
+## two pixels tall and the visitor cannot read the name the voice is
+## saying. The label is scaled here so that its HEIGHT ON SCREEN stays
+## about the same whatever the distance: the world height a label needs
+## to cover `target_px` pixels at distance d is
+##     target_px * 2 * d * tan(fov / 2) / viewport_height
+## and the scale is that height over the label's own height.
+##
+## Only the labels the opening has chosen are touched, and they are put
+## back to their own size when the opening ends.
+func scale_place_labels(target_px: float) -> void:
+	if camera == null:
+		return
+	var vp := get_viewport().get_visible_rect().size
+	var cam_pos := camera.global_position
+	var half_fov := deg_to_rad(camera.fov) * 0.5
+	for node in label_nodes:
+		if node is Label3D and (node as Label3D).visible:
+			var lab := node as Label3D
+			var d := maxf(cam_pos.distance_to(lab.global_position), 1.0)
+			var own := maxf(float(lab.font_size) * lab.pixel_size, 0.001)
+			var want := target_px * 2.0 * d * tan(half_fov) / maxf(vp.y, 1.0)
+			var s := clampf(want / own, 1.0, 60.0)
+			lab.scale = Vector3(s, s, s)
+
+
 func _build_sky_and_sun() -> void:
 	var we := WorldEnvironment.new()
 	var env := Environment.new()
@@ -2207,6 +2276,7 @@ func _end_opening() -> void:
 	opening_clock_frozen = false
 	if ui_layer != null:
 		ui_layer.visible = true
+	show_all_place_labels()
 	if _opening_saved.is_empty():
 		return
 	sim_minutes = float(_opening_saved["sim_minutes"])
@@ -2255,6 +2325,7 @@ func unit_state_at(slug: String, minutes: float) -> Dictionary:
 ## the same lat/lon the GO TO buttons use — so the opening cannot drift
 ## away from where the sim actually is.
 func _opening_shots() -> Array:
+	var lrt := latlon_to_world(39.7920, -77.2364)      # Little Round Top
 	var orchard := latlon_to_world(39.8003, -77.2503)  # Peach Orchard
 	var ceme := latlon_to_world(39.8213, -77.2294)      # Cemetery Hill
 	return [
@@ -2264,10 +2335,10 @@ func _opening_shots() -> Array:
 			# from above the bend of the fishhook. Three hundred and
 			# forty metres in forty-one seconds: a glide, not a
 			# flight. The first version crossed three kilometres.
-			"from": ceme + Vector3(-30, 105, 40),
-			"to": ceme + Vector3(-80, 88, 380),
-			"look_from": ceme + Vector3(-70, 30, 330),
-			"look": ceme + Vector3(-150, 16, 700),
+			"from": lrt + Vector3(-30, 60, 200),
+			"to": lrt + Vector3(-110, 48, 430),
+			"look_from": ceme + Vector3(0, 70, 0),
+			"look": ceme + Vector3(-140, 40, 260),
 			"at_minutes": 15.0 * 60.0 + 30.0,   # half past three
 			"fallback_len": 41.0,
 		},
@@ -2278,8 +2349,8 @@ func _opening_shots() -> Array:
 			# approach over the field to the orchard itself. The first
 			# version looked at Little Round Top while the voice talked
 			# about the orchard.
-			"from": orchard + Vector3(-330, 135, 250),
-			"to": orchard + Vector3(-185, 95, 165),
+			"from": orchard + Vector3(-330, 100, 250),
+			"to": orchard + Vector3(-185, 70, 165),
 			"look_from": orchard + Vector3(0, 0, 0),
 			"look": orchard + Vector3(0, 0, 0),
 			"at_minutes": 16.0 * 60.0,          # the armies step off

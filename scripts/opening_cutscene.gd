@@ -30,6 +30,9 @@ extends CanvasLayer
 signal finished
 signal replay_requested
 
+## The browser's own flag, so a reload does not replay the opening.
+const SEEN_KEY := "gettysburg_opening_seen_v1"
+
 var main: Node = null
 var shots: Array = []
 var index := 0
@@ -66,6 +69,8 @@ func _ready() -> void:
 	reduced_motion = rm
 	print("OPENING reduced_motion=", str(reduced_motion), " typeof=", typeof(reduced_motion))
 	_build_ui()
+	_apply_caption_metrics()
+	get_viewport().size_changed.connect(_apply_caption_metrics)
 	_player = AudioStreamPlayer.new()
 	_player.bus = "Master"
 	add_child(_player)
@@ -191,21 +196,40 @@ func _prefers_reduced_motion() -> bool:
 	return false
 
 
-## Has this visitor been here before? The opening is shown once.
+## Has this visitor been here before? The opening is shown once. In a
+## browser the flag lives in the page's own localStorage, so a reload
+## does not replay the opening; the user:// file is the fallback for a
+## desktop build.
 func has_been_seen() -> bool:
+	if _web_flag_set():
+		return true
 	return FileAccess.file_exists(_seen_path)
 
 
-## After a first visit, the button that lets the visitor play it again.
-func show_replay_button() -> void:
-	_replay.visible = true
+## The browser's own flag, read and written through the JavaScript
+## bridge. A null back from the bridge means "no flag", never "yes".
+func _web_flag_set() -> bool:
+	if not OS.has_feature("web"):
+		return false
+	var res = JavaScriptBridge.eval(
+		"(() => { try { return window.localStorage.getItem('" + SEEN_KEY + "') ? '1' : ''; } catch (e) { return ''; } })()",
+		true)
+	return str(res) == "1"
 
 
 func _mark_seen() -> void:
 	var f := FileAccess.open(_seen_path, FileAccess.WRITE)
 	if f:
-		f.store_string("seen
-")
+		f.store_string("seen\n")
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval(
+			"(() => { try { window.localStorage.setItem('" + SEEN_KEY + "', '1'); } catch (e) {} })()",
+			true)
+
+
+## After a first visit, the button that lets the visitor play it again.
+func show_replay_button() -> void:
+	_replay.visible = true
 
 
 ## The replay button: the game has to know the opening is running
@@ -316,6 +340,10 @@ func step(delta: float) -> void:
 		var e: float = t * t * (3.0 - 2.0 * t)
 		_camera_at(shot, e)
 	_update_caption()
+	if main != null:
+		# The place the voice is naming has to be readable, and a
+		# world-space label a kilometre away is two pixels tall.
+		main.scale_place_labels(22.0)
 	if elapsed >= shot_len:
 		_next_shot()
 
@@ -332,6 +360,36 @@ func _update_caption() -> void:
 		return
 	_piece_index = i
 	_caption.text = str(_pieces[i]["text"]) if i < _pieces.size() else ""
+	_show_named_places(_caption.text)
+
+
+## The game's own place label for the ground the voice is naming at
+## this moment: the label for the place being named, and only that one.
+func _show_named_places(text: String) -> void:
+	if main == null:
+		return
+	var names: Array = []
+	for nm in main.place_label_names():
+		if nm != "" and text.to_lower().find(str(nm).to_lower()) >= 0:
+			names.append(nm)
+	main.show_place_labels(names)
+	if names.size() > 0:
+		print("OPENING place labels: ", names)
+
+
+## The caption is scaled to the window: a fixed size fills a small
+## screen and vanishes on a large one. It stays in the bottom fifth.
+func _apply_caption_metrics() -> void:
+	if _caption == null:
+		return
+	var vp := get_viewport().get_visible_rect().size
+	var w := maxf(vp.x, 320.0)
+	var h := maxf(vp.y, 240.0)
+	_caption.add_theme_font_size_override("font_size", clampi(int(round(h / 48.0)), 12, 30))
+	_caption.offset_left = int(round(w * 0.04))
+	_caption.offset_right = -int(round(w * 0.04))
+	_caption.offset_top = -int(round(h * 0.20))
+	_caption.offset_bottom = -int(round(h * 0.045))
 
 
 ## One text, cut into pieces that can be read while they are spoken.
