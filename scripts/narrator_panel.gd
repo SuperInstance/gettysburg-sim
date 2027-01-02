@@ -14,11 +14,27 @@
 ## Endpoint: http://127.0.0.1:8101 by default — the authoritative
 ## deployment is the Thor-side scene (APPLICATION.md §10.11), where
 ## the service is local. Set NARRATOR_URL in the environment to
-## point the panel at another host (e.g. http://192.168.0.78:8101
-## for a build running elsewhere on the LAN).
+## point the panel at another host (for example a LAN address such as
+## http://192.168.1.50:8101, for a build running elsewhere on the LAN).
 extends PanelContainer
 
-const DEFAULT_BASE := "http://127.0.0.1:8101"
+## The web port (Cloudflare) replaces the Thor-side :8101 service with the
+## narrator Worker; a browser build cannot reach 127.0.0.1 from an https
+## page, so the web export must ship this constant pointed at the Worker
+## origin. Fill in the real workers.dev subdomain (or cocapn.ai hostname)
+## at deploy time and RE-EXPORT before publishing the pck.
+##
+## The origin is a DEPLOYMENT SETTING, not a fact about this code: it names
+## a host that only the deployer knows and that changes when the service
+## moves. It is read from the NARRATOR_URL environment variable first, then
+## from this constant, which is deliberately left empty so that a build
+## shipped without a configured endpoint says so plainly instead of
+## pointing at somebody else's deployment.
+##
+## To publish the web port, export with the endpoint configured, e.g.
+##     NARRATOR_URL=https://<your-subdomain>.workers.dev <export command>
+## and the panel uses that. The source of record is untouched.
+const DEFAULT_BASE := ""
 
 ## Button labels are short; the question sent is the full text.
 ## Each preset was put to the live service before it was shipped
@@ -60,6 +76,17 @@ func _ready() -> void:
 		_base = env_base
 	_visitor = _load_visitor()
 	_build_ui()
+	if _base == "":
+		# No endpoint was configured for this build. Say so plainly and
+		# refuse to ask, rather than issuing a request against a relative
+		# URL and reporting a confusing network error.
+		print("NARRATOR-PANEL: no service address configured. Set NARRATOR_URL "
+			+ "in the environment, or export with DEFAULT_BASE set, before using the panel.")
+		_status.text = "The Narrator's service address is not configured for this build."
+		_ask_btn.disabled = true
+		for b in _preset_btns:
+			b.disabled = true
+		return
 	print("NARRATOR-PANEL ready: visitor ", _visitor, ", service ", _base)
 
 
