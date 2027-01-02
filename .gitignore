@@ -6,3 +6,7 @@ dem_fetch.log
 
 # narrator runtime state
 narrator/data/
+
+# narrator python bytecode cache
+__pycache__/
+*.pyc
