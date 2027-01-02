@@ -11,7 +11,8 @@ extends CanvasLayer
 ##   - "each shot lasts as long as its voice line" — the length is READ
 ##     from the clip at run time, never guessed from a table;
 ##   - "captions always on" — the caption comes from the same text the
-##     clip was made from, read out of narrator/assets/manifest.json;
+##     clip was made from, read out of narrator/assets/manifest.json,
+##     split into short pieces and timed to the shot's own clock;
 ##   - "browsers block sound until a click" — the camera moves SILENTLY
 ##     from the first frame and a "Click for sound" hint stays up until
 ##     the browser lets the sound out;
@@ -20,8 +21,14 @@ extends CanvasLayer
 ##   - "reduced motion" — still views with fades instead of a glide;
 ##   - "shown once per visitor" — a flag in user://, and a
 ##     "Play opening again" button afterwards.
+##
+## The shots carry the game's own clock. Each shot sets the hour it
+## happens at — 15:30 for the ground, 16:00 for the armies, 16:17 for
+## the decision, where the line says the time stops and the clock is
+## frozen for the length of the shot.
 
 signal finished
+signal replay_requested
 
 var main: Node = null
 var shots: Array = []
@@ -32,6 +39,8 @@ var active := false
 var sound_allowed := false
 var reduced_motion := false
 var fade := 0.0
+var was_replay := false
+var clock_frozen := false
 
 var _caption: Label
 var _skip: Button
@@ -41,7 +50,14 @@ var _fade_rect: ColorRect
 var _player: AudioStreamPlayer
 var _manifest: Dictionary = {}
 var _seen_path := "user://opening_seen.txt"
-var was_replay := false
+
+# The shot's own clock. A slow browser must not stretch a shot, so the
+# shot is timed from the AUDIO's position when the browser lets the
+# sound out, and from real time when it does not.
+var _shot_started_ms := 0
+var _audio_running := false
+var _pieces: Array = []
+var _piece_index := -1
 
 
 func _ready() -> void:
@@ -91,21 +107,21 @@ func _build_ui() -> void:
 	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_fade_rect)
 
+	# The caption is centred on the picture, and it is a full-width
+	# box: the game's panels are hidden while the opening plays, so
+	# there is nothing to dodge, and a narrow box on a small screen
+	# is a caption nobody can read.
 	_caption = Label.new()
 	_caption.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	# The caption keeps clear of the narrator panel on the lower left:
-	# two blocks of text on top of each other is two unreadable blocks.
-	_caption.offset_left = 470
-	_caption.offset_right = -20
-	_caption.offset_top = -300
-	_caption.offset_bottom = -132
-	# A long line of speech must GROW UPWARD from the bottom of the
-	# screen, not run off the bottom of it.
+	_caption.offset_left = 40
+	_caption.offset_right = -40
+	_caption.offset_top = -212
+	_caption.offset_bottom = -112
 	_caption.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_caption.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_caption.add_theme_font_size_override("font_size", 18)
+	_caption.add_theme_font_size_override("font_size", 20)
 	_caption.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_caption.add_theme_constant_override("outline_size", 10)
 	_caption.text = ""
@@ -120,9 +136,12 @@ func _build_ui() -> void:
 	_skip.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_skip.offset_left = -170
 	_skip.offset_right = -12
-	_skip.offset_top = -86
-	_skip.offset_bottom = -48
+	_skip.offset_top = -72
+	_skip.offset_bottom = -36
 	_skip.pressed.connect(skip)
+	# Hidden until an opening actually starts: a visitor who has been
+	# here before gets the "Play opening again" button and nothing else.
+	_skip.visible = false
 	add_child(_skip)
 
 	_sound_hint = Label.new()
@@ -130,12 +149,13 @@ func _build_ui() -> void:
 	_sound_hint.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_sound_hint.offset_left = -170
 	_sound_hint.offset_right = -12
-	_sound_hint.offset_top = -122
-	_sound_hint.offset_bottom = -100
+	_sound_hint.offset_top = -102
+	_sound_hint.offset_bottom = -80
 	_sound_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_sound_hint.add_theme_font_size_override("font_size", 13)
 	_sound_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_sound_hint.add_theme_constant_override("outline_size", 8)
+	_sound_hint.visible = false
 	add_child(_sound_hint)
 
 	_replay = Button.new()
@@ -144,9 +164,9 @@ func _build_ui() -> void:
 	_replay.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_replay.offset_left = -170
 	_replay.offset_right = -12
-	_replay.offset_bottom = -12
-	_replay.offset_top = -44
-	_replay.pressed.connect(func() -> void: start(true))
+	_replay.offset_bottom = -6
+	_replay.offset_top = -30
+	_replay.pressed.connect(_on_replay_pressed)
 	_replay.visible = false
 	add_child(_replay)
 
@@ -184,7 +204,15 @@ func show_replay_button() -> void:
 func _mark_seen() -> void:
 	var f := FileAccess.open(_seen_path, FileAccess.WRITE)
 	if f:
-		f.store_string("seen\n")
+		f.store_string("seen
+")
+
+
+## The replay button: the game has to know the opening is running
+## again, or nothing will step the shot clock.
+func _on_replay_pressed() -> void:
+	replay_requested.emit()
+	start(true)
 
 
 ## Start the opening. Called by the game on the first visit, and by the
@@ -207,32 +235,65 @@ func start(replay := false) -> void:
 
 func _enter_shot() -> void:
 	var shot: Dictionary = shots[index]
-	_caption.text = _line_text(str(shot.get("id", "")))
-	var stream: AudioStream = _line_stream(str(shot.get("id", "")))
+	var id := str(shot.get("id", ""))
+	var stream: AudioStream = _line_stream(id)
 	shot_len = 0.0
 	if stream != null:
 		shot_len = stream.get_length()
 		_player.stream = stream
 	if shot_len <= 0.0:
 		shot_len = float(shot.get("fallback_len", 12.0))
+	# The camera path: a shot may be fixed, or it may be computed from
+	# the score itself (behind a column, at the minute it marches).
+	_setup_camera(shot)
+	# The clock: the hour this shot happens at, and whether it moves.
+	clock_frozen = bool(shot.get("freeze_clock", false))
+	var at_minutes := float(shot.get("at_minutes", 0.0))
+	if main != null and at_minutes > 0.0:
+		main.set_opening_clock(at_minutes)
 	elapsed = 0.0
+	_audio_running = false
+	_shot_started_ms = Time.get_ticks_msec()
+	_pieces = _split_caption(_line_text(id))
+	_piece_index = -1
+	_caption.text = ""
 	if sound_allowed and stream != null:
-		_player.play()
-	print("OPENING shot ", index + 1, "/", shots.size(), " — ", str(shot.get("id", "")), " ", "%.1f s" % shot_len,
+		_player.stream = stream
+		_player.play(0.0)
+		_audio_running = true
+	print("OPENING shot ", index + 1, "/", shots.size(), " — ", id, " ", "%.1f s" % shot_len,
+		" | clock=", _fmt_clock(at_minutes), (" frozen" if clock_frozen else ""),
 		" | reduced_motion=", ("yes" if reduced_motion else "no"),
-		" | cam=", _cam_pos(), " | to=", _vec_str(shot.get("to", Vector3.ZERO)))
+		" | cam=", _cam_pos(), " | to=", _vec_str(shot.get("to", Vector3.ZERO)),
+		" | look=", _vec_str(shot.get("look", Vector3.ZERO)),
+		(" | col=" + _vec_str(shot["column"])) if shot.has("column") else "")
 
 
-## Where the camera actually is, and where this shot wants it. Printed
-## so a shot can be tuned from the log instead of from a guess.
-func _cam_pos() -> String:
-	if main == null or main.camera == null:
-		return "none"
-	return _vec_str(main.camera.position)
+## A shot that follows a column: the camera goes behind it, from the
+## score's own interpolation of where that column is at that minute.
+func _setup_camera(shot: Dictionary) -> void:
+	var slug := str(shot.get("behind_unit", ""))
+	if slug == "" or main == null:
+		return
+	var st: Dictionary = main.unit_state_at(slug, float(shot.get("at_minutes", 0.0)))
+	if st.is_empty():
+		return
+	var p: Vector3 = st["pos"]
+	var az := deg_to_rad(float(st["facing"]))
+	var dir := Vector3(sin(az), 0.0, -cos(az))
+	shot["from"] = p - dir * 195.0 + Vector3(0, 80, 0)
+	shot["to"] = p - dir * 115.0 + Vector3(0, 34, 0)
+	shot["look_from"] = p + Vector3(0, 7, 0)
+	shot["look"] = p + Vector3(0, 2, 0)
+	shot["column"] = p
 
 
-func _vec_str(v: Vector3) -> String:
-	return "%.0f,%.0f,%.0f" % [v.x, v.y, v.z]
+## The shot's own clock: the audio's position when the sound is out,
+## real time when it is not. A slow browser must not stretch a shot.
+func _now() -> float:
+	if _audio_running and _player != null and _player.playing:
+		return minf(_player.get_playback_position(), shot_len)
+	return float(Time.get_ticks_msec() - _shot_started_ms) / 1000.0
 
 
 ## Called by the game every frame; the cutscene owns the camera while it
@@ -240,7 +301,7 @@ func _vec_str(v: Vector3) -> String:
 func step(delta: float) -> void:
 	if not active:
 		return
-	elapsed += delta
+	elapsed = _now()
 	if fade > 0.0:
 		# A soft cut: the picture is black at the change of shot and
 		# comes back up over the next fraction of a second.
@@ -254,8 +315,76 @@ func step(delta: float) -> void:
 	else:
 		var e: float = t * t * (3.0 - 2.0 * t)
 		_camera_at(shot, e)
+	_update_caption()
 	if elapsed >= shot_len:
 		_next_shot()
+
+
+## The caption is cut into short pieces and shown one at a time, each
+## piece timed to the shot's own clock by its share of the words.
+func _update_caption() -> void:
+	if _pieces.is_empty():
+		return
+	var i := 0
+	while i < _pieces.size() and float(_pieces[i]["end"]) <= elapsed:
+		i += 1
+	if i == _piece_index:
+		return
+	_piece_index = i
+	_caption.text = str(_pieces[i]["text"]) if i < _pieces.size() else ""
+
+
+## One text, cut into pieces that can be read while they are spoken.
+func _split_caption(text: String, max_chars := 84) -> Array:
+	var clean := text.strip_edges()
+	if clean.is_empty():
+		return []
+	var chunks: Array = []
+	for sentence in clean.split(". "):
+		var s := sentence.strip_edges()
+		if s.is_empty():
+			continue
+		if not s.ends_with("."):
+			s += "."
+		if s.length() <= max_chars:
+			chunks.append(s)
+			continue
+		# Too long for one card: cut it at the punctuation a reader
+		# expects a pause at, not in the middle of a phrase.
+		var clauses: Array = []
+		var cur := ""
+		for w in s.split(" ", false):
+			if cur.is_empty():
+				cur = w
+			else:
+				cur += " " + w
+			if cur.ends_with(",") or cur.ends_with(";") or cur.ends_with("—"):
+				clauses.append(cur)
+				cur = ""
+		if not cur.is_empty():
+			clauses.append(cur)
+		var card := ""
+		for cl in clauses:
+			if card.is_empty():
+				card = cl
+			elif (card + " " + cl).length() <= max_chars:
+				card += " " + cl
+			else:
+				chunks.append(card)
+				card = cl
+		if not card.is_empty():
+			chunks.append(card)
+	var total := 0
+	for c in chunks:
+		total += str(c).length()
+	var out: Array = []
+	var acc := 0
+	for c in chunks:
+		var t0 := shot_len * float(acc) / float(maxi(total, 1))
+		acc += str(c).length()
+		var t1 := shot_len * float(acc) / float(maxi(total, 1))
+		out.append({"text": c, "start": t0, "end": t1})
+	return out
 
 
 func _next_shot() -> void:
@@ -292,6 +421,7 @@ func _camera_to(shot: Dictionary) -> void:
 func _finish() -> void:
 	active = false
 	_player.stop()
+	_audio_running = false
 	_caption.text = ""
 	_skip.visible = false
 	_sound_hint.visible = false
@@ -333,5 +463,23 @@ func _unhandled_input(event: InputEvent) -> void:
 			# The clip starts where the shot already is, so the voice
 			# ends with the picture instead of trailing behind it.
 			_player.play(clampf(elapsed, 0.0, maxf(shot_len - 0.05, 0.0)))
+			_audio_running = true
 	if is_escape:
 		skip()
+
+
+## Where the camera actually is, and where this shot wants it. Printed
+## so a shot can be tuned from the log instead of from a guess.
+func _cam_pos() -> String:
+	if main == null or main.camera == null:
+		return "none"
+	return _vec_str(main.camera.position)
+
+
+func _vec_str(v: Vector3) -> String:
+	return "%.0f,%.0f,%.0f" % [v.x, v.y, v.z]
+
+
+func _fmt_clock(minutes: float) -> String:
+	var m := int(round(minutes))
+	return "%02d:%02d" % [int(m / 60.0), m % 60]

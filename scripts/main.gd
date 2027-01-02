@@ -160,6 +160,9 @@ var volley_players := {}
 var arty_players := {}
 var opening: CanvasLayer = null
 var opening_active := false
+var opening_clock_frozen := false   # the third shot stops the clock
+var opening_pending := false
+var _opening_saved := {}             # the clock and the view, as found
 
 
 func _ready() -> void:
@@ -212,13 +215,17 @@ func _ready() -> void:
 		_setup_ground_test()
 	elif not benchmark and not screenshot_mode and not clean_capture:
 		_open_tape()
-		_start_opening()
+		opening_pending = true
 	if benchmark:
 		_setup_benchmark()
 	print("RENDERER video adapter: ", RenderingServer.get_video_adapter_name(), " | API: ", RenderingServer.get_video_adapter_api_version())
 	if not shot_mode and not tape_mode:
 		sim_minutes = 16.0 * 60.0   # 16:00 — Hood stepping off
 		prev_sim = sim_minutes
+	if opening_pending:
+		# The opening starts after the clock is set: it takes the clock
+		# over for its own shots and gives it back afterwards.
+		_start_opening()
 	_update_units(0.0)
 	_update_sun()
 
@@ -2166,59 +2173,128 @@ func _start_opening() -> void:
 	opening.shots = _opening_shots()
 	add_child(opening)
 	opening.finished.connect(_on_opening_finished)
+	opening.replay_requested.connect(_on_opening_replay)
 	if opening.has_been_seen():
 		# Seen before: no opening, no wait, the visitor is simply here.
 		opening.show_replay_button()
 		_start_orientation()
 		return
-	opening_active = true
+	_begin_opening()
 	opening.start()
 
 
-func _on_opening_finished() -> void:
+## The opening takes the picture: the clock, the view and the panels
+## are taken over for the length of it, and given back afterwards.
+func _begin_opening() -> void:
+	if _opening_saved.is_empty():
+		_opening_saved = {
+			"sim_minutes": sim_minutes,
+			"cam_pos": camera.position if camera != null else Vector3.ZERO,
+			"cam_rot": camera.rotation if camera != null else Vector3.ZERO,
+		}
+	opening_active = true
+	opening_clock_frozen = false
+	if ui_layer != null:
+		# The clock, the orders board, the narrator and the help panels
+		# cover most of the picture. During the opening the picture is
+		# the thing.
+		ui_layer.visible = false
+
+
+## Put the clock and the view back the way the visitor left them.
+func _end_opening() -> void:
 	opening_active = false
-	if opening != null and opening.was_replay:
+	opening_clock_frozen = false
+	if ui_layer != null:
+		ui_layer.visible = true
+	if _opening_saved.is_empty():
+		return
+	sim_minutes = float(_opening_saved["sim_minutes"])
+	prev_sim = sim_minutes
+	if camera != null:
+		camera.position = _opening_saved["cam_pos"]
+		camera.rotation = _opening_saved["cam_rot"]
+	_opening_saved = {}
+
+
+## The visitor pressed "Play opening again": the opening owns the
+## picture again, from where the visitor left it.
+func _on_opening_replay() -> void:
+	_begin_opening()
+
+
+func _on_opening_finished() -> void:
+	var was_replay: bool = opening != null and bool(opening.was_replay)
+	_end_opening()
+	if was_replay:
 		return  # the visitor already has the reins; do not fly them again
 	_start_orientation()
+
+
+## The clock a shot happens at. The cutscene asks the sim for it, so
+## the shot and the score cannot disagree.
+func set_opening_clock(minutes: float) -> void:
+	sim_minutes = minutes
+	prev_sim = minutes
+
+
+## Where a unit is at a given minute, from the score's own
+## interpolation. The opening's third shot asks for Vincent's column
+## rather than naming a coordinate of its own.
+func unit_state_at(slug: String, minutes: float) -> Dictionary:
+	for u in units:
+		if str(u.get("slug", "")) == slug:
+			var kfs: Array = u.get("keyframes", [])
+			if kfs.is_empty():
+				return {}
+			return _formation_state(kfs, minutes)
+	return {}
 
 
 ## The three shots. Every coordinate is one of the game's own places —
 ## the same lat/lon the GO TO buttons use — so the opening cannot drift
 ## away from where the sim actually is.
 func _opening_shots() -> Array:
-	var lrt := latlon_to_world(39.7920, -77.2364)      # Little Round Top
 	var orchard := latlon_to_world(39.8003, -77.2503)  # Peach Orchard
 	var ceme := latlon_to_world(39.8213, -77.2294)      # Cemetery Hill
 	return [
 		{
 			"id": "s1-ground",
-			# 1 THE GROUND — a slow glide along Cemetery Ridge, from
-			# above the bend of the fishhook down toward the Round Tops.
-			"from": ceme + Vector3(-40, 120, 260),
-			"to": lrt + Vector3(190, 80, 230),
-			"look_from": lrt + Vector3(0, 12, 0),
-			"look": lrt + Vector3(0, 12, 0),
-			"fallback_len": 26.0,
+			# 1 THE GROUND — a slow glide south along Cemetery Ridge,
+			# from above the bend of the fishhook. Three hundred and
+			# forty metres in forty-one seconds: a glide, not a
+			# flight. The first version crossed three kilometres.
+			"from": ceme + Vector3(-30, 105, 40),
+			"to": ceme + Vector3(-80, 88, 380),
+			"look_from": ceme + Vector3(-70, 30, 330),
+			"look": ceme + Vector3(-150, 16, 700),
+			"at_minutes": 15.0 * 60.0 + 30.0,   # half past three
+			"fallback_len": 41.0,
 		},
 		{
 			"id": "s2-problem",
-			# 2 THE ARMIES — high over the field, the line stepping off
-			# on the real timeline.
-			"from": orchard + Vector3(-260, 300, 330),
-			"to": orchard + Vector3(-120, 210, 300),
-			"look_from": lrt + Vector3(0, 0, 0),
-			"look": lrt + Vector3(0, 0, 0),
-			"fallback_len": 17.0,
+			# 2 THE PROBLEM — the Peach Orchard is the subject of the
+			# line, so the orchard is what the camera looks at: a high
+			# approach over the field to the orchard itself. The first
+			# version looked at Little Round Top while the voice talked
+			# about the orchard.
+			"from": orchard + Vector3(-330, 135, 250),
+			"to": orchard + Vector3(-185, 95, 165),
+			"look_from": orchard + Vector3(0, 0, 0),
+			"look": orchard + Vector3(0, 0, 0),
+			"at_minutes": 16.0 * 60.0,          # the armies step off
+			"fallback_len": 25.3,
 		},
 		{
 			"id": "s4-decision",
-			# 3 THE DECISION — down behind Vincent's line at the crest,
-			# hold there, and hand the visitor the reins.
-			"from": orchard + Vector3(-120, 210, 300),
-			"to": lrt + Vector3(70, 38, 130),
-			"look_from": lrt + Vector3(0, 8, 0),
-			"look": lrt + Vector3(0, 8, 0),
-			"fallback_len": 13.0,
+			# 3 THE DECISION — behind Vincent's column as it marches,
+			# at the minute the line names: the clock stops here. The
+			# camera path is not written down here; it is asked of the
+			# score, which knows where that column was at 16:17.
+			"behind_unit": "vincent_lrt",
+			"at_minutes": 16.0 * 60.0 + 17.0,
+			"freeze_clock": true,
+			"fallback_len": 19.4,
 		},
 	]
 
@@ -2508,7 +2584,7 @@ func _process(delta: float) -> void:
 			f.store_string(out + "\n")
 			get_tree().quit()
 		return
-	if playing:
+	if playing and not opening_clock_frozen:
 		sim_minutes = minf(sim_minutes + delta * speed_mult / 60.0, WINDOW_END)
 	_update_units(delta)
 	_update_sun()
