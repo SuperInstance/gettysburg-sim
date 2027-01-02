@@ -113,6 +113,22 @@ report for the full source list), per-file headers. Nothing enters
 silently; downloaded assets in future builds get a source/licence line
 here before they ship.
 
+## The Narrator's voice
+
+The narrator's spoken replies are generated with **ElevenLabs**
+(`eleven_multilingual_v2`), through the opt-in direct path in
+`narrator/voice_elevenlabs.py`. It is enabled only when
+`ELEVENLABS_API_KEY` is set in the environment; otherwise the reply is
+rendered locally by Piper, and the voice assets in `narrator/assets/`
+are those rendered results.
+
+**Credit to ElevenLabs** (https://elevenlabs.io), whose text-to-speech
+models produced the recorded narrator audio in `narrator/assets/`. The
+voice ids are per-register settings (`ELEVENLABS_VOICE_PERIOD`,
+`ELEVENLABS_VOICE_DOCENT`) and default to ElevenLabs' public voice
+catalog. The recorded files carry their own provenance in
+`narrator/assets/manifest.json`.
+
 ## Honest gaps
 
 - **It is a score, not a combat simulation.** Formations move, deploy,
