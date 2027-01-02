@@ -112,6 +112,30 @@ const RANK_SPACING := 0.9
 const ENGAGE_RANGE := 550.0         # m — enemy line in musket range
 const ENGAGE_BATTERY_RANGE := 620.0 # m — enemy battery in range
 const FALL_CAPS := {"vincent_lrt": 0.10, "maine20": 0.08, "ward": 0.13, "caldwell": 0.09, "law": 0.16, "robertson": 0.12, "kershaw": 0.13, "semmes": 0.11, "barksdale": 0.15}
+## The evening light. The sun's geometry is the record (docs/AGENCY.md: -2.75 deg at 19:40)
+## and is unchanged. The light's STRENGTH was the game's own choice, and it was
+## wrong: the direct light was proportional to sin(elevation), which a
+## DirectionalLight3D applies a second time as the incidence angle, so the ground
+## fell as sin^2 and was black by half past six while the sun was ten degrees up.
+const SUN_DIRECT_BASE := 0.867      # the direct light, anchored so 16:00 keeps its old value
+const SUN_DIRECT_FALLOFF := 0.12    # how slowly it falls with the sun
+const SUN_FILL_MAX := 1.50          # the sky's own light, which Compatibility will not give the ground
+## The sky follows the hour, and it is the game's own colour table:
+## a blue sky with pale gold low down at half past six, the strong
+## orange band at about a quarter to seven, and a cool blue-grey dusk
+## with a thin warm band on the horizon after the sun is down. Each
+## row is: the sun's sine elevation, the top colour, the horizon
+## colour, the colours below the horizon, and the height of the
+## horizon band.
+var SKY_KEYS := [
+	[0.40, Color(0.22, 0.38, 0.62), Color(0.74, 0.76, 0.72), Color(0.66, 0.64, 0.56), Color(0.24, 0.22, 0.18), 0.15],
+	[0.1645, Color(0.20, 0.36, 0.60), Color(0.80, 0.74, 0.58), Color(0.64, 0.60, 0.50), Color(0.22, 0.21, 0.17), 0.20],
+	[0.0236, Color(0.12, 0.18, 0.38), Color(0.95, 0.45, 0.18), Color(0.50, 0.36, 0.26), Color(0.16, 0.14, 0.12), 0.13],
+	[-0.048, Color(0.12, 0.15, 0.22), Color(0.52, 0.44, 0.42), Color(0.30, 0.29, 0.29), Color(0.10, 0.11, 0.13), 0.09],
+]
+const SKY_TOP_DUSK := Color(0.05, 0.07, 0.16)
+const SKY_HORIZON_DAY := Color(0.74, 0.76, 0.72)
+const SKY_HORIZON_DUSK := Color(0.98, 0.48, 0.22)
 const FALL_MINUTES := 30.0          # sim-minutes of exposure to reach a unit's cap
 
 var battery_pts: Array = []         # {pos, side, id} — filled by _build_guns (name avoids _build_guns local)
@@ -150,6 +174,15 @@ const SCRUB_COUNT := 1500
 var audio_on := false
 var snd_volley: AudioStreamWAV = null
 var shot_mode := false
+var sun_report := false            # --sun-report=<folder>: the evening-light report
+var sun_report_dir := ""
+var clean_capture_dir := ""
+var sun_report_times: Array = []
+var sun_report_step := 0
+var sun_report_frames := 0
+var env_ref: Environment = null
+var sky_mat: ProceduralSkyMaterial = null
+var sky_fill: DirectionalLight3D = null
 var shot_name := ""
 var tape_mode := false
 var tape_name := ""
@@ -180,9 +213,19 @@ func _ready() -> void:
 		if ti + 1 < uargs.size():
 			tape_mode = true
 			tape_name = str(uargs[ti + 1])
-	clean_capture = "--clean-capture" in OS.get_cmdline_user_args()
+	for a in uargs:
+		if a == "--clean-capture":
+			clean_capture = true
+		elif a.begins_with("--clean-capture="):
+			# The folder the picture goes to is given on the command
+			# line: the repository carries no path of anybody's home.
+			clean_capture = true
+			clean_capture_dir = a.split("=")[1]
 	ground_test = "--ground-test" in OS.get_cmdline_user_args()
 	ab_mode = "--agency-ab" in OS.get_cmdline_user_args()
+	sun_report = _sun_report_requested()
+	if sun_report:
+		sun_report_times = _sun_report_time_list()
 	_load_data()
 	_load_tiles()
 	_load_vantages()
@@ -202,6 +245,8 @@ func _ready() -> void:
 	_build_cover()
 	_build_audio()
 	_build_camera()
+	if sun_report:
+		_setup_sun_report()
 	if not clean_capture:
 		_build_ui()
 	_register_playtester_state()
@@ -213,9 +258,10 @@ func _ready() -> void:
 		_setup_tape()
 	elif ground_test:
 		_setup_ground_test()
-	elif not benchmark and not screenshot_mode and not clean_capture:
+	elif not benchmark and not screenshot_mode and not clean_capture and not sun_report:
 		_open_tape()
-		opening_pending = true
+		if not sun_report:
+			opening_pending = true
 	if benchmark:
 		_setup_benchmark()
 	print("RENDERER video adapter: ", RenderingServer.get_video_adapter_name(), " | API: ", RenderingServer.get_video_adapter_api_version())
@@ -484,7 +530,9 @@ func _build_sky_and_sun() -> void:
 	smat.ground_bottom_color = Color(0.24, 0.22, 0.18)
 	smat.ground_horizon_color = Color(0.66, 0.64, 0.56)
 	sky.sky_material = smat
+	sky_mat = smat
 	env.sky = sky
+	env_ref = env
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 0.4
 	env.background_energy_multiplier = 0.75
@@ -493,6 +541,14 @@ func _build_sky_and_sun() -> void:
 	env.fog_enabled = false  # depth fog washed the heightfield out at battlefield ranges; off for the blocking test
 	we.environment = env
 	add_child(we)
+	# The sky's own light, as a light of its own: measured, the ambient
+	# energy makes NO difference to the picture in the Compatibility
+	# renderer, so the sky has to light the ground itself.
+	sky_fill = DirectionalLight3D.new()
+	sky_fill.rotation_degrees = Vector3(-90.0, 0.0, 0.0)   # straight down
+	sky_fill.light_energy = 0.0
+	sky_fill.shadow_enabled = false
+	add_child(sky_fill)
 	sun = DirectionalLight3D.new()
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 7000.0
@@ -515,8 +571,44 @@ func _update_sun() -> void:
 	var dir := Vector3(cos(el) * sin(az), sin(el), -cos(el) * cos(az))  # toward the sun
 	sun.position = dir * 5000.0
 	sun.look_at(Vector3.ZERO, Vector3.UP)
-	sun.light_energy = clampf(sin_el * 1.35, 0.05, 1.0)
+	# The direct light holds while the sun is up, and the incidence angle
+	# does the falling. The sun's own height and bearing are unchanged.
+	sun.light_energy = clampf(SUN_DIRECT_BASE * pow(maxf(sin_el, 0.0), SUN_DIRECT_FALLOFF), 0.05, 1.0)
 	sun.light_color = Color(1.0, lerpf(0.82, 0.96, clampf(sin_el, 0.0, 1.0)), lerpf(0.62, 0.88, clampf(sin_el, 0.0, 1.0)))
+	if sun_report_frames == 1 and sky_fill != null:
+		print("SUN-REPORT fill energy=%.3f colour=%s in_tree=%s forward=%s" % [sky_fill.light_energy, str(sky_fill.light_color), str(sky_fill.is_inside_tree()), str(-sky_fill.global_transform.basis.z)])
+	# The sky follows the hour: a daylight-blue sky at 19:40 was a
+	# wrong picture as much as a black ground was.
+	var sc := _sky_colors(sin_el)
+	if sky_mat != null:
+		sky_mat.sky_top_color = sc[0]
+		sky_mat.sky_horizon_color = sc[1]
+		# The colours below the horizon blend with the sky: a grey-green
+		# strip under an orange sky was the wrong picture.
+		sky_mat.ground_horizon_color = sc[2]
+		sky_mat.ground_bottom_color = sc[3]
+		sky_mat.sky_curve = sc[4]
+	# The sky's own light, as a light of its own.
+	if sky_fill != null:
+		sky_fill.light_energy = SUN_FILL_MAX * clampf((0.25 - sin_el) / 0.25, 0.0, 1.0)
+		# The fill takes the sky's own colour, not the orange of the
+		# horizon: the ground stays the colour of the grass.
+		sky_fill.light_color = sc[0].lerp(sc[1], 0.25)
+
+
+## The sky's colours at a given sun height, from the table above.
+func _sky_colors(sin_el: float) -> Array:
+	if sin_el >= SKY_KEYS[0][0]:
+		return [SKY_KEYS[0][1], SKY_KEYS[0][2], SKY_KEYS[0][3], SKY_KEYS[0][4], SKY_KEYS[0][5]]
+	for i in range(SKY_KEYS.size() - 1):
+		var hi: Array = SKY_KEYS[i]
+		var lo: Array = SKY_KEYS[i + 1]
+		if sin_el <= hi[0] and sin_el >= lo[0]:
+			var t: float = (float(hi[0]) - sin_el) / maxf(float(hi[0]) - float(lo[0]), 0.0001)
+			return [hi[1].lerp(lo[1], t), hi[2].lerp(lo[2], t), hi[3].lerp(lo[3], t),
+					hi[4].lerp(lo[4], t), lerpf(hi[5], lo[5], t)]
+	var last: Array = SKY_KEYS[SKY_KEYS.size() - 1]
+	return [last[1], last[2], last[3], last[4], last[5]]
 
 
 ## Solar elevation in degrees at a battle-clock time — the same maths as
@@ -527,6 +619,71 @@ func sun_elevation_deg(t_minutes: float) -> float:
 	var hour_angle := deg_to_rad(15.0 * (t_minutes / 60.0 - 12.0))
 	var sin_el := sin(lat) * sin(decl) + cos(lat) * cos(decl) * cos(hour_angle)
 	return rad_to_deg(asin(clampf(sin_el, -1.0, 1.0)))
+
+
+## The evening-light report. Claude Code asked what the sun is doing at five
+## hours of the afternoon, and whether the web build is darker than the
+## desktop one. It prints the sun the game itself computes and holds a
+## fixed camera so that the pictures differ only in the light.
+const SUN_REPORT_TIMES := [960.0, 1050.0, 1108.0, 1155.0, 1180.0]
+const SUN_REPORT_LABELS := ["16:00", "17:30", "18:28", "19:15", "19:40"]
+
+
+func _sun_report_requested() -> bool:
+	# The folder the pictures go to is given on the command line, so the
+	# repository carries no path of anybody's home directory:
+	#     godot --path . -- --sun-report=/some/folder
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--sun-report="):
+			sun_report_dir = a.split("=")[1]
+			return sun_report_dir != ""
+	return false
+
+
+func _sun_report_time_list() -> Array:
+	return SUN_REPORT_TIMES.duplicate()
+
+
+func _setup_sun_report() -> void:
+	# The camera is the part-3 camera: behind Barksdale at 18:28, asked of
+	# the score. Every picture is taken from it, so the five pictures differ
+	# only in the light, and the 18:28 one IS the part-3 view.
+	var st: Dictionary = unit_state_at("barksdale", 1108.0)
+	if not st.is_empty():
+		var p: Vector3 = st["pos"]
+		var az := deg_to_rad(float(st["facing"]))
+		var dir := Vector3(sin(az), 0.0, -cos(az))
+		camera.position = p - dir * 195.0 + Vector3(0, 80, 0)
+		camera.look_at(p + Vector3(0, 7, 0), Vector3.UP)
+	sun_report_step = 0
+	sun_report_frames = 0
+
+
+func _sun_report_step(delta: float) -> void:
+	if sun_report_step >= sun_report_times.size():
+		print("SUN-REPORT done")
+		if not OS.has_feature("web"):
+			get_tree().quit()
+		return
+	var t: float = float(sun_report_times[sun_report_step])
+	sim_minutes = t
+	prev_sim = t
+	_update_units(0.25)
+	_update_sun()
+	sun_report_frames += 1
+	if sun_report_frames == 1 and ui_layer != null:
+		ui_layer.visible = false
+	if sun_report_frames == 2:
+		var el := sun_elevation_deg(t)
+		print("SUN-REPORT t=%d elevation_deg=%+.2f energy=%.3f colour=%s ambient_energy=%.2f ambient_source=%d tonemap=%d exposure=%.2f renderer=%s api=%s method=%s adapter=%s" % [int(t), el, sun.light_energy, str(sun.light_color), (env_ref.ambient_light_energy if env_ref != null else -1.0), (env_ref.ambient_light_source if env_ref != null else -1), (env_ref.tonemap_mode if env_ref != null else -1), (env_ref.tonemap_exposure if env_ref != null else -1.0), str(ProjectSettings.get_setting("rendering/renderer/rendering_method", "?")), RenderingServer.get_video_adapter_api_version(), ProjectSettings.get_setting("rendering/renderer/rendering_method", "?"), RenderingServer.get_video_adapter_name()])
+	if sun_report_frames >= 16:
+		var label := "%02d:%02d" % [int(t) / 60, int(t) % 60]
+		var img := get_viewport().get_texture().get_image()
+		var out := sun_report_dir.path_join("desktop-%s.png" % label)
+		var err := img.save_png(out)
+		print("SUN-REPORT saved ", out, " size=", img.get_size(), " err=", err)
+		sun_report_step += 1
+		sun_report_frames = 0
 
 
 # ---------------------------------------------------------------- score
@@ -2256,6 +2413,11 @@ func _start_opening() -> void:
 	opening = preload("res://scripts/opening_cutscene.gd").new()
 	opening.main = self
 	opening.shots = _opening_shots()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--opening-capture="):
+			opening.capture_on = a.split("=")[1].replace("+", " ")
+		elif a.begins_with("--opening-dir="):
+			opening.capture_dir = a.split("=")[1]
 	add_child(opening)
 	opening.finished.connect(_on_opening_finished)
 	opening.replay_requested.connect(_on_opening_replay)
@@ -2601,6 +2763,9 @@ func _process(delta: float) -> void:
 	if ground_test:
 		_ground_test_step(delta)
 		return
+	if sun_report:
+		_sun_report_step(delta)
+		return
 	if shot_mode:
 		shot_frames += 1
 		if shot_frames >= 40:
@@ -2632,7 +2797,10 @@ func _process(delta: float) -> void:
 		capture_frames += 1
 		if capture_frames == 50:
 			var img := get_viewport().get_texture().get_image()
-			var err := img.save_png("/home/caseydigennaro/gb-captures/vincent-crest-1630-clean.png")
+			var out := "user://victincent-crest-1630-clean.png"
+			if clean_capture_dir != "":
+				out = clean_capture_dir.path_join("victincent-crest-1630-clean.png")
+			var err := img.save_png(out)
 			print("CLEAN CAPTURE saved size=", img.get_size(), " err=", err)
 			get_tree().quit()
 		return

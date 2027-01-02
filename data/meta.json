@@ -79,6 +79,14 @@
    "x_m": 4298.321748822434,
    "z_m": 9459.845565218018,
    "elev_m": 163.8
+  },
+  {
+   "name": "Pitzer's Woods",
+   "lat": 39.8055,
+   "lon": -77.2525,
+   "x_m": 3210.89775000073,
+   "z_m": 8271.81322500005,
+   "elev_m": 172.7
   }
  ],
  "artefact_note": "144 cells in the 1 m mosaic read below 100 m in one interior patch (a tile void, Rock Creek bottomland east of Cemetery Hill); filled by iterative neighbour-mean diffusion from the patch boundary, the pipeline's artefact rule applied until no cell remains below the surrounding ground. Big Round Top reads 779 ft as a grid max within 100 m: its native 1 m summit sample is 239.3 m = 785 ft, 27 m from the mapped point; the residual 6 ft is the 20x28 m output cell averaging the summit cone, a stated bound of the 512x512 grid.",

@@ -40,6 +40,10 @@ FEATURES = [
     ("Devil's Den",          39.7913, -77.2424),
     ("The Peach Orchard",    39.7993, -77.2497),
     ("Plum Run",             39.7948, -77.2398),
+    # Pitzer's Woods: the position is the game's own, from data/tiles.json
+    # (room gb/room/pitzers-woods, "Barksdale's jump-off"), and the elevation is
+    # computed the same way as every other feature: the grid max within 100 m.
+    ("Pitzer's Woods",      39.8055, -77.2525),
 ]
 
 

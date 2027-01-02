@@ -63,6 +63,14 @@ var _audio_running := false
 var _pieces: Array = []
 var _piece_index := -1
 
+## A picture of the opening, for the record: the frame where the caption
+## names a place, saved with that place's label on screen. Off by default;
+## the game sets it with --opening-capture=<text> (+ for a space).
+var capture_on := ""
+var capture_dir := ""
+var _capture_pending := false
+var _capture_done := false
+
 
 func _ready() -> void:
 	layer = 10
@@ -331,6 +339,16 @@ func _now() -> float:
 func step(delta: float) -> void:
 	if not active:
 		return
+	if _capture_pending:
+		# The frame after the caption changed: the framebuffer now holds
+		# the new caption and the label it turned on.
+		_capture_pending = false
+		_capture_done = true
+		var img := get_viewport().get_texture().get_image()
+		var safe := capture_on.to_lower().replace(" ", "_").replace("'", "")
+		var out := capture_dir.path_join("opening-%s.png" % safe)
+		img.save_png(out)
+		print("OPENING captured ", out, " caption=", _caption.text, " size=", img.get_size())
 	elapsed = _now()
 	if fade > 0.0:
 		# A soft cut: the picture is black at the change of shot and
@@ -366,6 +384,10 @@ func _update_caption() -> void:
 		return
 	_piece_index = i
 	_caption.text = str(_pieces[i]["text"]) if i < _pieces.size() else ""
+	if capture_on != "" and capture_dir != "" and not _capture_done and _caption.text.find(capture_on) >= 0:
+		# One frame later, so the framebuffer holds this caption and the
+		# label it turned on.
+		_capture_pending = true
 	_show_named_places(_caption.text)
 
 
