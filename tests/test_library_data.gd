@@ -82,7 +82,7 @@ static func _recorded(k) -> void:
 				break
 		if not k.ok(found, "the recorded line is not in the manifest: " + str(l.get("id", ""))):
 			pass
-	k.eq(recorded, 6, "the number of recorded lines is not six")
+	k.eq(recorded, lines.size(), "not every line in the library is recorded")
 
 
 static func _unrecorded(k) -> void:

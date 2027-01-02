@@ -219,6 +219,12 @@ func _build_ui() -> void:
 	_voice_line.add_theme_font_size_override("font_size", 11)
 	v.add_child(_voice_line)
 
+	# The credit: the voice the visitor hears is a machine's voice.
+	var _credit := Label.new()
+	_credit.text = "AI-generated voice and music."
+	_credit.add_theme_font_size_override("font_size", 10)
+	v.add_child(_credit)
+
 	_ask_http = HTTPRequest.new()
 	_ask_http.timeout = 300.0
 	_ask_http.request_completed.connect(_on_ask_completed)

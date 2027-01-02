@@ -34,6 +34,13 @@ signal replay_requested
 ## The browser's own flag, so a reload does not replay the opening.
 const SEEN_KEY := "gettysburg_opening_seen_v1"
 
+## The music bed under the opening. It sits well below the voice and
+## ducks further while a line is speaking, so it never covers a word.
+## The bed is AI-generated too (MiniMax music, plan allowance).
+const MUSIC_PATH := "res://assets/audio/battlefield-bed--minimax.mp3"
+const MUSIC_DB := -12.0
+const MUSIC_DUCK_DB := -17.0
+
 var main: Node = null
 var shots: Array = []
 var index := 0
@@ -52,6 +59,7 @@ var _sound_hint: Label
 var _replay: Button
 var _fade_rect: ColorRect
 var _player: AudioStreamPlayer
+var _music: AudioStreamPlayer
 var _manifest: Dictionary = {}
 var _seen_path := "user://opening_seen.txt"
 
@@ -83,6 +91,12 @@ func _ready() -> void:
 	_player = AudioStreamPlayer.new()
 	_player.bus = "Master"
 	add_child(_player)
+	_music = AudioStreamPlayer.new()
+	_music.bus = "Master"
+	_music.volume_db = MUSIC_DB
+	add_child(_music)
+	if ResourceLoader.exists(MUSIC_PATH):
+		_music.stream = load(MUSIC_PATH)
 	_manifest = _load_manifest()
 
 
@@ -337,6 +351,10 @@ func _now() -> float:
 ## Called by the game every frame; the cutscene owns the camera while it
 ## runs.
 func step(delta: float) -> void:
+	# The bed ducks while a line is speaking: the voice is the point.
+	if _music != null and _music.playing:
+		var talking: bool = _audio_running and _player != null and _player.playing
+		_music.volume_db = MUSIC_DUCK_DB if talking else MUSIC_DB
 	if not active:
 		return
 	if _capture_pending:
@@ -508,6 +526,8 @@ func _finish() -> void:
 	active = false
 	_player.stop()
 	_audio_running = false
+	if _music != null:
+		_music.stop()
 	_caption.text = ""
 	_skip.visible = false
 	_sound_hint.visible = false
@@ -542,6 +562,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		# sound out. It does not skip; it only opens the gate.
 		sound_allowed = true
 		_sound_hint.visible = false
+		# The bed starts with the sound, not before it: a browser
+		# will not let either out until the visitor clicks.
+		if _music != null and _music.stream != null and not _music.playing:
+			_music.play(0.0)
 		var shot: Dictionary = shots[index]
 		var stream: AudioStream = _line_stream(str(shot.get("id", "")))
 		if stream != null:
