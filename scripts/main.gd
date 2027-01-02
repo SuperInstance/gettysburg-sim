@@ -158,6 +158,8 @@ var tape_cfg := {}
 var snd_artillery: AudioStreamWAV = null
 var volley_players := {}
 var arty_players := {}
+var opening: CanvasLayer = null
+var opening_active := false
 
 
 func _ready() -> void:
@@ -210,7 +212,7 @@ func _ready() -> void:
 		_setup_ground_test()
 	elif not benchmark and not screenshot_mode and not clean_capture:
 		_open_tape()
-		_start_orientation()
+		_start_opening()
 	if benchmark:
 		_setup_benchmark()
 	print("RENDERER video adapter: ", RenderingServer.get_video_adapter_name(), " | API: ", RenderingServer.get_video_adapter_api_version())
@@ -2150,6 +2152,77 @@ func _pad_button(text: String, verb: String) -> Button:
 	return b
 
 
+## ------------------------------------------------------- the opening
+## Version 1, built in code: three shots on the game's own battlefield and
+## the game's own camera, with the three recorded lines. No new files and
+## nothing to slow the first load — the clips are already in
+## narrator/assets/ and the places are the ones the GO TO buttons use.
+##
+## Shown once per visitor. Afterwards the visitor gets a "Play opening
+## again" button and takes the reins as before.
+func _start_opening() -> void:
+	opening = preload("res://scripts/opening_cutscene.gd").new()
+	opening.main = self
+	opening.shots = _opening_shots()
+	add_child(opening)
+	opening.finished.connect(_on_opening_finished)
+	if opening.has_been_seen():
+		# Seen before: no opening, no wait, the visitor is simply here.
+		opening.show_replay_button()
+		_start_orientation()
+		return
+	opening_active = true
+	opening.start()
+
+
+func _on_opening_finished() -> void:
+	opening_active = false
+	if opening != null and opening.was_replay:
+		return  # the visitor already has the reins; do not fly them again
+	_start_orientation()
+
+
+## The three shots. Every coordinate is one of the game's own places —
+## the same lat/lon the GO TO buttons use — so the opening cannot drift
+## away from where the sim actually is.
+func _opening_shots() -> Array:
+	var lrt := latlon_to_world(39.7920, -77.2364)      # Little Round Top
+	var orchard := latlon_to_world(39.8003, -77.2503)  # Peach Orchard
+	var ceme := latlon_to_world(39.8213, -77.2294)      # Cemetery Hill
+	return [
+		{
+			"id": "s1-ground",
+			# 1 THE GROUND — a slow glide along Cemetery Ridge, from
+			# above the bend of the fishhook down toward the Round Tops.
+			"from": ceme + Vector3(-40, 120, 260),
+			"to": lrt + Vector3(190, 80, 230),
+			"look_from": lrt + Vector3(0, 12, 0),
+			"look": lrt + Vector3(0, 12, 0),
+			"fallback_len": 26.0,
+		},
+		{
+			"id": "s2-problem",
+			# 2 THE ARMIES — high over the field, the line stepping off
+			# on the real timeline.
+			"from": orchard + Vector3(-260, 300, 330),
+			"to": orchard + Vector3(-120, 210, 300),
+			"look_from": lrt + Vector3(0, 0, 0),
+			"look": lrt + Vector3(0, 0, 0),
+			"fallback_len": 17.0,
+		},
+		{
+			"id": "s4-decision",
+			# 3 THE DECISION — down behind Vincent's line at the crest,
+			# hold there, and hand the visitor the reins.
+			"from": orchard + Vector3(-120, 210, 300),
+			"to": lrt + Vector3(70, 38, 130),
+			"look_from": lrt + Vector3(0, 8, 0),
+			"look": lrt + Vector3(0, 8, 0),
+			"fallback_len": 13.0,
+		},
+	]
+
+
 ## One click and the visitor is somewhere that matters — the flight
 ## taught by arrival, before any key is learned.
 func _fly_to(place: String) -> void:
@@ -2443,7 +2516,11 @@ func _process(delta: float) -> void:
 		_combat_step(clampf(sim_minutes - prev_sim, 0.0, 0.25))
 	_update_smoke(clampf(sim_minutes - prev_sim, 0.0, 0.25) if prev_sim >= 0.0 else 0.0, delta)
 	prev_sim = sim_minutes
-	if not ground_fly.is_empty():
+	if opening_active:
+		# The opening owns the camera until it hands over — but it still
+		# needs its clock: the shot only ends when the voice line does.
+		opening.step(delta)
+	elif not ground_fly.is_empty():
 		_ground_fly_step(delta)
 	elif orient_active:
 		_orientation_step(delta)
@@ -2490,6 +2567,8 @@ func _update_camera(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if opening_active:
+		return  # the opening takes its own input (skip, Escape, sound)
 	# The orientation flight hands over at the visitor's first input.
 	if orient_active and not benchmark and ((event is InputEventMouseButton and event.pressed) or (event is InputEventKey and event.pressed)):
 		_end_orientation()
