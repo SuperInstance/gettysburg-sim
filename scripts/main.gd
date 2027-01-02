@@ -94,8 +94,8 @@ var capture_frames := 0
 # Clean-capture camera (docs: S10.10 addendum): anchored on Vincent's
 # 16:30 halt (39.7883, -77.2364); offset/look tuned against the
 # first-look framing of the same moment.
-var clean_cam_offset := Vector3(330, 95, 560)
-var clean_cam_look := Vector3(-60, 6, -40)
+var clean_cam_offset := Vector3(55, 10, 130)
+var clean_cam_look := Vector3(-10, 1, -15)
 var shot_frames := 0
 var bench_elapsed := 0.0
 var bench_samples: Array = []
@@ -2380,6 +2380,13 @@ func _process(delta: float) -> void:
 		# labels, no HUD. Figures, terrain, landscape and the sim's own
 		# sun only, so a diffusion skin has nothing false to carry.
 		sim_minutes = 16.0 * 60.0 + 30.0
+		if capture_frames == 0:
+			# Pre-roll: deploy state is delta-driven (move_toward at
+			# 0.25/s), so a cold start would photograph a column still
+			# deploying. Six simulated seconds settle every formation
+			# to its 16:30 state before the first real frame.
+			for k in 24:
+				_update_units(0.25)
 		_update_units(delta)
 		_update_sun()
 		var anchor := latlon_to_world(39.7883, -77.2364)
