@@ -14,10 +14,20 @@ is the agency.
 **Delay Barksdale's brigade by two minutes.** Barksdale is the
 afternoon's hinge: the last and most violent of McLaws' echelon,
 whose 18:48 smash through the Peach Orchard angle unhinges the Union
-left. The visitor — button in the panel, or key **D** — may hold his
+left. The visitor — button in the panel, or key **B** — may hold his
 step-off from 18:28 to 18:30, any time before 18:28 on the battle
 clock. After 18:28 the window has passed and the performance runs the
 historical branch; the tape records that too (`WINDOW_PASSED`).
+
+The key is **B**: the game binds the decision to `KEY_B`
+(`scripts/main.gd`). **D** is strafe-right, so the decision does not
+share a key with flying sideways.
+
+The opening cutscene shows this decision's minute — 18:28, Barksdale's
+step-off, with the clock frozen there — but the cutscene is a picture,
+not a performance: the window check waits for the opening to finish,
+so the cutscene never spends the visitor's window and the tape never
+carries a `WINDOW_PASSED` that no performance produced.
 
 The delay is a **director action** in the stage's sense: it does not
 edit the score file. It shifts the unit's beats in the running
