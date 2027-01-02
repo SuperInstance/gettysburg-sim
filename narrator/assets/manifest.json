@@ -12,6 +12,7 @@
    "voice_name": "Bill - Wise, Mature, Balanced"
   }
  },
+ "provider_note": "17 lines are ElevenLabs (eleven_multilingual_v2, as above). s7-decision-closing is MiniMax speech on the plan allowance, made for the part-3 closing line; its provider and voice are recorded on the line itself. The voice may change.",
  "lines": [
   {
    "id": "s1-ground",
@@ -84,6 +85,22 @@
    "voice_name": "George - Warm, Captivating Storyteller",
    "bytes": 217381,
    "sha256": "7c24ae1b5c5a19436d14a6d9072eb1b73dc4ecb546d8c20e9a30aa159abeab13"
+  },
+  {
+   "id": "s7-decision-closing",
+   "register": "docent",
+   "text": "Here, time stops. It is almost half past six, and Barksdale's brigade is waiting in Pitzer's Woods. By the record, it stepped off at about 18:28. You can let it go on time, or hold it back two minutes. Now the clock returns to four o'clock, and you have until then to choose. The simulation will play what you choose, and the record will keep both.",
+   "provenance": "The part-3 closing line, written by Claude Code for Casey and approved in idea by Casey (2027-01-01) \u2014 not Casey's own words. Every fact checked against blocking/barksdale.blocking (18:28 ENTER Pitzer's Woods \u2014 the last of the echelon, finally released) and docs/AGENCY.md (step-off 18:28, hold to 18:30, key B). The voice may change: this clip is a sample, not a settled asset.",
+   "kind": "cutscene-closing-line",
+   "file": "s7-decision-closing--minimax-docent.mp3",
+   "voice_id": "English_Deep-VoicedGentleman",
+   "voice_name": "Deep-voiced Gentleman (MiniMax stock voice; no clone of any real person)",
+   "provider": "MiniMax (mcode-tools batch_text_to_audio) \u2014 NOT ElevenLabs",
+   "model": "MiniMax speech (mcode-tools connector__matrix__batch_text_to_audio)",
+   "emotion": "calm",
+   "speed": 0.95,
+   "bytes": 396550,
+   "sha256": "a2dc8c805dd219482c8ef58f6d9e81d8a352676796e7a6e42d6f5484ea966f2c"
   },
   {
    "id": "h01-lrt-terrain",

@@ -1916,6 +1916,14 @@ func _tape_beats() -> void:
 func _agency_window_check() -> void:
 	if agency_state != "pending":
 		return
+	# The opening is a picture, not a performance: its clock is the
+	# scene's, set by the cutscene, and it is not the visitor's
+	# battle clock. If the cutscene's third shot showed 18:28, the
+	# window would be spent before the visitor ever had the reins,
+	# and the tape would carry a WINDOW_PASSED that no performance
+	# produced. So the check waits for the opening to finish.
+	if opening_active:
+		return
 	var u := _unit_by_slug(AGENCY_UNIT)
 	if u.is_empty():
 		return
@@ -2365,15 +2373,16 @@ func _opening_shots() -> Array:
 			"fallback_len": 25.3,
 		},
 		{
-			"id": "s4-decision",
-			# 3 THE DECISION — behind Vincent's column as it marches,
-			# at the minute the line names: the clock stops here. The
-			# camera path is not written down here; it is asked of the
-			# score, which knows where that column was at 16:17.
-			"behind_unit": "vincent_lrt",
-			"at_minutes": 16.0 * 60.0 + 17.0,
+			"id": "s7-decision-closing",
+			# 3 THE DECISION — behind Barksdale's brigade in Pitzer's
+			# Woods, at the minute the line names: the clock stops
+			# here, at 18:28, the brigade's step-off. The camera path
+			# is not written down here; it is asked of the score,
+			# which knows where that column was at that minute.
+			"behind_unit": "barksdale",
+			"at_minutes": 18.0 * 60.0 + 28.0,
 			"freeze_clock": true,
-			"fallback_len": 19.4,
+			"fallback_len": 24.7,
 		},
 	]
 

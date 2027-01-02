@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## The opening, version 1: three shots, played by the game's own camera,
-## with the recorded lines s1-ground, s2-problem and s4-decision.
+## with the recorded lines s1-ground, s2-problem and s7-decision-closing.
 ##
 ## Built in code on purpose. No new files, no new downloads, nothing to
 ## slow the first load: the shots are the game's own battlefield, the
@@ -23,9 +23,10 @@ extends CanvasLayer
 ##     "Play opening again" button afterwards.
 ##
 ## The shots carry the game's own clock. Each shot sets the hour it
-## happens at — 15:30 for the ground, 16:00 for the armies, 16:17 for
+## happens at — 15:30 for the ground, 16:00 for the armies, 18:28 for
 ## the decision, where the line says the time stops and the clock is
-## frozen for the length of the shot.
+## frozen for the length of the shot. The game puts the clock back
+## where the visitor left it when the opening ends.
 
 signal finished
 signal replay_requested
@@ -272,6 +273,11 @@ func _enter_shot() -> void:
 	_setup_camera(shot)
 	# The clock: the hour this shot happens at, and whether it moves.
 	clock_frozen = bool(shot.get("freeze_clock", false))
+	if main != null:
+		# The game owns the clock while the opening plays. A shot that
+		# says the time stops has to tell the game to stop it, or the
+		# clock runs on under the line that says it does not.
+		main.opening_clock_frozen = clock_frozen
 	var at_minutes := float(shot.get("at_minutes", 0.0))
 	if main != null and at_minutes > 0.0:
 		main.set_opening_clock(at_minutes)
