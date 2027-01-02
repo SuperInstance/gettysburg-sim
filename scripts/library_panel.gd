@@ -98,7 +98,7 @@ func _build_ui() -> void:
 			list.add_child(b)
 
 	var note := Label.new()
-	note.text = "* no recording yet - the caption shows and the scene stays silent."
+	note.text = "every line here is recorded; its clip is fetched the first time it is spoken."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(344, 0)
 	note.add_theme_font_size_override("font_size", 10)
