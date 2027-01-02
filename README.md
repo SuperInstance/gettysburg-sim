@@ -115,12 +115,23 @@ here before they ship.
 
 ## The Narrator's voice
 
-The narrator's spoken replies are generated with **ElevenLabs**
-(`eleven_multilingual_v2`), through the opt-in direct path in
-`narrator/voice_elevenlabs.py`. It is enabled only when
-`ELEVENLABS_API_KEY` is set in the environment; otherwise the reply is
-rendered locally by Piper, and the voice assets in `narrator/assets/`
-are those rendered results.
+**The public site never calls a voice service for a visitor.** Every sound
+it plays is made ahead of time and shipped as a static file: the recorded
+clips in `narrator/assets/`, listed with their text and their own
+provenance in `narrator/assets/manifest.json`. A visitor gets files, not
+a call. Clips may be made with ElevenLabs or with MiniMax; the rule is the
+same either way — made ahead of time, shipped as a file.
+
+**The direct ElevenLabs path is for making the clips, or for a private
+local setup.** `narrator/voice_elevenlabs.py` (`eleven_multilingual_v2`)
+and the VM-hosted bridge in `narrator/voice.py` are that path. The
+bridge is reached over a loopback SSH forward to the VM where the key
+lives, so the Thor never holds the key, and it is enabled only when
+`ELEVENLABS_API_KEY` is set in the environment. The deployed narrator
+service has no spoken leg at all: a reply arrives as text, and the panel
+says so rather than pretending otherwise. A local run that has neither
+the pack nor the bridge falls back to Piper, and if that fails, to text
+only — voice is a register, not a gate.
 
 **Credit to ElevenLabs** (https://elevenlabs.io), whose text-to-speech
 models produced the recorded narrator audio in `narrator/assets/`. The

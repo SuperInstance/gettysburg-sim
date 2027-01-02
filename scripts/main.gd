@@ -424,6 +424,10 @@ func show_place_labels(names: Array) -> void:
 				on = true
 		if node is Node3D:
 			(node as Node3D).visible = on
+			if node is Label3D:
+				# A place label is a map label: it is drawn on top of
+				# the terrain, so the ground never cuts it in half.
+				(node as Label3D).no_depth_test = on
 		if pin != null and pin is Node3D:
 			(pin as Node3D).visible = on
 		i += 2
@@ -435,6 +439,10 @@ func show_all_place_labels() -> void:
 		if node is Node3D:
 			(node as Node3D).visible = true
 			(node as Node3D).scale = Vector3.ONE
+			if node is Label3D:
+				# Back to the game's own drawing: the labels are
+				# depth-tested again once the opening is over.
+				(node as Label3D).no_depth_test = false
 
 
 ## Keep the place labels that the opening is showing at a legible size.
