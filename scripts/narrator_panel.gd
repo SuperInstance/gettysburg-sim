@@ -39,18 +39,35 @@ const DEFAULT_BASE := ""
 ## Button labels are short; the question sent is the full text.
 ## Each preset was put to the live service before it was shipped
 ## here, and answered from the record (see docs/NARRATOR-IN-VISIT.md).
+## The third column is the library line that answers the preset. When
+## that line has a recording, the preset is answered from the library
+## and no service is asked.
 const PRESETS := [
 	["Why did Vincent have to hurry?",
-		"Why did Vincent's brigade have to hurry to Little Round Top?"],
+		"Why did Vincent's brigade have to hurry to Little Round Top?",
+		"t06-timeline-vincent-little-round-top"],
 	["What can be seen from Little Round Top?",
-		"What can be seen from Little Round Top at this hour?"],
+		"What can be seen from Little Round Top at this hour?",
+		"h01-lrt-terrain"],
 	["Where do the sources disagree?",
-		"Where do the sources disagree about this afternoon?"],
+		"Where do the sources disagree about this afternoon?",
+		"t08-controversy-longstreet"],
 ]
 
 var _base := DEFAULT_BASE
 var _visitor := ""
 var _last_question := ""
+
+## The scene's voice bus and the library player. The scene sets them
+## before the panel is added to the tree; a panel used on its own makes
+## its own bus.
+var voice_bus: Node = null
+var library: Node = null
+
+## How many questions the visitor has put to the service. A preset
+## answered from the library does not count: no service call was made.
+var questions_asked := 0
+var _voice_playing := false
 
 var _ask_http: HTTPRequest
 var _voice_http: HTTPRequest
@@ -71,6 +88,11 @@ var _busy := false
 
 
 func _ready() -> void:
+	if voice_bus == null:
+		voice_bus = preload("res://scripts/voice_bus.gd").new()
+		add_child(voice_bus)
+	if not voice_bus.is_connected("line_finished", _on_voice_finished):
+		voice_bus.connect("line_finished", _on_voice_finished)
 	var env_base := OS.get_environment("NARRATOR_URL").strip_edges()
 	if env_base != "":
 		_base = env_base
@@ -145,7 +167,7 @@ func _build_ui() -> void:
 		var b := Button.new()
 		b.text = spec[0]
 		b.focus_mode = Control.FOCUS_NONE
-		b.pressed.connect(_ask.bind(spec[1]))
+		b.pressed.connect(_on_preset.bind(str(spec[2]), str(spec[1])))
 		v.add_child(b)
 		_preset_btns.append(b)
 
@@ -205,9 +227,6 @@ func _build_ui() -> void:
 	_voice_http.timeout = 120.0
 	_voice_http.request_completed.connect(_on_voice_completed)
 	add_child(_voice_http)
-	_player = AudioStreamPlayer.new()
-	_player.finished.connect(_on_voice_finished)
-	add_child(_player)
 
 	# The way back in when the panel is hidden: a small tab in the
 	# same corner, added to the panel's parent (the UI layer).
@@ -253,12 +272,32 @@ func _set_controls_enabled(on: bool) -> void:
 		b.disabled = not on
 
 
+## A preset question: when the library holds the recorded answer it
+## is played and the service is not asked at all; otherwise the
+## question goes to the service as before. Returns "clip" or
+## "service".
+func ask_preset(library_id: String, question: String) -> String:
+	if library != null and library.has_line(library_id) and library.topic_has_clip(library_id):
+		library.play_topic(library_id)
+		return "clip"
+	_ask(question)
+	return "service"
+
+
+func _on_preset(library_id: String, question: String) -> void:
+	ask_preset(library_id, question)
+
+
 func _ask(question: String) -> void:
 	if _busy:
 		return
 	var q := question.strip_edges()
 	if q == "":
 		return
+	if _base == "":
+		_finish_error("The Narrator's service address is not configured for this build.")
+		return
+	questions_asked += 1
 	_busy = true
 	_last_question = q
 	_set_controls_enabled(false)
@@ -365,16 +404,20 @@ func _on_voice_completed(result: int, code: int,
 	if stream == null:
 		_voice_line.text = _voice_desc + " — the spoken reply arrived in a form this scene cannot play; the text above is the whole answer."
 		return
-	_player.stream = stream
-	_player.play()
+	if voice_bus == null or not bool(voice_bus.play(stream, 2)):
+		_voice_line.text = _voice_desc + " — another voice holds the floor; the text above is the whole answer."
+		return
+	_voice_playing = true
 	_voice_line.text = _voice_desc + " — speaking now."
 	print("NARRATOR-PANEL voice playing: ", _voice_url,
 		" (", body.size(), " bytes)")
 
 
 func _on_voice_finished() -> void:
-	if _voice_desc != "":
-		_voice_line.text = _voice_desc + " — spoken."
+	if _voice_playing:
+		_voice_playing = false
+		if _voice_desc != "":
+			_voice_line.text = _voice_desc + " — spoken."
 
 
 ## Minimal RIFF walk for the Piper leg's PCM WAV. Returns null for

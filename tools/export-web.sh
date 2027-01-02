@@ -71,5 +71,35 @@ for f in index.html index.js index.wasm index.pck; do
     exit 4
   fi
 done
+
+# The library's recorded clips do not travel inside the pck: the player
+# fetches one over HTTP the first time that line is spoken, so the page
+# does not carry the library and the first download does not grow with
+# it. Only the lines the library names are copied; the old period
+# voices (h03, h04, h09) are named by no line, so they do not ship.
+python3 - "$SRC" "$OUT" <<'PYEOF'
+import json, os, shutil, sys
+
+src, out = sys.argv[1], sys.argv[2]
+lib = os.path.join(src, "narrator", "assets", "library.json")
+if not os.path.exists(lib):
+    sys.exit("export-web: narrator/assets/library.json is missing")
+lines = json.load(open(lib, encoding="utf-8")).get("lines", [])
+dest = os.path.join(out, "narrator", "assets")
+os.makedirs(dest, exist_ok=True)
+copied = 0
+for line in lines:
+    name = str(line.get("file") or "")
+    if not name:
+        continue
+    source = os.path.join(src, "narrator", "assets", name)
+    if not os.path.exists(source):
+        sys.exit("export-web: the library names a clip that is not there: " + name)
+    shutil.copyfile(source, os.path.join(dest, name))
+    copied += 1
+print("export-web: %d library clips copied beside the page" % copied)
+PYEOF
+
 echo "export-web: wrote $OUT"
 sha256sum "$OUT"/index.wasm "$OUT"/index.pck
+du -b "$OUT"/index.pck "$OUT"/index.wasm "$OUT"/index.html "$OUT"/narrator/assets 2>/dev/null

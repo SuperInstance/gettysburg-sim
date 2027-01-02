@@ -193,6 +193,14 @@ var volley_players := {}
 var arty_players := {}
 var opening: CanvasLayer = null
 var opening_active := false
+
+## The scene's voice: one bus for everything that speaks, so the
+## cutscene, the library and the narrator panel can never talk over
+## each other; and the library player, which speaks the lines in
+## narrator/assets/library.json.
+var voice_bus: Node = null
+var library: Node = null
+var _goodbye_said := false
 var opening_clock_frozen := false   # the third shot stops the clock
 var opening_pending := false
 var _opening_saved := {}             # the clock and the view, as found
@@ -2067,6 +2075,10 @@ func _tape_beats() -> void:
 			for i in range(fired, idx):
 				var kf: Dictionary = u["keyframes"][i]
 				_tape({"type": "beat", "unit": slug, "clock": _clock_str(float(kf["t"])), "verb": str(kf["verb"]), "tile": str(kf["tile"]), "branch": "delayed+2" if agency_state == "delayed" else "historical"})
+				# The unit's own moment: the library speaks it, if it has a
+				# line for this beat and no other voice holds the floor.
+				if library != null:
+					library.play_unit_moment(slug, _clock_str(float(kf["t"])))
 		beat_fired[slug] = idx
 
 
@@ -2285,7 +2297,22 @@ func _build_ui() -> void:
 	hint.add_theme_font_size_override("font_size", 12)
 	vbox.add_child(hint)
 	_build_orders_board(layer)
-	layer.add_child(preload("res://scripts/narrator_panel.gd").new())
+	# The voice: one bus for the whole scene.
+	voice_bus = preload("res://scripts/voice_bus.gd").new()
+	add_child(voice_bus)
+	var loader := preload("res://scripts/library_loader.gd").make_default()
+	add_child(loader)
+	library = preload("res://scripts/library_player.gd").new()
+	add_child(library)
+	library.setup(_library_lines(), voice_bus, loader)
+	var narrator_panel := preload("res://scripts/narrator_panel.gd").new()
+	narrator_panel.voice_bus = voice_bus
+	narrator_panel.library = library
+	layer.add_child(narrator_panel)
+	var library_panel := preload("res://scripts/library_panel.gd").new()
+	library_panel.voice_bus = voice_bus
+	library_panel.library = library
+	layer.add_child(library_panel)
 	# Orientation caption: one line, bottom centre, only while the
 	# opening flight is showing the visitor how this place works.
 	caption_label = Label.new()
@@ -2325,6 +2352,23 @@ func _build_ui() -> void:
 ## The headquarters orders board (R-10): every verb the visit has,
 ## in-world, readable at a glance, with buttons for the verbs a cold
 ## visitor is likeliest to want before they know any keys exist.
+## The library's lines, read from the manifest the player speaks
+## from. The file is the library's own; nothing is invented here.
+func _library_lines() -> Array:
+	var path := "res://narrator/assets/library.json"
+	if not FileAccess.file_exists(path):
+		push_warning("library.json missing - the library player has no lines")
+		return []
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return []
+	var parsed = JSON.parse_string(f.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_warning("library.json unreadable - the library player has no lines")
+		return []
+	return (parsed as Dictionary).get("lines", [])
+
+
 func _build_orders_board(layer: CanvasLayer) -> void:
 	var card := PanelContainer.new()
 	card.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -2699,6 +2743,9 @@ func _start_orientation() -> void:
 
 func _end_orientation() -> void:
 	orient_active = false
+	# The narrator welcomes the visitor once they have the reins.
+	if library != null:
+		library.play_house("hs01-welcome")
 	# R-11 (run 04): the full board has had its first serve by the time
 	# the reins hand over — fold it to its one line.
 	if not benchmark:
@@ -2844,6 +2891,11 @@ func _process(delta: float) -> void:
 		sim_minutes = minf(sim_minutes + delta * speed_mult / 60.0, WINDOW_END)
 	_update_units(delta)
 	_update_sun()
+	if not _goodbye_said and sim_minutes >= WINDOW_END:
+		# The light is going and the score is near its end.
+		_goodbye_said = true
+		if library != null:
+			library.play_house("hs04-goodbye")
 	if prev_sim >= 0.0:
 		_combat_step(clampf(sim_minutes - prev_sim, 0.0, 0.25))
 	_update_smoke(clampf(sim_minutes - prev_sim, 0.0, 0.25) if prev_sim >= 0.0 else 0.0, delta)
@@ -3134,6 +3186,9 @@ func _ground_fly_step(delta: float) -> void:
 		print("GROUND flight arrived; state=", _playtester_state())
 		if arrived_name != "":
 			_announce_arrival("Your eye: " + arrived_name + " — nearest named ground: " + _nearest_room_name(camera.position) + ".")
+			# The ground the visitor just arrived at speaks for itself.
+			if library != null:
+				library.play_vantage(arrived_name)
 
 
 # ------------------------------------------------- board fold + control log
