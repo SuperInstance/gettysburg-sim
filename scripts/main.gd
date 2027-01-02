@@ -120,6 +120,10 @@ const FALL_CAPS := {"vincent_lrt": 0.10, "maine20": 0.08, "ward": 0.13, "caldwel
 const SUN_DIRECT_BASE := 0.867      # the direct light, anchored so 16:00 keeps its old value
 const SUN_DIRECT_FALLOFF := 0.12    # how slowly it falls with the sun
 const SUN_FILL_MAX := 1.50          # the sky's own light, which Compatibility will not give the ground
+## After the sun is down the ground would be black, and black is not
+## readable. This is the extra cool fill that lifts it out of black,
+## and it applies to nothing before sunset.
+const SUN_FILL_NIGHT := 1.30
 ## The sky follows the hour, and it is the game's own colour table:
 ## a blue sky with pale gold low down at half past six, the strong
 ## orange band at about a quarter to seven, and a cool blue-grey dusk
@@ -590,7 +594,15 @@ func _update_sun() -> void:
 		sky_mat.sky_curve = sc[4]
 	# The sky's own light, as a light of its own.
 	if sky_fill != null:
-		sky_fill.light_energy = SUN_FILL_MAX * clampf((0.25 - sin_el) / 0.25, 0.0, 1.0)
+		var fill := SUN_FILL_MAX * clampf((0.25 - sin_el) / 0.25, 0.0, 1.0)
+		if sin_el < 0.0:
+			# The sun is down. The ground would be black, and black is
+			# not readable. A cool, dim fill - the sky's own colour, not
+			# the orange of the horizon - lifts it out of black over the
+			# first few degrees, so nothing jumps at sunset and nothing
+			# before sunset moves at all.
+			fill += SUN_FILL_NIGHT * clampf(-sin_el / 0.05, 0.0, 1.0)
+		sky_fill.light_energy = fill
 		# The fill takes the sky's own colour, not the orange of the
 		# horizon: the ground stays the colour of the grass.
 		sky_fill.light_color = sc[0].lerp(sc[1], 0.25)
